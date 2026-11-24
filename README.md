@@ -1,0 +1,2 @@
+# TrendAi-FE
+TrendAi-FE
