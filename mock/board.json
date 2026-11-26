@@ -1,0 +1,174 @@
+{
+  "dataAsOf": "2026-11-28",
+  "prepDays": 3,
+  "items": [
+    {
+      "keywordId": 1,
+      "name": "충전식 손난로",
+      "category": "방한용품",
+      "poolRole": "MONITORING",
+      "isBattery": true,
+      "stage": "SPREADING",
+      "trendScore": 92,
+      "scoreChangeRate": 24.8,
+      "peakDaysLeft": { "min": 10, "max": 16, "used": 10 },
+      "supplyOptions": [
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": 3,
+          "judgment": "ORDER_NOW",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": -3,
+          "judgment": "TOO_LATE",
+          "available": false,
+          "unavailableReason": "BATTERY_AIR_BANNED"
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": -14,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        }
+      ],
+      "bestOption": "DOMESTIC",
+      "summaryLine": "국내 도매로 12월 1일까지 발주하면 정점 전에 판매를 시작할 수 있습니다."
+    },
+    {
+      "keywordId": 4,
+      "name": "크리스마스 트리",
+      "category": "크리스마스",
+      "poolRole": "BACKTEST",
+      "isBattery": false,
+      "stage": "CONVERTING",
+      "trendScore": 88,
+      "scoreChangeRate": 18.2,
+      "peakDaysLeft": { "min": 7, "max": 12, "used": 7 },
+      "supplyOptions": [
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": 0,
+          "judgment": "ORDER_NOW",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": -6,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": -17,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        }
+      ],
+      "bestOption": "DOMESTIC",
+      "summaryLine": "국내 도매 기준 마감 임박, 오늘 발주해야 정점 전 입고 가능합니다."
+    },
+    {
+      "keywordId": 5,
+      "name": "어드벤트 캘린더",
+      "category": "크리스마스",
+      "poolRole": "MONITORING",
+      "isBattery": false,
+      "stage": "SPREADING",
+      "trendScore": 85,
+      "scoreChangeRate": 32.1,
+      "peakDaysLeft": { "min": 12, "max": 18, "used": 12 },
+      "supplyOptions": [
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": 5,
+          "judgment": "ORDER_NOW",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": -1,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": -12,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        }
+      ],
+      "bestOption": "DOMESTIC",
+      "summaryLine": "국내 도매 기준 5일 여유, 지금 발주 시 정점 전 입고 가능합니다."
+    },
+    {
+      "keywordId": 3,
+      "name": "극세사 담요",
+      "category": "방한용품",
+      "poolRole": "MONITORING",
+      "isBattery": false,
+      "stage": "SATURATED",
+      "trendScore": 71,
+      "scoreChangeRate": 8.3,
+      "peakDaysLeft": { "min": -3, "max": 2, "used": -3 },
+      "supplyOptions": [
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": -10,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": -16,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": -27,
+          "judgment": "TOO_LATE",
+          "available": true,
+          "unavailableReason": null
+        }
+      ],
+      "bestOption": null,
+      "summaryLine": "이미 정점을 지났습니다. 재고 위험이 높아 발주를 권장하지 않습니다."
+    }
+  ]
+}

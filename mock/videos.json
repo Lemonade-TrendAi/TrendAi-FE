@@ -1,0 +1,35 @@
+{
+  "dataAsOf": "2026-11-28",
+  "videos": [
+    {
+      "rank": 1,
+      "videoId": "abc123def",
+      "title": "올 겨울 손난로 3종 실사용 비교 리뷰",
+      "channelName": "살림연구소",
+      "uploadedAt": "2026-11-25",
+      "uploadDaysAgo": 3,
+      "viewCount": 15230,
+      "growthLabel": "FAST"
+    },
+    {
+      "rank": 2,
+      "videoId": "ghi456jkl",
+      "title": "충전식 손난로 보조배터리 겸용 추천 TOP5",
+      "channelName": "가성비TV",
+      "uploadedAt": "2026-11-22",
+      "uploadDaysAgo": 6,
+      "viewCount": 8740,
+      "growthLabel": "NORMAL"
+    },
+    {
+      "rank": 3,
+      "videoId": "mno789pqr",
+      "title": "1688 손난로 사입 후기 솔직 리뷰",
+      "channelName": "셀러일기",
+      "uploadedAt": "2026-11-20",
+      "uploadDaysAgo": 8,
+      "viewCount": 5120,
+      "growthLabel": "NORMAL"
+    }
+  ]
+}

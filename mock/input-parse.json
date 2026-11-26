@@ -1,0 +1,32 @@
+{
+  "source": "RULE",
+  "candidates": [
+    {
+      "matchedText": "충전식 손난로",
+      "keywordId": 1,
+      "name": "충전식 손난로",
+      "isBattery": true,
+      "confidence": 0.95,
+      "status": "MATCHED"
+    },
+    {
+      "matchedText": "극세사 전기요",
+      "keywordId": null,
+      "name": null,
+      "isBattery": null,
+      "confidence": 0.0,
+      "status": "OUT_OF_POOL"
+    },
+    {
+      "matchedText": "크리스마스 트리",
+      "keywordId": 4,
+      "name": "크리스마스 트리",
+      "isBattery": false,
+      "confidence": 0.88,
+      "status": "MATCHED"
+    }
+  ],
+  "supplyType": "SEA",
+  "prepDays": 3,
+  "notice": null
+}
