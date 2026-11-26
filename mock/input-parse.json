@@ -2,31 +2,31 @@
   "source": "RULE",
   "candidates": [
     {
-      "matchedText": "충전식 손난로",
+      "matchedText": "전기요",
       "keywordId": 1,
-      "name": "충전식 손난로",
-      "isBattery": true,
+      "name": "전기요",
+      "isBattery": false,
       "confidence": 0.95,
       "status": "MATCHED"
     },
     {
-      "matchedText": "극세사 전기요",
-      "keywordId": null,
-      "name": null,
-      "isBattery": null,
-      "confidence": 0.0,
-      "status": "OUT_OF_POOL"
+      "matchedText": "극세사 담요",
+      "keywordId": 7,
+      "name": "극세사 담요",
+      "isBattery": false,
+      "confidence": 0.88,
+      "status": "MATCHED"
     },
     {
       "matchedText": "크리스마스 트리",
       "keywordId": 4,
-      "name": "크리스마스 트리",
+      "name": "미니 크리스마스 트리",
       "isBattery": false,
-      "confidence": 0.88,
+      "confidence": 0.85,
       "status": "MATCHED"
     }
   ],
-  "supplyType": "SEA",
+  "supplyType": "DOMESTIC",
   "prepDays": 3,
   "notice": null
 }

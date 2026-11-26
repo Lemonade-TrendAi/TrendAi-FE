@@ -1,22 +1,22 @@
 {
   "dataAsOf": "2026-11-28",
   "keywordId": 1,
-  "name": "충전식 손난로",
-  "category": "방한용품",
+  "name": "전기요",
+  "category": "소형가전",
   "poolRole": "MONITORING",
-  "isBattery": true,
+  "isBattery": false,
   "stage": "SPREADING",
-  "stageReason": "유튜브·검색 증가, 쇼핑 클릭은 아직",
+  "stageReason": "유튜브·검색 증가, 쇼핑 클릭도 상승 중",
   "trendScore": 92,
   "scoreChangeRate": 24.8,
   "scoreComposition": { "youtube": 38, "search": 32, "shopping": 30 },
   "growthRates": { "youtube": 2.1, "search": 1.4, "shopping": 0.8 },
-  "peakDaysLeft": { "min": 10, "max": 16, "used": 10 },
+  "peakDaysLeft": { "min": 12, "max": 18, "used": 12 },
   "keyDates": {
-    "expectedPeakDate": "2026-12-08",
-    "orderDeadline": "2026-12-01",
-    "recommendedSaleStart": "2026-12-05",
-    "expectedSaturation": "2026-12-20"
+    "expectedPeakDate": "2026-12-10",
+    "orderDeadline": "2026-12-03",
+    "recommendedSaleStart": "2026-12-07",
+    "expectedSaturation": "2026-12-24"
   },
   "prepDays": 3,
   "supplyOptions": [
@@ -24,7 +24,7 @@
       "supplyType": "DOMESTIC",
       "leadDays": 4,
       "totalDays": 7,
-      "marginDays": 3,
+      "marginDays": 5,
       "judgment": "ORDER_NOW",
       "available": true,
       "unavailableReason": null
@@ -33,22 +33,31 @@
       "supplyType": "AIR",
       "leadDays": 10,
       "totalDays": 13,
-      "marginDays": -3,
+      "marginDays": -1,
       "judgment": "TOO_LATE",
-      "available": false,
-      "unavailableReason": "BATTERY_AIR_BANNED"
+      "available": true,
+      "unavailableReason": null
     },
     {
       "supplyType": "SEA",
       "leadDays": 21,
       "totalDays": 24,
-      "marginDays": -14,
+      "marginDays": -12,
       "judgment": "TOO_LATE",
       "available": true,
       "unavailableReason": null
     }
   ],
   "bestOption": "DOMESTIC",
+  "judgmentReasons": [
+    "1. 유튜브 조회수가 최근 7일간 2.1배 급증하며 콘텐츠 선행 신호가 뚜렷합니다.",
+    "2. 네이버 검색량이 전주 대비 1.4배 상승, 소비자 관심이 구매로 전환되고 있습니다.",
+    "3. 국내 도매 발주 시 정점까지 5일 여유가 있어 입고 후 판매 가능합니다."
+  ],
+  "scoreThresholds": {
+    "orderReview": 70,
+    "watch": 50
+  },
   "signals": {
     "dates": [
       "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05",

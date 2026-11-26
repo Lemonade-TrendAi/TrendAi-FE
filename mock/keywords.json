@@ -1,95 +1,20 @@
 {
   "dataAsOf": "2026-11-28",
   "keywords": [
-    {
-      "keywordId": 1,
-      "name": "충전식 손난로",
-      "aliases": ["손난로", "휴대용 손난로", "USB 손난로"],
-      "category": "방한용품",
-      "poolRole": "BACKTEST",
-      "isBattery": true,
-      "allowedSupplyTypes": ["DOMESTIC", "SEA"]
-    },
-    {
-      "keywordId": 2,
-      "name": "털슬리퍼",
-      "aliases": ["수면슬리퍼", "실내슬리퍼", "겨울슬리퍼"],
-      "category": "방한용품",
-      "poolRole": "MONITORING",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 3,
-      "name": "극세사 담요",
-      "aliases": ["밍크담요", "겨울담요", "무릎담요"],
-      "category": "방한용품",
-      "poolRole": "MONITORING",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 4,
-      "name": "크리스마스 트리",
-      "aliases": ["미니트리", "탁상트리", "LED트리"],
-      "category": "크리스마스",
-      "poolRole": "BACKTEST",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 5,
-      "name": "어드벤트 캘린더",
-      "aliases": ["크리스마스 캘린더", "초콜릿 캘린더"],
-      "category": "크리스마스",
-      "poolRole": "MONITORING",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 6,
-      "name": "LED 무드등",
-      "aliases": ["크리스마스 무드등", "감성조명", "수면등"],
-      "category": "크리스마스",
-      "poolRole": "NEXT_SEASON",
-      "isBattery": true,
-      "allowedSupplyTypes": ["DOMESTIC", "SEA"]
-    },
-    {
-      "keywordId": 7,
-      "name": "다이어리 2027",
-      "aliases": ["연말다이어리", "플래너 2027", "스케줄러"],
-      "category": "연말",
-      "poolRole": "MONITORING",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 8,
-      "name": "보조배터리",
-      "aliases": ["대용량 보조배터리", "미니 보조배터리", "무선 보조배터리"],
-      "category": "소형가전",
-      "poolRole": "CONTROL",
-      "isBattery": true,
-      "allowedSupplyTypes": ["DOMESTIC", "SEA"]
-    },
-    {
-      "keywordId": 9,
-      "name": "전기장판",
-      "aliases": ["온수매트", "전기매트", "전기요"],
-      "category": "방한용품",
-      "poolRole": "MONITORING",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    },
-    {
-      "keywordId": 10,
-      "name": "핫초코 세트",
-      "aliases": ["코코아 세트", "핫초코 선물세트", "겨울음료"],
-      "category": "연말",
-      "poolRole": "NEXT_SEASON",
-      "isBattery": false,
-      "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"]
-    }
+    { "keywordId": 1, "name": "전기요", "aliases": ["전기장판", "온열매트", "전기매트"], "category": "소형가전", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 2, "name": "발열 내의", "aliases": ["히트텍", "보온내의", "기모내의"], "category": "방한용품", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 3, "name": "가습기", "aliases": ["미니가습기", "초음파가습기", "USB가습기"], "category": "소형가전", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 4, "name": "미니 크리스마스 트리", "aliases": ["탁상트리", "LED트리", "크리스마스트리"], "category": "크리스마스", "poolRole": "BACKTEST", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 5, "name": "온풍기", "aliases": ["미니온풍기", "전기온풍기", "탁상히터"], "category": "소형가전", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 6, "name": "휴대용 손난로", "aliases": ["손난로", "충전식 손난로", "USB 손난로"], "category": "방한용품", "poolRole": "BACKTEST", "isBattery": true, "allowedSupplyTypes": ["DOMESTIC", "SEA"] },
+    { "keywordId": 7, "name": "극세사 담요", "aliases": ["밍크담요", "겨울담요", "무릎담요"], "category": "방한용품", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 8, "name": "크리스마스 리스", "aliases": ["도어리스", "크리스마스장식"], "category": "크리스마스", "poolRole": "BACKTEST", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 9, "name": "크리스마스 오너먼트", "aliases": ["트리장식", "크리스마스볼"], "category": "크리스마스", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 10, "name": "다이어리", "aliases": ["연말다이어리", "플래너 2027", "스케줄러"], "category": "연말", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 11, "name": "탁상 달력", "aliases": ["데스크달력", "미니달력", "2027달력"], "category": "연말", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 12, "name": "핫초코 세트", "aliases": ["코코아세트", "핫초코선물세트", "겨울음료"], "category": "연말", "poolRole": "NEXT_SEASON", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 13, "name": "보조배터리", "aliases": ["대용량보조배터리", "미니보조배터리"], "category": "소형가전", "poolRole": "CONTROL", "isBattery": true, "allowedSupplyTypes": ["DOMESTIC", "SEA"] },
+    { "keywordId": 14, "name": "목도리", "aliases": ["머플러", "겨울목도리", "캐시미어목도리"], "category": "방한용품", "poolRole": "MONITORING", "isBattery": false, "allowedSupplyTypes": ["DOMESTIC", "AIR", "SEA"] },
+    { "keywordId": 15, "name": "LED 무드등", "aliases": ["크리스마스무드등", "감성조명", "수면등"], "category": "크리스마스", "poolRole": "NEXT_SEASON", "isBattery": true, "allowedSupplyTypes": ["DOMESTIC", "SEA"] }
   ]
 }

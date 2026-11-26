@@ -4,8 +4,8 @@
     {
       "rank": 1,
       "keywordId": 1,
-      "name": "충전식 손난로",
-      "category": "방한용품",
+      "name": "전기요",
+      "category": "소형가전",
       "trendScore": 92,
       "scoreChangeRate": 24.8,
       "stage": "SPREADING",
@@ -13,53 +13,53 @@
     },
     {
       "rank": 2,
-      "keywordId": 4,
-      "name": "크리스마스 트리",
-      "category": "크리스마스",
+      "keywordId": 2,
+      "name": "발열 내의",
+      "category": "방한용품",
       "trendScore": 88,
-      "scoreChangeRate": 18.2,
-      "stage": "CONVERTING",
+      "scoreChangeRate": 21.3,
+      "stage": "SPREADING",
       "sparkline": [55, 60, 66, 72, 78, 83, 88]
     },
     {
       "rank": 3,
-      "keywordId": 5,
-      "name": "어드벤트 캘린더",
-      "category": "크리스마스",
+      "keywordId": 3,
+      "name": "가습기",
+      "category": "소형가전",
       "trendScore": 85,
-      "scoreChangeRate": 32.1,
-      "stage": "SPREADING",
-      "sparkline": [40, 48, 55, 63, 72, 79, 85]
+      "scoreChangeRate": 18.6,
+      "stage": "CONVERTING",
+      "sparkline": [48, 55, 60, 67, 74, 80, 85]
     },
     {
       "rank": 4,
-      "keywordId": 9,
-      "name": "전기장판",
-      "category": "방한용품",
+      "keywordId": 4,
+      "name": "미니 크리스마스 트리",
+      "category": "크리스마스",
       "trendScore": 79,
-      "scoreChangeRate": 12.5,
-      "stage": "CONVERTING",
-      "sparkline": [58, 60, 64, 68, 72, 76, 79]
+      "scoreChangeRate": 16.2,
+      "stage": "LEADING",
+      "sparkline": [42, 48, 55, 60, 66, 73, 79]
     },
     {
       "rank": 5,
-      "keywordId": 7,
-      "name": "다이어리 2027",
-      "category": "연말",
-      "trendScore": 74,
-      "scoreChangeRate": 15.6,
-      "stage": "LEADING",
-      "sparkline": [42, 48, 52, 58, 64, 70, 74]
+      "keywordId": 5,
+      "name": "온풍기",
+      "category": "소형가전",
+      "trendScore": 76,
+      "scoreChangeRate": 12.4,
+      "stage": "SPREADING",
+      "sparkline": [50, 54, 58, 63, 67, 72, 76]
     },
     {
       "rank": 6,
-      "keywordId": 3,
-      "name": "극세사 담요",
+      "keywordId": 6,
+      "name": "휴대용 손난로",
       "category": "방한용품",
-      "trendScore": 71,
-      "scoreChangeRate": 8.3,
+      "trendScore": 64,
+      "scoreChangeRate": -8.2,
       "stage": "SATURATED",
-      "sparkline": [60, 62, 65, 67, 69, 70, 71]
+      "sparkline": [78, 80, 79, 76, 72, 68, 64]
     }
   ]
 }
