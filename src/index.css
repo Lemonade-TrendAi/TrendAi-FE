@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* 디자인 토큰 — Figma 디자인을 받으면 값만 교체 */
+@theme {
+  --color-primary: #2563eb;
+
+  /* 판정 3종 */
+  --color-order-now: #16a34a;
+  --color-watch: #eab308;
+  --color-too-late: #dc2626;
+
+  /* 칩 4종 (배경 / 글자) */
+  --color-chip-product: #dbeafe;
+  --color-chip-product-text: #1e40af;
+  --color-chip-attribute: #fef3c7;
+  --color-chip-attribute-text: #92400e;
+  --color-chip-supply: #d1fae5;
+  --color-chip-supply-text: #065f46;
+  --color-chip-default: #f3f4f6;
+  --color-chip-default-text: #374151;
+
+  /* 공통 */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-secondary: #64748b;
+}
