@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "@/api";
-import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
+import ErrorStateCard from "@/components/ErrorStateCard";
 import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSummary from "@/components/detail/OrderSummary";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
@@ -18,11 +18,13 @@ export default function DetailPage() {
   const { addHistory, setCurrentKeyword } = useSearchHistory();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
   const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
 
   useEffect(() => {
     let alive = true;
     setStatus("loading");
+    setError(null);
     // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
       api.getAnalysis(id),
@@ -35,7 +37,11 @@ export default function DetailPage() {
         setData({ analysis, videos: videos?.videos ?? [], replay, strategy });
         setStatus("done");
       })
-      .catch(() => alive && setStatus("error"));
+      .catch((e) => {
+        if (!alive) return;
+        setError(e ?? new Error("분석 결과를 불러오지 못했어요."));
+        setStatus("error");
+      });
     return () => {
       alive = false;
     };
@@ -50,6 +56,16 @@ export default function DetailPage() {
     return () => setCurrentKeyword(null);
   }, [name, addHistory, setCurrentKeyword]);
 
+  // 불러오기에 실패하면 페이지 전체를 오류 카드로 바꾼다. retryable이 false면 "다시 시도"는 숨긴다.
+  if (status === "error") {
+    return (
+      <ErrorStateCard
+        variant="server"
+        onRetry={error?.retryable === false ? undefined : () => setReloadKey((k) => k + 1)}
+      />
+    );
+  }
+
   return (
     <div className="-mt-2 flex flex-col gap-4">
       <div className="pb-2">
@@ -57,14 +73,6 @@ export default function DetailPage() {
       </div>
 
       {status === "loading" && <p className="text-sm text-ink-5">분석 결과를 불러오는 중이에요…</p>}
-      {status === "error" && (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-sm text-ink-5">분석 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-          <Button onClick={() => setReloadKey((k) => k + 1)} className="px-5">
-            다시 시도
-          </Button>
-        </div>
-      )}
 
       {data && (
         <>

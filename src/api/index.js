@@ -13,12 +13,37 @@ import meta from "@mock/meta.json";
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
+// 서버 에러 응답 { error: { code, message, retryable } } 를 담는 에러.
+// retryable이 false면 화면에서 "다시 시도" 버튼을 숨긴다. (서버가 안 알려주면 5xx/네트워크 실패만 재시도 가능으로 본다)
+export class ApiError extends Error {
+  constructor(message, { status, code, retryable } = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.retryable = retryable;
+  }
+}
+
 async function request(path, options) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) throw new Error(`API ${path} 실패: ${res.status}`);
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new ApiError("서버에 연결할 수 없습니다.", { retryable: true });
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const error = body?.error;
+    throw new ApiError(error?.message ?? `API ${path} 실패: ${res.status}`, {
+      status: res.status,
+      code: error?.code,
+      retryable: error?.retryable ?? res.status >= 500,
+    });
+  }
   return res.json();
 }
 

@@ -6,6 +6,7 @@ import BoardSummaryBar from "@/components/board/BoardSummaryBar";
 import CandidateCard from "@/components/board/CandidateCard";
 import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
+import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import useCandidates from "@/hooks/useCandidates";
@@ -27,7 +28,7 @@ export default function ResultPage() {
   const { ids, setAll, remove, isFull } = useCandidates();
 
   const [board, setBoard] = useState(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
   const [reloadKey, setReloadKey] = useState(0);
 
   const [judgment, setJudgment] = useState("ALL");
@@ -48,9 +49,9 @@ export default function ResultPage() {
       .then((data) => {
         if (!alive) return;
         setBoard(data);
-        setError(false);
+        setError(null);
       })
-      .catch(() => alive && setError(true));
+      .catch((e) => alive && setError(e ?? new Error("후보 상품을 불러오지 못했어요.")));
     return () => {
       alive = false;
     };
@@ -89,20 +90,6 @@ export default function ResultPage() {
         </Button>
       </EmptyState>
     );
-  } else if (error) {
-    content = (
-      <EmptyState title="후보 상품을 불러오지 못했어요." description="잠시 후 다시 시도해 주세요.">
-        <Button
-          onClick={() => {
-            setError(false);
-            setReloadKey((k) => k + 1);
-          }}
-          className="px-6"
-        >
-          다시 시도
-        </Button>
-      </EmptyState>
-    );
   } else if (loading) {
     content = <p className="text-sm text-bd-faint">후보 상품을 불러오는 중이에요…</p>;
   } else if (rows.length === 0) {
@@ -131,6 +118,23 @@ export default function ResultPage() {
           />
         ))}
       </div>
+    );
+  }
+
+  // 불러오기에 실패하면 페이지 전체를 오류 카드로 바꾼다. retryable이 false면 "다시 시도"는 숨긴다.
+  if (error) {
+    return (
+      <ErrorStateCard
+        variant="server"
+        onRetry={
+          error.retryable === false
+            ? undefined
+            : () => {
+                setError(null);
+                setReloadKey((k) => k + 1);
+              }
+        }
+      />
     );
   }
 
