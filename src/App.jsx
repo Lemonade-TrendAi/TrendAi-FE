@@ -1,16 +1,23 @@
 import { Routes, Route } from "react-router-dom";
-import SearchPage from "@/pages/SearchPage";
+import { OrderSettingsProvider } from "@/contexts/OrderSettingsContext";
+import { SearchHistoryProvider } from "@/contexts/SearchHistoryContext";
+import AppLayout from "@/components/common/AppLayout";
+import HomePage from "@/pages/HomePage";
 import ResultPage from "@/pages/ResultPage";
 import DetailPage from "@/pages/DetailPage";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <Routes>
-        <Route path="/" element={<SearchPage />} />
-        <Route path="/result" element={<ResultPage />} />
-        <Route path="/detail/:id" element={<DetailPage />} />
-      </Routes>
-    </div>
+    <OrderSettingsProvider>
+      <SearchHistoryProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/result" element={<ResultPage />} />
+            <Route path="/detail/:id" element={<DetailPage />} />
+          </Route>
+        </Routes>
+      </SearchHistoryProvider>
+    </OrderSettingsProvider>
   );
 }

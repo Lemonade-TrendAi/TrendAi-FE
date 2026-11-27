@@ -1,0 +1,68 @@
+import { Link, useNavigate } from "react-router-dom";
+import plusIcon from "@/assets/icons/plus.svg";
+import clock14 from "@/assets/icons/clock-14.svg";
+import clock16 from "@/assets/icons/clock-16.svg";
+import settingsIcon from "@/assets/icons/settings.svg";
+import Button from "@/components/common/Button";
+import { useSearchHistory } from "@/contexts/SearchHistoryContext";
+import { useOrderSettings } from "@/contexts/OrderSettingsContext";
+
+// 왼쪽 사이드바: 로고, 새 트렌드 검색, 분석 히스토리, 발주 설정
+export default function Sidebar() {
+  const navigate = useNavigate();
+  const { history } = useSearchHistory();
+  const { openModal } = useOrderSettings();
+
+  return (
+    <aside className="fixed top-0 left-0 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px]">
+      <Link
+        to="/"
+        className="mx-6 block h-[31.5px] font-logo text-[21.6px] leading-[1.45] font-bold tracking-[-0.648px] text-ink-1"
+      >
+        JETTAE
+      </Link>
+
+      <div className="mt-[30px] px-4">
+        <Button icon={plusIcon} align="start" onClick={() => navigate("/")} className="w-full gap-2 px-3.5">
+          새 트렌드 검색
+        </Button>
+      </div>
+
+      <div className="mt-[42px] flex items-center justify-between pr-[27px] pl-6 text-xs leading-[18px] text-ink-5">
+        <span>분석 히스토리</span>
+        <img src={clock14} alt="" className="size-3.5" />
+      </div>
+
+      <ul className="mt-4 flex flex-col gap-2 px-4">
+        {history.length === 0 && <li className="px-2 text-[13px] leading-5 text-ink-6">아직 검색 기록이 없어요</li>}
+        {history.map((query) => (
+          <li key={query}>
+            <button
+              type="button"
+              onClick={() => navigate("/result", { state: { query } })}
+              className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm leading-[21px] text-ink-2 hover:bg-bg"
+            >
+              <img src={clock16} alt="" className="size-4 shrink-0" />
+              <span className="truncate">{query}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto">
+        <div className="mx-4 h-px bg-divider" />
+        <div className="mt-4 px-4">
+          <button
+            type="button"
+            onClick={openModal}
+            className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm leading-[21px] text-ink-2 hover:bg-bg"
+          >
+            <img src={settingsIcon} alt="" className="size-[18px]" />
+            발주 설정
+          </button>
+        </div>
+        <p className="mt-5 px-6 text-[11px] leading-[17px] text-ink-6">AI로 읽는, 다음 트렌드</p>
+      </div>
+    </aside>
+  );
+}
