@@ -31,7 +31,13 @@ export const api = {
     USE_MOCK
       ? mock(inputParse)
       : request("/api/input/parse", { method: "POST", body: JSON.stringify({ text }) }),
-  getBoard: () => (USE_MOCK ? mock(board) : request("/api/board")),
+  // keywordIds(배열)와 prepDays(0~30)를 받는다. mock은 board.json에서 해당 상품만 걸러서 돌려준다.
+  getBoard: (keywordIds, prepDays = 3) =>
+    USE_MOCK
+      ? mock(keywordIds ? { ...board, items: board.items.filter((i) => keywordIds.includes(i.keywordId)) } : board)
+      : request(
+          `/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${Math.min(30, Math.max(0, prepDays))}`,
+        ),
   getAnalysis: (id) => (USE_MOCK ? mock(analysis) : request(`/api/analysis/${id}`)),
   getVideos: (id) => (USE_MOCK ? mock(videos) : request(`/api/analysis/${id}/videos`)),
   getStrategy: (id) => (USE_MOCK ? mock(strategy) : request(`/api/analysis/${id}/strategy`)),

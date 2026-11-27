@@ -5,8 +5,20 @@ import { getSupplyLabel } from "@/constants/orderSettings";
 
 // 본문 맨 위: "워크스페이스 / 홈" 경로 + 발주 조건 요약 바 (설정 변경 → 모달 열기)
 // current를 넘기면 "워크스페이스 / 분석 결과 / 전기요"처럼 마지막 단계가 진하게 붙고, 바와의 간격도 좁아진다.
-export default function PageHeader({ pageName, current }) {
+// hideSummary를 넘기면 발주 조건 요약 바는 그리지 않고 경로만 보여준다 (마지막 단계는 진하게).
+export default function PageHeader({ pageName, current, hideSummary = false }) {
   const { settings, openModal } = useOrderSettings();
+
+  if (hideSummary) {
+    return (
+      <header>
+        <p className="text-[13px] leading-5 whitespace-pre text-ink-5">
+          {"워크스페이스  /  "}
+          <span className="text-ink-2">{pageName}</span>
+        </p>
+      </header>
+    );
+  }
 
   return (
     <header>

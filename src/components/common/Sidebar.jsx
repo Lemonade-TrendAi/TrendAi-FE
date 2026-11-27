@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import plusIcon from "@/assets/icons/plus.svg";
 import clock14 from "@/assets/icons/clock-14.svg";
 import clock16 from "@/assets/icons/clock-16.svg";
@@ -11,6 +11,7 @@ import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 // 왼쪽 사이드바: 로고, 새 트렌드 검색, 분석 히스토리, 발주 설정
 export default function Sidebar() {
   const navigate = useNavigate();
+  const onBoard = useLocation().pathname.startsWith("/result");
   const { history, currentKeyword } = useSearchHistory();
   const { openModal } = useOrderSettings();
 
@@ -29,7 +30,25 @@ export default function Sidebar() {
         </Button>
       </div>
 
-      <div className="mt-[42px] flex items-center justify-between pr-[27px] pl-6 text-xs leading-[18px] text-ink-5">
+      <div className="mt-2 px-4">
+        <Link
+          to="/result"
+          aria-current={onBoard ? "page" : undefined}
+          className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-2 text-sm leading-[21px] ${
+            onBoard ? "bg-tag font-bold text-primary" : "text-ink-2 hover:bg-bg"
+          }`}
+        >
+          <svg viewBox="0 0 18 18" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <rect x="2" y="2" width="5.5" height="5.5" rx="1" />
+            <rect x="10.5" y="2" width="5.5" height="5.5" rx="1" />
+            <rect x="2" y="10.5" width="5.5" height="5.5" rx="1" />
+            <rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1" />
+          </svg>
+          후보 보드
+        </Link>
+      </div>
+
+      <div className="mt-8 flex items-center justify-between pr-[27px] pl-6 text-xs leading-[18px] text-ink-5">
         <span>분석 히스토리</span>
         <img src={clock14} alt="" className="size-3.5" />
       </div>

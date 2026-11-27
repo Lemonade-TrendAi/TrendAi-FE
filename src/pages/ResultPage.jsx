@@ -1,4 +1,200 @@
-// 2. 결과 페이지 (판정 보드) — 상품 × 공급 방식 그리드 (Figma 디자인 받은 뒤 구현)
+import { useEffect, useState } from "react";
+import { api } from "@/api";
+import AddCandidateModal from "@/components/board/AddCandidateModal";
+import BoardFilters from "@/components/board/BoardFilters";
+import BoardSummaryBar from "@/components/board/BoardSummaryBar";
+import CandidateCard from "@/components/board/CandidateCard";
+import Button from "@/components/common/Button";
+import PageHeader from "@/components/common/PageHeader";
+import { ALL_CATEGORY } from "@/constants/board";
+import { useOrderSettings } from "@/contexts/OrderSettingsContext";
+import useCandidates from "@/hooks/useCandidates";
+import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
+
+function EmptyState({ title, description, children }) {
+  return (
+    <div className="flex min-h-[420px] flex-col items-center justify-center gap-4 rounded-xl bg-bd-field px-6 py-9 text-center">
+      <p className="text-[22px] font-bold text-bd-text">{title}</p>
+      <p className="text-sm text-bd-faint">{description}</p>
+      {children}
+    </div>
+  );
+}
+
+// 2. 결과 페이지 (내 후보 상품 보드): 후보 카드마다 내 발주 설정 기준 판정을 보여준다.
 export default function ResultPage() {
-  return <main className="p-8 text-xl font-bold">결과 페이지 (판정 보드)</main>;
+  const { settings } = useOrderSettings();
+  const { ids, setAll, remove, isFull } = useCandidates();
+
+  const [board, setBoard] = useState(null);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [judgment, setJudgment] = useState("ALL");
+  const [sortKey, setSortKey] = useState("score");
+  const [category, setCategory] = useState(ALL_CATEGORY);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  // 후보 목록이 바뀌거나 "다시 시도"를 누르면 보드를 다시 불러온다.
+  // 준비 기간/공급 방식을 바꾼 것은 다시 부르지 않고 화면에서 바로 다시 계산한다.
+  const idsKey = ids.join(",");
+  useEffect(() => {
+    // 후보가 0개면 서버 요청 없이 빈 상태를 보여준다 (keywordIds가 비면 서버가 400을 돌려준다)
+    if (ids.length === 0) return;
+    let alive = true;
+    api
+      .getBoard(ids, settings.prepDays)
+      .then((data) => {
+        if (!alive) return;
+        setBoard(data);
+        setError(false);
+      })
+      .catch(() => alive && setError(true));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey, reloadKey]);
+
+  const rows = ids.length === 0 ? [] : (board?.items ?? []).filter((i) => ids.includes(i.keywordId)).map((item) => ({
+    item,
+    ev: evaluateItem(item, settings), // 내 발주 설정으로 여유일/판정을 직접 계산
+  }));
+  const categories = [...new Set(rows.map((r) => r.item.category).filter(Boolean))];
+  const shown = sortRows(
+    rows
+      .filter((r) => judgment === "ALL" || r.ev.judgment === judgment)
+      .filter((r) => category === ALL_CATEGORY || r.item.category === category),
+    sortKey,
+  );
+  const anySwitched = rows.some((r) => r.ev.switchedToSea);
+  const loading = ids.length > 0 && board === null && !error;
+
+  const openAdd = () => {
+    if (isFull) {
+      setNotice(`후보는 최대 ${MAX_CANDIDATES}개까지만 비교할 수 있어요. 하나를 삭제한 뒤 추가해 주세요.`);
+      return;
+    }
+    setNotice("");
+    setModalOpen(true);
+  };
+
+  let content;
+  if (ids.length === 0) {
+    content = (
+      <EmptyState title="아직 후보 상품이 없어요." description="상품을 추가해서 발주 타이밍을 비교해 보세요.">
+        <Button onClick={openAdd} className="px-6">
+          상품 추가
+        </Button>
+      </EmptyState>
+    );
+  } else if (error) {
+    content = (
+      <EmptyState title="후보 상품을 불러오지 못했어요." description="잠시 후 다시 시도해 주세요.">
+        <Button
+          onClick={() => {
+            setError(false);
+            setReloadKey((k) => k + 1);
+          }}
+          className="px-6"
+        >
+          다시 시도
+        </Button>
+      </EmptyState>
+    );
+  } else if (loading) {
+    content = <p className="text-sm text-bd-faint">후보 상품을 불러오는 중이에요…</p>;
+  } else if (rows.length === 0) {
+    content = (
+      <EmptyState title="분석 데이터가 있는 후보 상품이 없어요." description="다른 상품을 추가하거나 잠시 뒤에 다시 확인해 주세요." />
+    );
+  } else if (shown.length === 0) {
+    content = (
+      <EmptyState title="조건에 맞는 후보 상품이 없어요." description="필터를 전체로 변경하거나, 상품을 추가해보세요." />
+    );
+  } else {
+    content = (
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {shown.map(({ item, ev }) => (
+          <CandidateCard
+            key={item.keywordId}
+            item={item}
+            ev={ev}
+            // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
+            // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
+            serverLineOk={
+              settings.prepDays === board?.prepDays &&
+              (item.bestOption == null || settings.supplyType === item.bestOption)
+            }
+            onRemove={remove}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader pageName="후보 보드" hideSummary />
+
+      <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-[320px] max-w-[660px] flex-1">
+          <h1 className="text-[30px] leading-[47px] font-bold text-bd-title">내 후보 상품 보드</h1>
+          <p className="mt-2 text-sm leading-[22px] text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
+        </div>
+        <div className="flex items-center gap-4 whitespace-nowrap">
+          <p className="text-[13px] leading-5 text-bd-faint">
+            {MAX_CANDIDATES}개 중 <span className="font-bold text-bd-brand">{ids.length}</span>개 선택됨
+          </p>
+          <button
+            type="button"
+            onClick={openAdd}
+            className="flex w-32 cursor-pointer items-center justify-center gap-2 rounded-lg bg-bd-brand p-3 text-white"
+          >
+            <span className="text-xl leading-[31px] font-medium">+</span>
+            <span className="text-sm leading-[22px] font-bold">상품 추가</span>
+          </button>
+        </div>
+      </div>
+      {notice && (
+        <p role="alert" className="mt-3 text-right text-[13px] leading-5 font-bold text-bd-late">
+          {notice}
+        </p>
+      )}
+
+      <div className="mt-6">
+        <BoardSummaryBar />
+      </div>
+      {anySwitched && (
+        <p role="alert" className="mt-3 text-[13px] leading-5 font-bold text-bd-late">
+          {AIR_BANNED_MESSAGE}
+        </p>
+      )}
+
+      <div className="mt-6">
+        <BoardFilters
+          judgment={judgment}
+          onJudgment={setJudgment}
+          sortKey={sortKey}
+          onSort={setSortKey}
+          categories={categories}
+          category={category}
+          onCategory={setCategory}
+        />
+      </div>
+
+      <div className="mt-6">{content}</div>
+
+      <AddCandidateModal
+        open={modalOpen}
+        currentIds={ids}
+        onSave={(selected) => {
+          setAll(selected);
+          setModalOpen(false);
+        }}
+        onClose={() => setModalOpen(false)}
+      />
+    </>
+  );
 }

@@ -13,6 +13,8 @@ export default function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
+          </Route>
+          <Route element={<AppLayout footerVariant="board" />}>
             <Route path="/result" element={<ResultPage />} />
           </Route>
           <Route element={<AppLayout footerVariant="notice" />}>

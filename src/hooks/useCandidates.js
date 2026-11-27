@@ -1,0 +1,37 @@
+import { useCallback, useState } from "react";
+import { MAX_CANDIDATES } from "@/utils/boardRules";
+
+// 후보 상품 목록(keywordId). 백엔드에 보드 저장 API가 없어서 브라우저(localStorage)에 저장한다.
+const STORAGE_KEY = "jettae.boardCandidates";
+const DEFAULT_IDS = [1, 2, 3, 4, 5, 6];
+
+function normalize(list) {
+  return [...new Set(list.filter((id) => Number.isInteger(id)))].slice(0, MAX_CANDIDATES);
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? normalize(saved) : DEFAULT_IDS;
+  } catch {
+    return DEFAULT_IDS;
+  }
+}
+
+export default function useCandidates() {
+  const [ids, setIds] = useState(load);
+
+  // 항상 최대 10개까지만 저장한다
+  const setAll = useCallback((list) => {
+    const next = normalize(list);
+    setIds(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  }, []);
+
+  const remove = useCallback(
+    (id) => setAll(ids.filter((x) => x !== id)),
+    [ids, setAll],
+  );
+
+  return { ids, setAll, remove, isFull: ids.length >= MAX_CANDIDATES };
+}
