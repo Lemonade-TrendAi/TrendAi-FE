@@ -1,0 +1,117 @@
+// 꺾은선/영역 차트 틀 (SVG). 숫자 배열을 받아 가이드선·눈금·곡선을 직접 그린다.
+// 좌표는 Figma 카드 안쪽 좌표 그대로 쓸 수 있게 viewBox를 width×height로 두고, 화면 폭에 맞춰 늘어난다.
+//
+//  plot     : 그래프가 그려지는 영역 {left, right, top, bottom}
+//  yMin/yMax: 세로 값 범위 (범위를 벗어난 값은 가장자리에 붙여 그린다)
+//  grid     : 가로 가이드선 [{ value, label?, color, dash?, opacity? }]
+//  xLabels  : 가로 눈금 글자 [{ index, label }]
+//  series   : 곡선들 [{ data, color, strokeWidth?, smooth?, areaOpacity?, dash?, opacity? }]
+//  children : 함수 ({ xOf, yOf }) => 추가로 그릴 SVG 요소 (점, 글자 등)
+
+// 점들을 부드러운 곡선(Catmull-Rom → 베지어)으로 잇는다
+function smoothPath(points) {
+  let d = `M${points[0][0]} ${points[0][1]}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] ?? points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(2)} ${c1[1].toFixed(2)} ${c2[0].toFixed(2)} ${c2[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d;
+}
+
+const straightPath = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+
+export default function LineChart({
+  width = 1154,
+  height,
+  plot,
+  yMin,
+  yMax,
+  pointCount,
+  grid = [],
+  xLabels = [],
+  xLabelOffset = 20,
+  yLabelX = 66,
+  series = [],
+  className = "",
+  children,
+}) {
+  const { left, right, top, bottom } = plot;
+  const xOf = (i) => left + (i * (right - left)) / (pointCount - 1);
+  const yOf = (v) => bottom - ((Math.min(Math.max(v, yMin), yMax) - yMin) / (yMax - yMin)) * (bottom - top);
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      fill="none"
+      aria-hidden="true"
+      className={`block h-auto max-w-none ${className}`}
+    >
+      {grid.map(({ value, label, color, dash, opacity }, gi) => (
+        <g key={gi}>
+          <line
+            x1={left}
+            x2={right}
+            y1={yOf(value)}
+            y2={yOf(value)}
+            strokeDasharray={dash}
+            opacity={opacity}
+            style={{ stroke: color }}
+          />
+          {label !== undefined && (
+            <text x={yLabelX} y={yOf(value)} textAnchor="end" dominantBaseline="central" fontSize="11" className="fill-ink-5">
+              {label}
+            </text>
+          )}
+        </g>
+      ))}
+
+      {xLabels.map(({ index, label }) => (
+        <text
+          key={index}
+          x={xOf(index)}
+          y={bottom + xLabelOffset}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize="11"
+          className="fill-ink-5"
+        >
+          {label}
+        </text>
+      ))}
+
+      {series.map(({ data, color, strokeWidth = 2, smooth = false, areaOpacity, dash, opacity }, i) => {
+        const points = data.map((v, idx) => [xOf(idx), yOf(v)]);
+        const line = smooth ? smoothPath(points) : straightPath(points);
+        return (
+          <g key={i}>
+            {areaOpacity && (
+              <path
+                d={`${line} L${xOf(data.length - 1)} ${bottom} L${xOf(0)} ${bottom} Z`}
+                fillOpacity={areaOpacity}
+                style={{ fill: color }}
+              />
+            )}
+            <path
+              d={line}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={dash}
+              opacity={opacity}
+              style={{ stroke: color }}
+            />
+          </g>
+        );
+      })}
+
+      {children?.({ xOf, yOf })}
+    </svg>
+  );
+}

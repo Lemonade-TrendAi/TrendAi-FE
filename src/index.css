@@ -28,6 +28,28 @@
   --color-ink-5: #999999;
   --color-ink-6: #aaaaaa;
   --color-ink-7: #cccccc;
+  --color-ink-note: #777777;
+
+  /* 상세 분석 화면 면 / 강조 */
+  --color-surface-soft: #f9f9f9;
+  --color-tag: #f0f4f0;
+  --color-tint: #e8f5e9;
+  --color-track: #f0f0f0;
+  --color-grid-dash: #dddddd;
+  --color-warn: #f39c12;
+  --color-warn-soft: #fff8e1;
+  --color-danger: #e74c3c;
+  --color-danger-soft: #fdecea;
+
+  /* 채널(신호) 색 */
+  --color-channel-youtube: #2d6a4f;
+  --color-channel-search: #3498db;
+  --color-channel-shopping: #f39c12;
+
+  /* 공급 방식 색 */
+  --color-supply-domestic: #2d6a4f;
+  --color-supply-air: #b9b928;
+  --color-supply-sea: #e74c3c;
 
   /* 판정 3종 (후보 보드 디자인을 볼 때 Figma 값으로 교체 예정) */
   --color-order-now: #16a34a;

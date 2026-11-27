@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/api";
+import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
 import SearchInput from "@/components/common/SearchInput";
 import Pill from "@/components/common/Pill";
@@ -93,7 +94,7 @@ function ProductCard({ item }) {
 }
 
 // ── TOP 6 섹션 ────────────────────────────────────────────
-function TrendingSection({ items, status }) {
+function TrendingSection({ items, status, onRetry }) {
   const [category, setCategory] = useState(ALL);
   const categories = [ALL, ...new Set(items.map((item) => item.category))];
   const visible = category === ALL ? items : items.filter((item) => item.category === category);
@@ -115,7 +116,12 @@ function TrendingSection({ items, status }) {
       </div>
 
       {status === "error" && (
-        <p className="mt-[18px] text-sm text-ink-5">트렌드 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <div className="mt-[18px] flex flex-col items-start gap-3">
+          <p className="text-sm text-ink-5">트렌드 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+          <Button onClick={onRetry} className="px-5">
+            다시 시도
+          </Button>
+        </div>
       )}
       <div className="mt-[18px] grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((item) => (
@@ -130,27 +136,29 @@ function TrendingSection({ items, status }) {
 export default function HomePage() {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
 
   useEffect(() => {
     let alive = true;
+    setStatus("loading");
     api
       .getTrendingTop6()
       .then((data) => {
         if (!alive) return;
-        setItems(data.items);
+        setItems(data?.items ?? []);
         setStatus("done");
       })
       .catch(() => alive && setStatus("error"));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <>
       <PageHeader pageName="홈" />
       <SearchSection suggestions={items.map((item) => item.name)} />
-      <TrendingSection items={items} status={status} />
+      <TrendingSection items={items} status={status} onRetry={() => setReloadKey((k) => k + 1)} />
     </>
   );
 }

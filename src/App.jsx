@@ -14,6 +14,8 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/result" element={<ResultPage />} />
+          </Route>
+          <Route element={<AppLayout footerVariant="notice" />}>
             <Route path="/detail/:id" element={<DetailPage />} />
           </Route>
         </Routes>

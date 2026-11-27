@@ -4,13 +4,17 @@ import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { getSupplyLabel } from "@/constants/orderSettings";
 
 // 본문 맨 위: "워크스페이스 / 홈" 경로 + 발주 조건 요약 바 (설정 변경 → 모달 열기)
-export default function PageHeader({ pageName }) {
+// current를 넘기면 "워크스페이스 / 분석 결과 / 전기요"처럼 마지막 단계가 진하게 붙고, 바와의 간격도 좁아진다.
+export default function PageHeader({ pageName, current }) {
   const { settings, openModal } = useOrderSettings();
 
   return (
     <header>
-      <p className="text-[13px] leading-5 whitespace-pre text-ink-5">{`워크스페이스  /  ${pageName}`}</p>
-      <div className="mt-7 flex h-12 items-center rounded-[10px] border border-border bg-white pr-[27px] pl-[19px] text-sm leading-[21px] text-ink-2">
+      <p className="text-[13px] leading-5 whitespace-pre text-ink-5">
+        {`워크스페이스  /  ${pageName}`}
+        {current && <span>{"  /  "}<span className="text-ink-2">{current}</span></span>}
+      </p>
+      <div className={`${current ? "mt-3" : "mt-7"} flex h-12 items-center rounded-[10px] border border-border bg-white pr-[27px] pl-[19px] text-sm leading-[21px] text-ink-2`}>
         <div className="flex w-[400px] shrink-0 items-center gap-2.5">
           <img src={packageIcon} alt="" className="size-[18px]" />
           <span>공급 방식: {getSupplyLabel(settings)}</span>

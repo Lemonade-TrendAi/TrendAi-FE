@@ -4,20 +4,21 @@
 
 ## 기술 스택
 - React + Tailwind CSS (Vite 빌드)
-- 저장소: Lemonade-TrendAi/TrendAi-FE
+- 저장소: Lemonade-TrendAi/TrendAi-FE (`main` 브랜치 단독 작업)
 - 발표일: 12/15
 
 ## 화면 구조 (3페이지)
 1. **검색** — 자연어 문장 입력 (예: "배터리 손선풍기를 1688에서 구매하고 싶어")
-2. **결과 (판정 보드)** — 상품 × 공급 방식 그리드, 판정(ORDER_NOW/WATCH/TOO_LATE)
+2. **결과 (판정 보드)** — 상품 × 공급 방식 그리드 (최대 10개 비교), 판정(ORDER_NOW/WATCH/TOO_LATE)
 3. **상세 분석** — 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 
 설정 페이지 없음. 문장에서 추출 안 된 값만 모달로 보완.
 
 ## 핵심 UX
-- AI가 문장에서 추출한 요소를 타입별 칩으로 표시
+- AI가 문장에서 추출한 요소를 타입별 칩으로 표시 (클릭하여 변경 가능)
   - 상품(파랑) / 속성(노랑) / 공급처(초록) / 기본값(회색)
 - 판정 3종: ORDER_NOW(초록), WATCH(노랑), TOO_LATE(빨강)
+- 과거 시점 재현 모드 지원 (`?asOf=YYYY-MM-DD` 쿼리 파라미터)
 
 ## 데이터 흐름
 AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(화면 표시)
@@ -26,8 +27,37 @@ AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(�
 - `mock/` — JSON 샘플 9개 (백엔드 응답 예시, 프론트 개발용)
 - `docs/backend-guide.md` — 백엔드 API 명세 (9개 엔드포인트)
 - `docs/json-data-map.md` — 화면별 JSON 매핑표
+- `docs/api-notes.md` — 백엔드 B 확정 규칙 및 변경사항
+
+## 비즈니스 로직 및 API 확정 규칙 (`api-notes.md` 반영)
+
+### 1. 발주 판정 규칙 (발표 슬라이드 기준 통일)
+- **여유일 계산:** `marginDays = peakDaysLeft.used - (리드타임 + prepDays)`
+- **경계값:** 여유일 **`0일`은 부족(`<= 0`)으로 간주**. `peakDaysLeft.used`가 `null`이면 `marginDays: null`, 판정은 `WATCH`.
+- **단계(`stage`)별 판정:**
+  - `LEADING` (선행): 항상 `WATCH`
+  - `SPREADING` (확산): `marginDays > 0` → `ORDER_NOW`, 아니면 `WATCH`
+  - `CONVERTING` (구매전환): `marginDays > 0` → `ORDER_NOW`, 아니면 `TOO_LATE`
+  - `SATURATED` (포화): 항상 `TOO_LATE`
+
+### 2. 공급 방식 및 직접 입력(CUSTOM) 리드타임 계산
+- **고정 리드타임:** 국내(`DOMESTIC`) 4일 / 항공(`AIR`) 10일 / 해운(`SEA`) 21일 (`prepDays`: 0~30일)
+- **추천 우선순위(`bestOption`):** `DOMESTIC` → `SEA` → `AIR`
+- **직접 입력(CUSTOM) 리드타임:** 백엔드는 고정 3종만 계산하므로, 셀러가 배송 리드타임을 직접 숫자로 타이핑한 경우 API 재호출 없이 응답의 `peakDaysLeft.used`를 사용해 **프론트엔드에서 직접 여유일과 판정을 연산**하여 즉시 반영.
+
+### 3. 액체·배터리 항공 불가 통합 처리
+- `unavailableReason`이 `BATTERY_AIR_BANNED` 또는 `LIQUID_AIR_BANNED`인 경우 두 사유를 구분하지 않고 동일 처리:
+  - 공급 방식을 **해운(`SEA`)으로 자동 전환**
+  - **`"액체/배터리류는 항공 운송이 불가합니다."`** 단일 경고 팝업 또는 경고 텍스트 표시
+
+### 4. 그래프·`null` 방어 및 에러 규격
+- **그래프 기준선 제거:** `scoreThresholds`는 `null`로 내려오므로 트렌드 지수 그래프에 70점/50점 가로 기준선을 그리지 않음.
+- **`null` 조건부 렌더링:** `scoreThresholds`, `scoreComposition`, `keyDates.expectedSaturation`이 `null`이어도 화면이 깨지지 않게 방어 처리.
+- **빈 상태(200 OK) 처리:** 영상 목록 `[]`, AI 전략 `status: UNAVAILABLE`은 에러가 아닌 정상 응답이므로 빈 상태 안내 UI 표시.
+- **에러 응답 형식:** `{ "error": { "code", "message", "retryable" } }` 규격에 맞춰 안내 UI 처리.
 
 ## mock 상품 6개 (모든 JSON에서 통일)
+*(※ 슬라이드 판정 기준 적용으로 실제 API 응답 시 여유 0일 이하 상품의 judgment 값은 일부 달라질 수 있음)*
 1. 전기요 (id:1, 92점, ORDER_NOW)
 2. 발열 내의 (id:2, 88점, ORDER_NOW)
 3. 가습기 (id:3, 85점, ORDER_NOW)
@@ -38,5 +68,5 @@ AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(�
 ## 작업 규칙
 - Figma 링크 → 디자인 분석 → 코드 작성
 - 파일 생성 전 폴더/파일 구조 + 코드를 먼저 보여주고 승인 받기
-- GitHub 커밋/푸시는 요청할 때만
+- GitHub 커밋/푸시는 요청할 때만 진행 (단독 작업이므로 별도 브랜치 없이 `main` 브랜치에 바로 커밋/푸시)
 - 설명은 쉽게

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import plusIcon from "@/assets/icons/plus.svg";
 import clock14 from "@/assets/icons/clock-14.svg";
 import clock16 from "@/assets/icons/clock-16.svg";
+import clock16Active from "@/assets/icons/clock-16-active.svg";
 import settingsIcon from "@/assets/icons/settings.svg";
 import Button from "@/components/common/Button";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
@@ -10,7 +11,7 @@ import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 // 왼쪽 사이드바: 로고, 새 트렌드 검색, 분석 히스토리, 발주 설정
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { history } = useSearchHistory();
+  const { history, currentKeyword } = useSearchHistory();
   const { openModal } = useOrderSettings();
 
   return (
@@ -35,18 +36,24 @@ export default function Sidebar() {
 
       <ul className="mt-4 flex flex-col gap-2 px-4">
         {history.length === 0 && <li className="px-2 text-[13px] leading-5 text-ink-6">아직 검색 기록이 없어요</li>}
-        {history.map((query) => (
-          <li key={query}>
-            <button
-              type="button"
-              onClick={() => navigate("/result", { state: { query } })}
-              className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm leading-[21px] text-ink-2 hover:bg-bg"
-            >
-              <img src={clock16} alt="" className="size-4 shrink-0" />
-              <span className="truncate">{query}</span>
-            </button>
-          </li>
-        ))}
+        {history.map((query) => {
+          const active = query === currentKeyword;
+          return (
+            <li key={query}>
+              <button
+                type="button"
+                onClick={() => navigate("/result", { state: { query } })}
+                className={`relative flex h-9 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-2 text-left text-sm leading-[21px] ${
+                  active ? "bg-tag font-bold text-primary" : "text-ink-2 hover:bg-bg"
+                }`}
+              >
+                {active && <span className="absolute top-0 left-0 h-9 w-[3px] bg-primary" />}
+                <img src={active ? clock16Active : clock16} alt="" className="size-4 shrink-0" />
+                <span className="truncate">{query}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <div className="mt-auto">

@@ -6,8 +6,9 @@ const X_PAD = 1;
 const Y_TOP = 3;
 const Y_BOTTOM = 34;
 
-export default function Sparkline({ data, trend = "up", className = "" }) {
+export default function Sparkline({ data, trend = "up", height = HEIGHT, className = "" }) {
   if (!data || data.length < 2) return null;
+  const k = height / HEIGHT; // 높이가 40이 아닐 때 위아래 여백도 같은 비율로
 
   const min = Math.min(...data);
   const max = Math.max(...data);
@@ -17,7 +18,7 @@ export default function Sparkline({ data, trend = "up", className = "" }) {
   const points = data
     .map((v, i) => {
       const x = X_PAD + i * step;
-      const y = Y_BOTTOM - ((v - min) / range) * (Y_BOTTOM - Y_TOP);
+      const y = (Y_BOTTOM - ((v - min) / range) * (Y_BOTTOM - Y_TOP)) * k;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(" ");
@@ -25,8 +26,8 @@ export default function Sparkline({ data, trend = "up", className = "" }) {
   return (
     <svg
       width={WIDTH}
-      height={HEIGHT}
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      height={height}
+      viewBox={`0 0 ${WIDTH} ${height}`}
       fill="none"
       aria-hidden="true"
       className={`${trend === "down" ? "text-fall" : "text-rise"} ${className}`}
