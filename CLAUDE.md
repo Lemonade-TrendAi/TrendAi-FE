@@ -20,8 +20,10 @@
 - 판정 3종: ORDER_NOW(초록), WATCH(노랑), TOO_LATE(빨강)
 - 과거 시점 재현 모드 지원 (`?asOf=YYYY-MM-DD` 쿼리 파라미터)
 
-## 데이터 흐름
-AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(화면 표시)
+## 데이터 흐름 및 연동 환경
+- AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(화면 표시)
+- 백엔드 조회 API 9개 구현 완료 (`TrendAi-BE` `main` 머지됨)
+- 백엔드 로컬 서버(`http://localhost:8080`)에 프론트 로컬 주소(`http://localhost:5173`) CORS 허용 설정 완료
 
 ## 프로젝트 구조
 - `mock/` — JSON 샘플 9개 (백엔드 응답 예시, 프론트 개발용)
@@ -29,11 +31,11 @@ AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(�
 - `docs/json-data-map.md` — 화면별 JSON 매핑표
 - `docs/api-notes.md` — 백엔드 B 확정 규칙 및 변경사항
 
-## 비즈니스 로직 및 API 확정 규칙 (`api-notes.md` 반영)
+## 비즈니스 로직 및 API 확정 규칙 (`api-notes.md` 최신 반영)
 
 ### 1. 발주 판정 규칙 (발표 슬라이드 기준 통일)
 - **여유일 계산:** `marginDays = peakDaysLeft.used - (리드타임 + prepDays)`
-- **경계값:** 여유일 **`0일`은 부족(`<= 0`)으로 간주**. `peakDaysLeft.used`가 `null`이면 `marginDays: null`, 판정은 `WATCH`.
+- **경계값:** 여유일 **`0일`은 부족(`<= 0`)으로 간주**하며 UI에는 `"여유 없음"`으로 표시. `peakDaysLeft.used`가 `null`이면 `marginDays: null`, 판정은 `WATCH`.
 - **단계(`stage`)별 판정:**
   - `LEADING` (선행): 항상 `WATCH`
   - `SPREADING` (확산): `marginDays > 0` → `ORDER_NOW`, 아니면 `WATCH`
@@ -47,13 +49,18 @@ AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(�
 
 ### 3. 액체·배터리 항공 불가 통합 처리
 - `unavailableReason`이 `BATTERY_AIR_BANNED` 또는 `LIQUID_AIR_BANNED`인 경우 두 사유를 구분하지 않고 동일 처리:
-  - 공급 방식을 **해운(`SEA`)으로 자동 전환**
+  - 해당 화면에서 일시적으로 공급 방식을 **해운(`SEA`)으로 자동 전환**하여 계산 (`localStorage` 기본 설정은 유지)
   - **`"액체/배터리류는 항공 운송이 불가합니다."`** 단일 경고 팝업 또는 경고 텍스트 표시
 
-### 4. 그래프·`null` 방어 및 에러 규격
-- **그래프 기준선 제거:** `scoreThresholds`는 `null`로 내려오므로 트렌드 지수 그래프에 70점/50점 가로 기준선을 그리지 않음.
-- **`null` 조건부 렌더링:** `scoreThresholds`, `scoreComposition`, `keyDates.expectedSaturation`이 `null`이어도 화면이 깨지지 않게 방어 처리.
-- **빈 상태(200 OK) 처리:** 영상 목록 `[]`, AI 전략 `status: UNAVAILABLE`은 에러가 아닌 정상 응답이므로 빈 상태 안내 UI 표시.
+### 4. AI 전략 API (`⑦ /api/analysis/{id}/strategy`) 응답 처리
+- 판정이 `WATCH` 또는 `TOO_LATE`처럼 발주 가능한 공급 방식이 없을 때는 날짜 없이 안내 문장만 내려옴:
+  - `orderAdvice.supplyType`은 **`null`**, 판매 일정표(`salePlan`)는 **빈 배열 `[]`**로 응답.
+  - 이 경우 날짜/판매 단계 표를 렌더링하지 않고 안내 문장만 안전하게 출력.
+- AI 전략 `status: UNAVAILABLE`이나 영상 목록 `[]`은 에러가 아닌 정상 `200 OK` 응답이므로 빈 상태 안내 UI 표시.
+
+### 5. 그래프·`null` 방어 및 에러 규격
+- **그래프 기준선 완전 제거:** mock 데이터 존재 여부와 무관하게 트렌드 지수 그래프에 70점/50점 가로 기준선(점선)을 아예 그리지 않음.
+- **`null` 조건부 렌더링:** `scoreThresholds`, `scoreComposition`, `keyDates.expectedSaturation` 등 `null`로 내려오는 필드는 화면이 깨지지 않게 조건부 렌더링 처리.
 - **에러 응답 형식:** `{ "error": { "code", "message", "retryable" } }` 규격에 맞춰 안내 UI 처리.
 
 ## mock 상품 6개 (모든 JSON에서 통일)

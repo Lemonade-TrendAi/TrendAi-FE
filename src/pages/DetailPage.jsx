@@ -8,6 +8,7 @@ import OrderSummary from "@/components/detail/OrderSummary";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import TrendScoreChart from "@/components/detail/TrendScoreChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
+import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 
@@ -22,10 +23,16 @@ export default function DetailPage() {
   useEffect(() => {
     let alive = true;
     setStatus("loading");
-    Promise.all([api.getAnalysis(id), api.getVideos(id), api.getReplay(id).catch(() => null)])
-      .then(([analysis, videos, replay]) => {
+    // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
+    Promise.all([
+      api.getAnalysis(id),
+      api.getVideos(id),
+      api.getReplay(id).catch(() => null),
+      api.getStrategy(id).catch(() => null),
+    ])
+      .then(([analysis, videos, replay, strategy]) => {
         if (!alive) return;
-        setData({ analysis, videos: videos?.videos ?? [], replay });
+        setData({ analysis, videos: videos?.videos ?? [], replay, strategy });
         setStatus("done");
       })
       .catch(() => alive && setStatus("error"));
@@ -69,6 +76,7 @@ export default function DetailPage() {
             composition={data.analysis.scoreComposition}
           />
           {data.analysis.judgmentReasons?.length > 0 && <JudgmentReasons reasons={data.analysis.judgmentReasons} />}
+          <StrategyAdvice strategy={data.strategy} />
           <ReviewVideos videos={data.videos} />
         </>
       )}
