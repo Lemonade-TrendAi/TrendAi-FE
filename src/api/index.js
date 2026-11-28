@@ -59,6 +59,9 @@ function mockAnalysisFor(id) {
   return { ...analysis, keywordId, name, category, poolRole, isBattery, stage, trendScore, scoreChangeRate, peakDaysLeft, supplyOptions, bestOption };
 }
 
+// prepDays는 0~30 범위로 맞춘다 (백엔드 범위 밖이면 400 INVALID_PARAMETER)
+const clampPrep = (n) => Math.min(30, Math.max(0, n));
+
 export const api = {
   getKeywords: () => (USE_MOCK ? mock(keywords) : request("/api/keywords")),
   getTrendingTop6: () => (USE_MOCK ? mock(trendingTop6) : request("/api/trending/top6")),
@@ -70,12 +73,13 @@ export const api = {
   getBoard: (keywordIds, prepDays = 3) =>
     USE_MOCK
       ? mock(keywordIds ? { ...board, items: board.items.filter((i) => keywordIds.includes(i.keywordId)) } : board)
-      : request(
-          `/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${Math.min(30, Math.max(0, prepDays))}`,
-        ),
-  getAnalysis: (id) => (USE_MOCK ? mock(mockAnalysisFor(id)) : request(`/api/analysis/${id}`)),
+      : request(`/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${clampPrep(prepDays)}`),
+  // analysis와 strategy는 prepDays(0~30)가 필수 파라미터다. 없으면 백엔드가 400 INVALID_PARAMETER를 돌려준다.
+  getAnalysis: (id, prepDays = 3) =>
+    USE_MOCK ? mock(mockAnalysisFor(id)) : request(`/api/analysis/${id}?prepDays=${clampPrep(prepDays)}`),
   getVideos: (id) => (USE_MOCK ? mock(videos) : request(`/api/analysis/${id}/videos`)),
-  getStrategy: (id) => (USE_MOCK ? mock(strategy) : request(`/api/analysis/${id}/strategy`)),
+  getStrategy: (id, prepDays = 3) =>
+    USE_MOCK ? mock(strategy) : request(`/api/analysis/${id}/strategy?prepDays=${clampPrep(prepDays)}`),
   getReplay: (id) => (USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay`)),
   getMeta: () => (USE_MOCK ? mock(meta) : request("/api/meta")),
 };

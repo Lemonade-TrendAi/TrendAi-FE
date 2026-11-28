@@ -10,6 +10,7 @@ import TrendScoreChart from "@/components/detail/TrendScoreChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
+import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import { SUPPORTED_KEYWORD_IDS, loadSupportedKeywords } from "@/utils/supportedProducts";
 
@@ -18,6 +19,7 @@ export default function DetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addHistory, setCurrentKeyword } = useSearchHistory();
+  const { settings } = useOrderSettings();
 
   // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
   // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
@@ -56,10 +58,10 @@ export default function DetailPage() {
     const apiId = String(productId);
     // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
-      api.getAnalysis(apiId),
+      api.getAnalysis(apiId, settings.prepDays),
       api.getVideos(apiId),
       api.getReplay(apiId).catch(() => null),
-      api.getStrategy(apiId).catch(() => null),
+      api.getStrategy(apiId, settings.prepDays).catch(() => null),
     ])
       .then(([analysis, videos, replay, strategy]) => {
         if (!alive) return;
@@ -74,7 +76,7 @@ export default function DetailPage() {
     return () => {
       alive = false;
     };
-  }, [supported, productId, reloadKey]);
+  }, [supported, productId, reloadKey, settings.prepDays]);
 
   // 분석 데이터가 오기 전(로딩 화면)에 보여줄 상품 이름: 지원 상품의 키워드 목록(검색에서 이미 불러와 기억해 둔 것)에서 찾는다
   const [knownName, setKnownName] = useState(null);
