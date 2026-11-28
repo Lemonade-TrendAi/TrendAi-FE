@@ -11,4 +11,13 @@ export default defineConfig({
       "@mock": fileURLToPath(new URL("./mock", import.meta.url)),
     },
   },
+  server: {
+    // /api 요청을 백엔드로 대신 전달한다 (CORS 회피). 서버 주소가 바뀌면 target만 고치면 된다.
+    proxy: {
+      "/api": {
+        target: "http://43.202.65.170:8080",
+        changeOrigin: true,
+      },
+    },
+  },
 });
