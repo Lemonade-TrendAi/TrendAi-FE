@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { api } from "@/api";
 import PageHeader from "@/components/common/PageHeader";
 import ErrorStateCard from "@/components/ErrorStateCard";
@@ -11,28 +11,55 @@ import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
+import { SUPPORTED_KEYWORD_IDS } from "@/utils/supportedProducts";
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 export default function DetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { addHistory, setCurrentKeyword } = useSearchHistory();
+
+  // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
+  // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
+  const productId = /^\d+$/.test(id) ? Number(id) : NaN;
+  const supported = SUPPORTED_KEYWORD_IDS.includes(productId);
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
   const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
 
+  // 지원하지 않는 상품이면 분석 API를 부르지 않고 미지원 안내 화면(/search/unsupported)으로 보낸다.
+  // 키워드 목록에서 상품 이름을 찾으면 ?q=이름으로 넘기고, 못 찾으면(이상한 id) q 없이 보낸다.
+  // replace: 뒤로 가기를 눌렀을 때 이 주소로 되돌아와 다시 튕겨 나가는 일을 막는다.
   useEffect(() => {
+    if (supported) return;
+    let alive = true;
+    api
+      .getKeywords()
+      .then((data) => data?.keywords?.find((k) => k.keywordId === productId)?.name)
+      .catch(() => null)
+      .then((name) => {
+        if (alive) navigate(`/search/unsupported${name ? `?q=${encodeURIComponent(name)}` : ""}`, { replace: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [supported, productId, navigate]);
+
+  useEffect(() => {
+    if (!supported) return;
     let alive = true;
     // 주소의 id가 바뀌면(사이드바에서 다른 히스토리를 누르면) 이전 상품 화면을 지우고 새로 불러온다
     setData(null);
     setStatus("loading");
     setError(null);
+    const apiId = String(productId);
     // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
-      api.getAnalysis(id),
-      api.getVideos(id),
-      api.getReplay(id).catch(() => null),
-      api.getStrategy(id).catch(() => null),
+      api.getAnalysis(apiId),
+      api.getVideos(apiId),
+      api.getReplay(apiId).catch(() => null),
+      api.getStrategy(apiId).catch(() => null),
     ])
       .then(([analysis, videos, replay, strategy]) => {
         if (!alive) return;
@@ -47,7 +74,7 @@ export default function DetailPage() {
     return () => {
       alive = false;
     };
-  }, [id, reloadKey]);
+  }, [supported, productId, reloadKey]);
 
   // 본 키워드를 분석 히스토리에 남기고, 사이드바에서 현재 키워드로 표시
   const name = data?.analysis.name;
@@ -57,6 +84,9 @@ export default function DetailPage() {
     setCurrentKeyword(name);
     return () => setCurrentKeyword(null);
   }, [name, addHistory, setCurrentKeyword]);
+
+  // 지원하지 않는 상품은 위 효과가 안내 화면으로 보내는 동안 아무것도 그리지 않는다 (엉뚱한 상품 화면이 번쩍이지 않게)
+  if (!supported) return null;
 
   // 불러오기에 실패하면 페이지 전체를 오류 카드로 바꾼다. retryable이 false면 "다시 시도"는 숨긴다.
   if (status === "error") {
