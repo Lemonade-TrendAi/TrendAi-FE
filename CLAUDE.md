@@ -22,8 +22,12 @@
 
 ## 데이터 흐름 및 연동 환경
 - AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(화면 표시)
-- 백엔드 조회 API 9개 구현 완료 (`TrendAi-BE` `main` 머지됨)
-- 백엔드 로컬 서버(`http://localhost:8080`)에 프론트 로컬 주소(`http://localhost:5173`) CORS 허용 설정 완료
+- 백엔드 조회 API 9개 구현 완료, EC2에 Docker로 배포 완료 (`TrendAi-BE` `main` 머지됨)
+- 2026-11-28부터 실제 백엔드 연동 가능: `VITE_USE_MOCK=false`, `VITE_API_BASE_URL=/api` + `vite.config.js` 프록시(`/api` → EC2 서버)로 연결
+- EC2 공인 IP는 서버 재시작 시 바뀔 수 있음 (바뀌면 `vite.config.js`의 proxy target만 수정, 코드는 안 건드림)
+- 아직 DB 연결 전이라 견본 데이터(mock과 동일 6개 상품) 응답. DB 연결되면 값만 바뀜
+- CORS는 `http://localhost:5173`만 허용. 다른 주소로 띄우면 백엔드 팀에 알려야 함
+- **주의: 서버의 `jettae-collector`, `jettae-api` 컨테이너는 다른 팀 것과 같이 떠 있음. `docker system prune`, `docker compose down -v`, `systemctl restart docker` 등 전체 영향 주는 명령 금지**
 
 ## 프로젝트 구조
 - `mock/` — JSON 샘플 9개 (백엔드 응답 예시, 프론트 개발용)
