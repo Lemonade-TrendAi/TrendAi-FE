@@ -4,6 +4,7 @@ import { api } from "@/api";
 import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
 import SearchInput from "@/components/common/SearchInput";
+import Skeleton from "@/components/common/Skeleton";
 import Pill from "@/components/common/Pill";
 import Sparkline from "@/components/common/Sparkline";
 import ErrorStateCard from "@/components/ErrorStateCard";
@@ -90,6 +91,36 @@ function ProductCard({ item }) {
   );
 }
 
+// 상품 카드 로딩 모양 (Figma 시안 없음: 임의로 만든 것). ProductCard와 같은 크기라 로딩이 끝나도 레이아웃이 튀지 않는다.
+// "트렌드 지수", "리포트 보기" 글자는 그대로 두고 순위/카테고리/등락률/상품명/미니 그래프/점수만 회색 블록으로 비운다.
+function ProductCardSkeleton() {
+  return (
+    <article
+      aria-hidden="true"
+      className="relative flex h-[164px] flex-col justify-between rounded-xl bg-white px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]"
+    >
+      <div>
+        <div className="flex h-6 items-center gap-2.5">
+          <Skeleton className="h-6 w-10 rounded-md" />
+          <Skeleton className="h-3.5 w-14 rounded" />
+          <Skeleton className="ml-auto h-3.5 w-16 rounded" />
+        </div>
+        <div className="mt-3.5 flex items-start justify-between gap-3">
+          <div className="flex h-[27px] w-[55%] items-center">
+            <Skeleton className="h-[18px] w-full rounded-md" />
+          </div>
+          <Skeleton className="mt-px h-10 w-20 shrink-0 rounded-md" />
+        </div>
+      </div>
+      <div className="flex items-center">
+        <span className="text-xs leading-[18px] text-ink-5">트렌드 지수</span>
+        <Skeleton className="ml-[13px] h-6 w-14 rounded-md" />
+        <span className="ml-auto text-[13px] leading-5 whitespace-pre text-primary">{"리포트 보기  →"}</span>
+      </div>
+    </article>
+  );
+}
+
 // ── TOP 6 섹션 ────────────────────────────────────────────
 function TrendingSection({ items, status, onRetry }) {
   const [category, setCategory] = useState(ALL);
@@ -120,7 +151,20 @@ function TrendingSection({ items, status, onRetry }) {
           </Button>
         </div>
       )}
-      <div className="mt-[18px] grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        aria-busy={status === "loading"}
+        className="mt-[18px] grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+      >
+        {status === "loading" && (
+          <>
+            <p role="status" className="sr-only">
+              트렌드 데이터를 불러오는 중이에요
+            </p>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </>
+        )}
         {visible.map((item) => (
           <ProductCard key={item.keywordId} item={item} />
         ))}

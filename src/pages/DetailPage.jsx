@@ -11,7 +11,7 @@ import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
-import { SUPPORTED_KEYWORD_IDS } from "@/utils/supportedProducts";
+import { SUPPORTED_KEYWORD_IDS, loadSupportedKeywords } from "@/utils/supportedProducts";
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 export default function DetailPage() {
@@ -76,6 +76,20 @@ export default function DetailPage() {
     };
   }, [supported, productId, reloadKey]);
 
+  // 분석 데이터가 오기 전(로딩 화면)에 보여줄 상품 이름: 지원 상품의 키워드 목록(검색에서 이미 불러와 기억해 둔 것)에서 찾는다
+  const [knownName, setKnownName] = useState(null);
+  useEffect(() => {
+    if (!supported) return;
+    let alive = true;
+    setKnownName(null);
+    loadSupportedKeywords()
+      .then((list) => alive && setKnownName(list.find((k) => k.keywordId === productId)?.name ?? null))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [supported, productId]);
+
   // 본 키워드를 분석 히스토리에 남기고, 사이드바에서 현재 키워드로 표시
   const name = data?.analysis.name;
   useEffect(() => {
@@ -98,28 +112,35 @@ export default function DetailPage() {
     );
   }
 
+  // 데이터가 오기 전에는 같은 자리에 회색 블록(스켈레톤)을 그린다. 제목/라벨 같은 글자는 그대로 보인다.
+  const loading = !data;
+  const analysis = data?.analysis;
+
   return (
-    <div className="-mt-2 flex flex-col gap-4">
+    <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
       <div className="pb-2">
-        <PageHeader pageName="분석 결과" current={name} />
+        <PageHeader pageName="분석 결과" current={name ?? knownName} />
       </div>
 
-      {status === "loading" && <p className="text-sm text-ink-5">분석 결과를 불러오는 중이에요…</p>}
-
-      {data && (
-        <>
-          <KeywordHeader analysis={data.analysis} />
-          <OrderSummary analysis={data.analysis} />
-          <ChannelSignalChart signals={data.analysis.signals} replay={data.replay} />
-          <TrendScoreChart
-            history={data.analysis.trendScoreHistory}
-            composition={data.analysis.scoreComposition}
-          />
-          {data.analysis.judgmentReasons?.length > 0 && <JudgmentReasons reasons={data.analysis.judgmentReasons} />}
-          <StrategyAdvice strategy={data.strategy} />
-          <ReviewVideos videos={data.videos} />
-        </>
+      {loading && (
+        <p role="status" className="sr-only">
+          분석 결과를 불러오는 중이에요
+        </p>
       )}
+
+      <KeywordHeader analysis={analysis} loading={loading} name={knownName} />
+      <OrderSummary analysis={analysis} loading={loading} />
+      <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
+      <TrendScoreChart
+        history={analysis?.trendScoreHistory}
+        composition={analysis?.scoreComposition}
+        loading={loading}
+      />
+      {(loading || analysis.judgmentReasons?.length > 0) && (
+        <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
+      )}
+      <StrategyAdvice strategy={data?.strategy} loading={loading} />
+      <ReviewVideos videos={data?.videos} loading={loading} />
     </div>
   );
 }

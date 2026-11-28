@@ -2,6 +2,7 @@ import { useState } from "react";
 import Card from "@/components/common/Card";
 import LineChart from "@/components/common/LineChart";
 import SectionTitle from "@/components/common/SectionTitle";
+import { ChartSkeleton } from "@/components/common/Skeleton";
 import Toggle from "@/components/common/Toggle";
 import { formatMonthDay, tickIndices } from "@/utils/format";
 
@@ -20,9 +21,34 @@ const GRID = [2.5, 2, 1.5, 1, 0.5].map((value) => ({
 }));
 
 // 채널별 시차 신호 추이 (유튜브 → 검색량 → 쇼핑 클릭). 재현 모드를 켜면 작년 쇼핑 클릭 곡선이 점선으로 겹친다.
-export default function ChannelSignalChart({ signals, replay }) {
+// loading: 불러오는 중. 제목/설명/범례/안내 글자는 그대로 두고 그래프만 로딩 그림(Figma)으로 비운다. 재현 모드 토글은 숨긴다.
+export default function ChannelSignalChart({ signals, replay, loading = false }) {
   const [showLastYear, setShowLastYear] = useState(false);
   const count = signals?.dates?.length ?? 0;
+
+  if (loading) {
+    return (
+      <Card className="px-[23px] pt-[23px] pb-6" aria-busy="true">
+        <SectionTitle
+          title="채널별 시차 신호 추이"
+          description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
+        />
+        <ul className="mt-4 flex flex-wrap items-center gap-x-[52px] gap-y-1 text-xs leading-[1.5] text-ink-4">
+          {CHANNELS.map(({ key, label, color }) => (
+            <li key={key} className="flex items-center gap-[7px]">
+              <span className="size-2 rounded-full" style={{ background: color }} />
+              {label}
+            </li>
+          ))}
+        </ul>
+        {/* 실제 그래프 영역(높이 240)과 맞추려고 그래프 200 + 여백 */}
+        <ChartSkeleton className="mt-[17px] h-[200px]" />
+        <p className="mt-[37px] text-[11px] leading-[1.5] text-ink-6">
+          각 신호의 최근 7일 대비 직전 28일 증가 비율 기준 · 매일 19:00 KST 갱신
+        </p>
+      </Card>
+    );
+  }
 
   if (!count) {
     return (

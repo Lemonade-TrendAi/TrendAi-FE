@@ -91,6 +91,11 @@
   --color-bd-sat-bg: #f0f2f5;
   --color-bd-sat: #626d7e;
 
+  /* 로딩 화면(스켈레톤) 회색 블록 */
+  --color-skeleton: #ebebeb;
+  --color-skeleton-dark: #e0e0e0;
+  --color-skeleton-shine: #f5f5f5;
+
   /* 판정 3종 (후보 보드 디자인을 볼 때 Figma 값으로 교체 예정) */
   --color-order-now: #16a34a;
   --color-watch: #eab308;
@@ -120,5 +125,40 @@
   }
   input[type="number"] {
     -moz-appearance: textfield;
+  }
+}
+
+/* 로딩 화면 회색 블록: Figma 그라데이션(#ebebeb → 가운데 #f5f5f5 → #ebebeb).
+   가운데 밝은 부분이 천천히 지나가는 움직임은 Figma에 없는 추가이고, "움직임 줄이기"를 켠 사용자에게는 멈춘다. */
+@layer components {
+  .skeleton {
+    --skeleton-base: var(--color-skeleton);
+    background-image: linear-gradient(
+      90deg,
+      var(--skeleton-base) 0%,
+      var(--skeleton-base) 25%,
+      var(--color-skeleton-shine) 50%,
+      var(--skeleton-base) 75%,
+      var(--skeleton-base) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+  }
+  .skeleton-dark {
+    --skeleton-base: var(--color-skeleton-dark);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }

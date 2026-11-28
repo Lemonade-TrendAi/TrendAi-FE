@@ -1,4 +1,5 @@
 import Card from "@/components/common/Card";
+import Skeleton from "@/components/common/Skeleton";
 import SupplyDurationBars from "@/components/detail/SupplyDurationBars";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { VERDICT } from "@/constants/ui";
@@ -34,8 +35,36 @@ function marginText(marginDays) {
 }
 
 // 발주 판단 요약 3칸: 정점까지 남은 일수 | 공급 방식별 소요 기간 | 판정
-export default function OrderSummary({ analysis }) {
+// loading: 불러오는 중. 라벨은 그대로 두고 예상 정점 값, 공급 방식별 일수/막대, 판정 박스만 회색 블록으로 비운다.
+export default function OrderSummary({ analysis, loading = false }) {
   const { settings } = useOrderSettings();
+
+  if (loading) {
+    return (
+      <Card className="grid min-h-[202px] grid-cols-[393fr_1px_414fr_1px_346fr]" aria-busy="true">
+        <div className="p-[23px]">
+          <p className="text-xs leading-[1.5] text-ink-5">예상 정점까지 남은 일수</p>
+          <Skeleton className="mt-2 h-9 w-[100px] rounded-md" />
+          <Skeleton className="mt-[23px] h-3 w-[280px] max-w-full rounded" />
+        </div>
+
+        <div className="my-[23px] bg-divider" />
+
+        <div className="py-[23px] pl-[23px]">
+          <p className="text-xs leading-[1.5] text-ink-5">공급 방식별 소요 기간</p>
+          <SupplyDurationBars loading />
+        </div>
+
+        <div className="my-[23px] bg-divider" />
+
+        <div className="flex flex-col items-center justify-center">
+          <Skeleton className="h-[51px] w-[140px] rounded-[10px]" />
+          <Skeleton className="mt-[13px] h-3 w-[150px] rounded" />
+        </div>
+      </Card>
+    );
+  }
+
   const { stage, peakDaysLeft, bestOption } = analysis;
   const supplyOptions = analysis.supplyOptions ?? [];
   const peakDays = peakDaysLeft?.used ?? null;

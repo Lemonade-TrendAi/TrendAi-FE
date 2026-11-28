@@ -4,6 +4,7 @@ import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
 import BoardSummaryBar from "@/components/board/BoardSummaryBar";
 import CandidateCard from "@/components/board/CandidateCard";
+import CandidateCardSkeleton from "@/components/board/CandidateCardSkeleton";
 import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
 import ErrorStateCard from "@/components/ErrorStateCard";
@@ -91,7 +92,17 @@ export default function ResultPage() {
       </EmptyState>
     );
   } else if (loading) {
-    content = <p className="text-sm text-bd-faint">후보 상품을 불러오는 중이에요…</p>;
+    // 불러오는 중: 후보 개수만큼 카드 모양 회색 블록 (Figma 시안 없음: 임의로 만든 것)
+    content = (
+      <div aria-busy="true" className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <p role="status" className="sr-only">
+          후보 상품을 불러오는 중이에요
+        </p>
+        {ids.map((id) => (
+          <CandidateCardSkeleton key={id} />
+        ))}
+      </div>
+    );
   } else if (rows.length === 0) {
     content = (
       <EmptyState title="분석 데이터가 있는 후보 상품이 없어요." description="다른 상품을 추가하거나 잠시 뒤에 다시 확인해 주세요." />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Card from "@/components/common/Card";
 import SectionTitle from "@/components/common/SectionTitle";
+import Skeleton from "@/components/common/Skeleton";
 import { formatViews } from "@/utils/format";
 
 // 유튜브 썸네일 주소. 백엔드가 thumbnailUrl을 주면 그걸 쓰고, 없으면 videoId로 만든다.
@@ -59,7 +60,36 @@ function VideoCard({ video }) {
 }
 
 // 리뷰 영상 TOP 3: 유튜브 썸네일 + 제목/채널/조회수
-export default function ReviewVideos({ videos }) {
+// loading: 썸네일, 제목, 채널, 조회수 줄만 회색 블록으로 비운다. (Figma는 24px 막대지만, 지금 카드가 16:9 썸네일 구조라 그 크기에 맞췄다)
+export default function ReviewVideos({ videos, loading = false }) {
+  if (loading) {
+    return (
+      <Card className="px-[23px] pt-[23px] pb-6" aria-busy="true">
+        <SectionTitle title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
+        <div className="mt-[15px] grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <article key={i} className="overflow-hidden rounded-[10px] bg-surface-soft">
+              <Skeleton className="aspect-video w-full" />
+              <div className="p-5">
+                <div className="flex h-[21px] items-center">
+                  <Skeleton className="h-3.5 w-[81%] rounded" />
+                </div>
+                <div className="mt-3 flex h-[19.5px] items-center">
+                  <Skeleton className="h-3 w-[54%] rounded" tone="dark" />
+                </div>
+                <div className="mt-1.5 flex h-[18px] items-center">
+                  <Skeleton className="h-3 w-[63%] rounded" tone="dark" />
+                </div>
+                {/* 가장 빠르게 큰 영상(첫 카드)에는 "빠른 성장" 뱃지가 붙는 경우가 많아 그 자리도 미리 비워 둔다 */}
+                {i === 0 && <Skeleton className="mt-2.5 h-6 w-[77px] rounded-xl" />}
+              </div>
+            </article>
+          ))}
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
       <SectionTitle title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
