@@ -23,6 +23,8 @@ export default function DetailPage() {
 
   useEffect(() => {
     let alive = true;
+    // 주소의 id가 바뀌면(사이드바에서 다른 히스토리를 누르면) 이전 상품 화면을 지우고 새로 불러온다
+    setData(null);
     setStatus("loading");
     setError(null);
     // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다

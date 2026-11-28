@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { api } from "@/api";
 import plusIcon from "@/assets/icons/plus.svg";
 import clock14 from "@/assets/icons/clock-14.svg";
 import clock16 from "@/assets/icons/clock-16.svg";
@@ -14,6 +16,30 @@ export default function Sidebar() {
   const onBoard = useLocation().pathname.startsWith("/result");
   const { history, currentKeyword } = useSearchHistory();
   const { openModal } = useOrderSettings();
+
+  // 히스토리에는 검색어 글자만 저장돼 있어서, 키워드 목록(이름/별칭)에서 상품 id를 찾는다.
+  // 목록은 처음 눌렀을 때 한 번만 불러와 기억해 둔다.
+  const keywordsRef = useRef(null);
+  const loadKeywords = () => {
+    keywordsRef.current ??= api
+      .getKeywords()
+      .then((data) => data?.keywords ?? [])
+      .catch(() => {
+        keywordsRef.current = null; // 실패하면 다음에 다시 시도
+        return [];
+      });
+    return keywordsRef.current;
+  };
+  const normalize = (text) => text.replace(/\s+/g, "").toLowerCase();
+
+  // 키워드와 이름이 같으면 상세 분석(/detail/:id)으로, 문장 검색 기록처럼 맞는 상품이 없으면 후보 보드(/result)로 간다
+  const openHistory = async (query) => {
+    const keywords = await loadKeywords();
+    const target = normalize(query);
+    const found = keywords.find((k) => [k.name, ...(k.aliases ?? [])].some((n) => normalize(n) === target));
+    if (found) navigate(`/detail/${found.keywordId}`);
+    else navigate("/result", { state: { query } });
+  };
 
   return (
     <aside className="fixed top-0 left-0 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px]">
@@ -61,7 +87,7 @@ export default function Sidebar() {
             <li key={query}>
               <button
                 type="button"
-                onClick={() => navigate("/result", { state: { query } })}
+                onClick={() => openHistory(query)}
                 className={`relative flex h-9 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-2 text-left text-sm leading-[21px] ${
                   active ? "bg-tag font-bold text-primary" : "text-ink-2 hover:bg-bg"
                 }`}

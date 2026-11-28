@@ -49,6 +49,16 @@ async function request(path, options) {
 
 const mock = (data) => Promise.resolve(data);
 
+// mock 전용: analysis.json은 전기요 하나뿐이라, 다른 상품 id도 상품 정보(이름/단계/지수/정점/공급 방식)만
+// board.json의 해당 상품 값으로 바꿔서 돌려준다. (그래프와 문장은 전기요 샘플 그대로) 실제 백엔드에서는 쓰이지 않는다.
+function mockAnalysisFor(id) {
+  const item = board.items.find((i) => String(i.keywordId) === String(id));
+  if (!item || item.keywordId === analysis.keywordId) return analysis;
+  const { keywordId, name, category, poolRole, isBattery, stage, trendScore, scoreChangeRate, peakDaysLeft, supplyOptions, bestOption } =
+    item;
+  return { ...analysis, keywordId, name, category, poolRole, isBattery, stage, trendScore, scoreChangeRate, peakDaysLeft, supplyOptions, bestOption };
+}
+
 export const api = {
   getKeywords: () => (USE_MOCK ? mock(keywords) : request("/api/keywords")),
   getTrendingTop6: () => (USE_MOCK ? mock(trendingTop6) : request("/api/trending/top6")),
@@ -63,7 +73,7 @@ export const api = {
       : request(
           `/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${Math.min(30, Math.max(0, prepDays))}`,
         ),
-  getAnalysis: (id) => (USE_MOCK ? mock(analysis) : request(`/api/analysis/${id}`)),
+  getAnalysis: (id) => (USE_MOCK ? mock(mockAnalysisFor(id)) : request(`/api/analysis/${id}`)),
   getVideos: (id) => (USE_MOCK ? mock(videos) : request(`/api/analysis/${id}/videos`)),
   getStrategy: (id) => (USE_MOCK ? mock(strategy) : request(`/api/analysis/${id}/strategy`)),
   getReplay: (id) => (USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay`)),
