@@ -47,7 +47,7 @@ const svgProps = {
 };
 
 // 배지 안의 큰 아이콘 (32×32)
-function BadgeIcon({ name }) {
+export function BadgeIcon({ name }) {
   if (name === "search") {
     return (
       <svg viewBox="0 0 32 32" className="size-8 stroke-primary" {...svgProps}>

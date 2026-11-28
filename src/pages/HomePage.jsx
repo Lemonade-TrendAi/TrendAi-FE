@@ -1,28 +1,23 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { api } from "@/api";
 import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
 import SearchInput from "@/components/common/SearchInput";
 import Pill from "@/components/common/Pill";
 import Sparkline from "@/components/common/Sparkline";
-import { useSearchHistory } from "@/contexts/SearchHistoryContext";
+import ErrorStateCard from "@/components/ErrorStateCard";
+import useProductSearch from "@/hooks/useProductSearch";
 
 const PLACEHOLDER = "예: 배터리 손선풍기를 1688에서 구매하고 싶어";
 const ALL = "전체";
 
 // ── 검색 섹션 ─────────────────────────────────────────────
 function SearchSection({ suggestions }) {
-  const navigate = useNavigate();
-  const { addHistory } = useSearchHistory();
   const [query, setQuery] = useState("");
-
-  const search = (text) => {
-    const q = text.trim();
-    if (!q) return;
-    addHistory(q);
-    navigate("/result", { state: { query: q } });
-  };
+  // 지원 상품이면 상세 분석으로, 아니면 미지원 안내 화면으로 보낸다.
+  // 히스토리는 여기서 남기지 않는다 (상세 분석 페이지가 열린 상품 이름을 직접 남긴다)
+  const { search, searching, error, retry } = useProductSearch();
 
   return (
     <section className="mt-12 text-center">
@@ -34,6 +29,8 @@ function SearchSection({ suggestions }) {
         placeholder={PLACEHOLDER}
         className="mx-auto mt-7 w-full max-w-[640px]"
       />
+      {searching && <p className="mt-4 text-sm text-ink-5">상품을 찾는 중이에요…</p>}
+      {error && <ErrorStateCard variant="server" onRetry={error.retryable === false ? undefined : retry} />}
       {suggestions.length > 0 && (
         <div className="mt-[18px] flex flex-wrap items-center justify-center gap-2">
           <span className="text-sm leading-[21px] text-ink-5">추천 검색어</span>
