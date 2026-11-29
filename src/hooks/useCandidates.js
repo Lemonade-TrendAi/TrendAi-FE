@@ -1,18 +1,26 @@
 import { useCallback, useState } from "react";
 import { MAX_CANDIDATES } from "@/utils/boardRules";
+import { SUPPORTED_KEYWORD_IDS } from "@/utils/supportedProducts";
 
 // 후보 상품 목록(keywordId). 백엔드에 보드 저장 API가 없어서 브라우저(localStorage)에 저장한다.
 const STORAGE_KEY = "jettae.boardCandidates";
 const DEFAULT_IDS = [1, 2, 3, 4, 5, 6];
 
 function normalize(list) {
-  return [...new Set(list.filter((id) => Number.isInteger(id)))].slice(0, MAX_CANDIDATES);
+  return [...new Set(list.filter((id) => Number.isInteger(id) && SUPPORTED_KEYWORD_IDS.includes(id)))].slice(
+    0,
+    MAX_CANDIDATES,
+  );
 }
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? normalize(saved) : DEFAULT_IDS;
+    if (!Array.isArray(saved)) return DEFAULT_IDS;
+    const next = normalize(saved);
+    // 지원 안 하는 id가 걸러졌으면 localStorage도 바로 정리해서 다음에 안 걸리게 한다
+    if (next.length !== saved.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return next;
   } catch {
     return DEFAULT_IDS;
   }
