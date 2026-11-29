@@ -16,7 +16,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : marginText(ev.marginDays);
 
   return (
-    <article className="relative flex h-[420px] flex-col rounded-xl border border-bd-line bg-white px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)]">
+    <article className="relative flex h-[380px] cursor-pointer flex-col rounded-xl border border-bd-line bg-white px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative h-6">
         <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
           {item.category}
@@ -71,10 +71,9 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
 
       <Link
         to={`/detail/${item.keywordId}`}
-        className="mt-auto flex h-9 items-center justify-center rounded-md border border-bd-line bg-white text-xs leading-[19px] font-bold whitespace-pre text-bd-brand after:absolute after:inset-0 after:rounded-xl"
-      >
-        {"상세 리포트 보기   →"}
-      </Link>
+        className="absolute inset-0 rounded-xl"
+        aria-label={`${item.name} 상세 분석 보기`}
+      />
     </article>
   );
 }

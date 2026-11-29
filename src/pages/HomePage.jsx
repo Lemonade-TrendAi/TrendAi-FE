@@ -59,7 +59,7 @@ function ChangeRate({ rate }) {
 
 function ProductCard({ item }) {
   return (
-    <article className="relative flex h-[164px] flex-col justify-between rounded-xl bg-white px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]">
+    <article className="relative flex h-[164px] cursor-pointer flex-col justify-between rounded-xl bg-white px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div>
         <div className="flex items-center gap-2.5">
           <span className="flex h-6 w-10 items-center justify-center rounded-md bg-primary text-xs leading-[18px] font-bold text-white">
@@ -82,10 +82,9 @@ function ProductCard({ item }) {
         <span className="ml-[13px] text-xl leading-[30px] font-bold text-ink-1">{item.trendScore}점</span>
         <Link
           to={`/detail/${item.keywordId}`}
-          className="ml-auto text-[13px] leading-5 whitespace-pre text-primary after:absolute after:inset-0"
-        >
-          {"리포트 보기  →"}
-        </Link>
+          className="after:absolute after:inset-0"
+          aria-label={`${item.name} 상세 리포트 보기`}
+        />
       </div>
     </article>
   );
@@ -115,7 +114,6 @@ function ProductCardSkeleton() {
       <div className="flex items-center">
         <span className="text-xs leading-[18px] text-ink-5">트렌드 지수</span>
         <Skeleton className="ml-[13px] h-6 w-14 rounded-md" />
-        <span className="ml-auto text-[13px] leading-5 whitespace-pre text-primary">{"리포트 보기  →"}</span>
       </div>
     </article>
   );
