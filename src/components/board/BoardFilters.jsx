@@ -52,7 +52,16 @@ export default function BoardFilters({ judgment, onJudgment, sortKey, onSort, ca
             className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-white p-2.5 text-left whitespace-nowrap"
           >
             <span className="text-[13px] leading-5 font-medium text-bd-sub">{sortLabel}</span>
-            <span className="text-base leading-[25px] text-bd-faint">⌄</span>
+            <svg
+              viewBox="0 0 16 16"
+              className={`size-4 shrink-0 text-bd-faint transition-transform ${menuOpen ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
+            </svg>
           </button>
           {menuOpen && (
             <ul
