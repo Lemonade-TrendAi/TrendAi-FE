@@ -4,7 +4,7 @@ export default function Button({ icon, align = "center", className = "", childre
   return (
     <button
       type="button"
-      className={`flex h-11 cursor-pointer items-center rounded-lg bg-primary text-sm font-bold text-white ${justify} ${className}`}
+      className={`flex h-11 cursor-pointer items-center rounded-lg bg-primary text-sm font-bold text-white transition-colors hover:brightness-90 ${justify} ${className}`}
       {...props}
     >
       {icon && <img src={icon} alt="" className="size-[18px]" />}
