@@ -11,7 +11,7 @@ import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 
 // 왼쪽 사이드바: 로고, 새 트렌드 검색, 분석 히스토리, 발주 설정
-export default function Sidebar() {
+export default function Sidebar({ open = false, onClose }) {
   const navigate = useNavigate();
   const onBoard = useLocation().pathname.startsWith("/result");
   const { history, currentKeyword } = useSearchHistory();
@@ -42,16 +42,31 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed top-0 left-0 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px]">
+    <>
+      {open && <div role="presentation" onClick={onClose} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
+      <aside
+        className={`fixed top-0 left-0 z-40 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px] transition-transform duration-200 md:translate-x-0 ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
       <Link
         to="/"
+        onClick={onClose}
         className="mx-6 block h-[31.5px] font-logo text-[21.6px] leading-[1.45] font-bold tracking-[-0.648px] text-ink-1"
       >
         JETTAE
       </Link>
 
       <div className="mt-[30px] px-4">
-        <Button icon={plusIcon} align="start" onClick={() => navigate("/")} className="w-full gap-2 px-3.5">
+        <Button
+          icon={plusIcon}
+          align="start"
+          onClick={() => {
+            navigate("/");
+            onClose?.();
+          }}
+          className="w-full gap-2 px-3.5"
+        >
           새 트렌드 검색
         </Button>
       </div>
@@ -59,6 +74,7 @@ export default function Sidebar() {
       <div className="mt-2 px-4">
         <Link
           to="/result"
+          onClick={onClose}
           aria-current={onBoard ? "page" : undefined}
           className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-2 text-sm leading-[21px] ${
             onBoard ? "bg-tag font-bold text-primary" : "text-ink-2 hover:bg-bg"
@@ -87,7 +103,10 @@ export default function Sidebar() {
             <li key={query}>
               <button
                 type="button"
-                onClick={() => openHistory(query)}
+                onClick={() => {
+                  openHistory(query);
+                  onClose?.();
+                }}
                 className={`relative flex h-9 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-2 text-left text-sm leading-[21px] ${
                   active ? "bg-tag font-bold text-primary" : "text-ink-2 hover:bg-bg"
                 }`}
@@ -106,7 +125,10 @@ export default function Sidebar() {
         <div className="mt-4 px-4">
           <button
             type="button"
-            onClick={openModal}
+            onClick={() => {
+              onClose?.();
+              openModal();
+            }}
             className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm leading-[21px] text-ink-2 hover:bg-bg"
           >
             <img src={settingsIcon} alt="" className="size-[18px]" />
@@ -115,6 +137,7 @@ export default function Sidebar() {
         </div>
         <p className="mt-5 px-6 text-[11px] leading-[17px] text-ink-6">AI로 읽는, 다음 트렌드</p>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
