@@ -62,6 +62,16 @@ export function peakText(used) {
   return `${-used}일 전 지남`;
 }
 
+// 발주 마감일(ISO 날짜 문자열). marginDays가 null이면 날짜도 null (아직 정점 미정)
+// 문자열을 직접 분해해서 로컬 날짜로만 계산 (new Date(isoString)으로 바로 파싱하면 UTC로 해석되는데
+// getDate()/setDate()는 로컬 시간대 기준이라 타임존에 따라 하루 어긋날 수 있어서 이렇게 피한다)
+export function deadlineDate(dataAsOf, marginDays) {
+  if (marginDays === null) return null;
+  const [y, m, d] = dataAsOf.split("-").map(Number);
+  const date = new Date(y, m - 1, d + marginDays);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 // 정렬: score(트렌드 지수 높은 순) / judgment(검토→관찰→늦음) / peak(남은 일수 적은 순, 지났거나 null은 맨 뒤)
 export function sortRows(rows, sortKey) {
   const copy = [...rows];

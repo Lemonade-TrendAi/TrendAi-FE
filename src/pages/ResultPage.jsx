@@ -5,8 +5,10 @@ import BoardFilters from "@/components/board/BoardFilters";
 import BoardSummaryBar from "@/components/board/BoardSummaryBar";
 import CandidateCard from "@/components/board/CandidateCard";
 import CandidateCardSkeleton from "@/components/board/CandidateCardSkeleton";
+import CandidateTimeline from "@/components/board/CandidateTimeline";
 import Button from "@/components/common/Button";
 import PageHeader from "@/components/common/PageHeader";
+import Pill from "@/components/common/Pill";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
@@ -37,6 +39,7 @@ export default function ResultPage() {
   const [category, setCategory] = useState(ALL_CATEGORY);
   const [modalOpen, setModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [view, setView] = useState("card"); // "card" | "timeline"
 
   // 후보 목록이 바뀌거나 "다시 시도"를 누르면 보드를 다시 불러온다.
   // 준비 기간/공급 방식을 바꾼 것은 다시 부르지 않고 화면에서 바로 다시 계산한다.
@@ -112,24 +115,27 @@ export default function ResultPage() {
       <EmptyState title="조건에 맞는 후보 상품이 없어요." description="필터를 전체로 변경하거나, 상품을 추가해보세요." />
     );
   } else {
-    content = (
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {shown.map(({ item, ev }) => (
-          <CandidateCard
-            key={item.keywordId}
-            item={item}
-            ev={ev}
-            // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
-            // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
-            serverLineOk={
-              settings.prepDays === board?.prepDays &&
-              (item.bestOption == null || settings.supplyType === item.bestOption)
-            }
-            onRemove={remove}
-          />
-        ))}
-      </div>
-    );
+    content =
+      view === "timeline" ? (
+        <CandidateTimeline rows={shown} dataAsOf={board?.dataAsOf} />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {shown.map(({ item, ev }) => (
+            <CandidateCard
+              key={item.keywordId}
+              item={item}
+              ev={ev}
+              // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
+              // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
+              serverLineOk={
+                settings.prepDays === board?.prepDays &&
+                (item.bestOption == null || settings.supplyType === item.bestOption)
+              }
+              onRemove={remove}
+            />
+          ))}
+        </div>
+      );
   }
 
   // 불러오기에 실패하면 페이지 전체를 오류 카드로 바꾼다. retryable이 false면 "다시 시도"는 숨긴다.
@@ -187,7 +193,21 @@ export default function ResultPage() {
         </p>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex items-center gap-2">
+        <Pill variant="tab" active={view === "card"} aria-pressed={view === "card"} onClick={() => setView("card")}>
+          카드형
+        </Pill>
+        <Pill
+          variant="tab"
+          active={view === "timeline"}
+          aria-pressed={view === "timeline"}
+          onClick={() => setView("timeline")}
+        >
+          타임라인
+        </Pill>
+      </div>
+
+      <div className="mt-4">
         <BoardFilters
           judgment={judgment}
           onJudgment={setJudgment}
@@ -196,6 +216,7 @@ export default function ResultPage() {
           categories={categories}
           category={category}
           onCategory={setCategory}
+          showSort={view !== "timeline"}
         />
       </div>
 
