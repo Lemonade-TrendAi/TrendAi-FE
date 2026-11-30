@@ -39,7 +39,7 @@ export default function PageHeader({ pageName, current, hideSummary = false }) {
         <button
           type="button"
           onClick={openModal}
-          className="ml-auto cursor-pointer text-primary underline underline-offset-[from-font]"
+          className="ml-auto flex h-8 shrink-0 cursor-pointer items-center rounded-md bg-primary px-3 text-[13px] leading-5 font-medium text-white transition-colors hover:brightness-90"
         >
           설정 변경
         </button>
