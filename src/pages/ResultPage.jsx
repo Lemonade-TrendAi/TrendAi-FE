@@ -14,6 +14,7 @@ import { ALL_CATEGORY } from "@/constants/board";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import useCandidates from "@/hooks/useCandidates";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
+import { loadSupportedBoard } from "@/utils/supportedProducts";
 
 function EmptyState({ title, description, children }) {
   return (
@@ -40,6 +41,22 @@ export default function ResultPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [view, setView] = useState("card"); // "card" | "timeline"
+  const [recommended, setRecommended] = useState([]); // 빈 상태에서 보여줄 추천 상품(트렌드 지수 상위 3개)
+
+  // 후보가 비어있을 때만 불러온다 (loadSupportedBoard는 캐싱돼서 다른 화면과 요청을 같이 씀)
+  useEffect(() => {
+    if (ids.length > 0) return;
+    let alive = true;
+    loadSupportedBoard()
+      .then((items) => {
+        if (!alive) return;
+        setRecommended([...items].sort((a, b) => (b.trendScore ?? 0) - (a.trendScore ?? 0)).slice(0, 3));
+      })
+      .catch(() => alive && setRecommended([])); // 실패하면 추천 영역만 조용히 비움
+    return () => {
+      alive = false;
+    };
+  }, [ids.length]);
 
   // 후보 목록이 바뀌거나 "다시 시도"를 누르면 보드를 다시 불러온다.
   // 준비 기간/공급 방식을 바꾼 것은 다시 부르지 않고 화면에서 바로 다시 계산한다.
@@ -89,9 +106,26 @@ export default function ResultPage() {
   if (ids.length === 0) {
     content = (
       <EmptyState title="아직 후보 상품이 없어요." description="상품을 추가해서 발주 타이밍을 비교해 보세요.">
-        <Button onClick={openAdd} className="px-6">
-          상품 추가
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button onClick={openAdd} className="px-6">
+            상품 추가
+          </Button>
+          {recommended.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-bd-faint">추천:</span>
+              {recommended.map((item) => (
+                <button
+                  key={item.keywordId}
+                  type="button"
+                  onClick={() => setAll([...ids, item.keywordId])}
+                  className="cursor-pointer rounded-md border border-bd-line bg-surface px-3 py-2 text-xs font-medium text-bd-text hover:bg-bd-field"
+                >
+                  {item.name} <span className="text-bd-faint">{item.trendScore}점</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </EmptyState>
     );
   } else if (loading) {

@@ -9,6 +9,7 @@ import Pill from "@/components/common/Pill";
 import Sparkline from "@/components/common/Sparkline";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import useProductSearch from "@/hooks/useProductSearch";
+import useOnboarding from "@/hooks/useOnboarding";
 
 const PLACEHOLDER = "예: 배터리 손선풍기를 1688에서 구매하고 싶어";
 const ALL = "전체";
@@ -171,6 +172,28 @@ function TrendingSection({ items, status, onRetry }) {
   );
 }
 
+// ── 첫 방문 온보딩 배너 ────────────────────────────────────
+function OnboardingBanner() {
+  const { seen, dismiss } = useOnboarding();
+  if (seen) return null;
+  return (
+    <div className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-tag px-5 py-3 text-sm leading-[21px] text-primary">
+      <p>
+        <span className="font-bold">검색</span>으로 상품을 찾고 → <span className="font-bold">결과 보드</span>에서 비교하고 →{" "}
+        <span className="font-bold">상세 분석</span>에서 발주 타이밍을 확인하세요.
+      </p>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="안내 닫기"
+        className="shrink-0 cursor-pointer text-lg leading-none text-primary"
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 // ── 메인 홈 페이지 ────────────────────────────────────────
 export default function HomePage() {
   const [items, setItems] = useState([]);
@@ -196,6 +219,7 @@ export default function HomePage() {
   return (
     <>
       <PageHeader pageName="홈" />
+      <OnboardingBanner />
       <SearchSection suggestions={items.map((item) => item.name)} />
       <TrendingSection items={items} status={status} onRetry={() => setReloadKey((k) => k + 1)} />
     </>
