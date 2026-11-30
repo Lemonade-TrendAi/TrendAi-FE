@@ -8,7 +8,7 @@ const VARIANTS = {
 
 export default function Pill({ variant = "chip", active = false, className = "", children, ...props }) {
   const tabState =
-    variant === "tab" ? (active ? "border border-primary bg-white text-primary" : "text-ink-5 hover:bg-bg") : "";
+    variant === "tab" ? (active ? "border border-primary bg-white text-primary" : "text-ink-5 hover:bg-divider") : "";
   return (
     <button
       type="button"
