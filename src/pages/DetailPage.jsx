@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "@/api";
 import PageHeader from "@/components/common/PageHeader";
 import ErrorStateCard from "@/components/ErrorStateCard";
+import ExportControls from "@/components/detail/ExportControls";
 import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSummary from "@/components/detail/OrderSummary";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
@@ -20,6 +21,7 @@ export default function DetailPage() {
   const navigate = useNavigate();
   const { addHistory, setCurrentKeyword } = useSearchHistory();
   const { settings } = useOrderSettings();
+  const exportRef = useRef(null); // 리포트 내보내기(이미지 저장)가 캡처할 영역
 
   // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
   // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
@@ -120,9 +122,15 @@ export default function DetailPage() {
 
   return (
     <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
-      <div className="pb-2">
+      <div className="pb-2 print:hidden">
         <PageHeader pageName="분석 결과" current={name ?? knownName} />
       </div>
+
+      {!loading && (
+        <div className="flex justify-end">
+          <ExportControls targetRef={exportRef} fileName={name ?? knownName ?? "분석결과"} />
+        </div>
+      )}
 
       {loading && (
         <p role="status" className="sr-only">
@@ -130,19 +138,24 @@ export default function DetailPage() {
         </p>
       )}
 
-      <KeywordHeader analysis={analysis} loading={loading} name={knownName} />
-      <OrderSummary analysis={analysis} loading={loading} />
-      <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
-      <TrendScoreChart
-        history={analysis?.trendScoreHistory}
-        composition={analysis?.scoreComposition}
-        loading={loading}
-      />
-      {(loading || analysis.judgmentReasons?.length > 0) && (
-        <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
-      )}
-      <StrategyAdvice strategy={data?.strategy} loading={loading} />
-      <ReviewVideos videos={data?.videos} loading={loading} />
+      <div ref={exportRef} className="flex flex-col gap-4">
+        <KeywordHeader analysis={analysis} loading={loading} name={knownName} />
+        <OrderSummary analysis={analysis} loading={loading} />
+        <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
+        <TrendScoreChart
+          history={analysis?.trendScoreHistory}
+          composition={analysis?.scoreComposition}
+          loading={loading}
+        />
+        {(loading || analysis.judgmentReasons?.length > 0) && (
+          <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
+        )}
+        <StrategyAdvice strategy={data?.strategy} loading={loading} />
+      </div>
+      {/* 리뷰 영상은 이미지로 저장/인쇄 대상에서 제외한다 (리포트 공유용으로는 불필요) */}
+      <div className="print:hidden">
+        <ReviewVideos videos={data?.videos} loading={loading} />
+      </div>
     </div>
   );
 }

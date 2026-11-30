@@ -18,14 +18,14 @@ export default function AppLayout({ footerVariant = "brand" }) {
         type="button"
         onClick={() => setSidebarOpen(true)}
         aria-label="메뉴 열기"
-        className="fixed top-4 left-4 z-20 flex size-10 items-center justify-center rounded-lg border border-border bg-white md:hidden"
+        className="fixed top-4 left-4 z-20 flex size-10 items-center justify-center rounded-lg border border-border bg-white md:hidden print:hidden"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
-      <div className="flex min-h-screen flex-col px-4 pt-20 pb-6 md:ml-[220px] md:px-8 md:pt-8">
+      <div className="flex min-h-screen flex-col px-4 pt-20 pb-6 md:ml-[220px] md:px-8 md:pt-8 print:ml-0">
         {/* 페이지 코드가 터져도 사이드바는 남기고 본문 영역에만 오류 카드를 보여준다 */}
         <ErrorBoundary>
           <Outlet />

@@ -45,7 +45,7 @@ export default function Sidebar({ open = false, onClose }) {
     <>
       {open && <div role="presentation" onClick={onClose} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <aside
-        className={`fixed top-0 left-0 z-40 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px] transition-transform duration-200 md:translate-x-0 ${
+        className={`fixed top-0 left-0 z-40 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px] transition-transform duration-200 md:translate-x-0 print:hidden ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
