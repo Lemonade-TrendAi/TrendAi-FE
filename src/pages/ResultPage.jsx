@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
@@ -30,6 +31,8 @@ function EmptyState({ title, description, children }) {
 export default function ResultPage() {
   const { settings } = useOrderSettings();
   const { ids, setAll, remove, isFull } = useCandidates();
+  const [searchParams] = useSearchParams();
+  const asOf = searchParams.get("asOf");
 
   const [board, setBoard] = useState(null);
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
@@ -66,7 +69,7 @@ export default function ResultPage() {
     if (ids.length === 0) return;
     let alive = true;
     api
-      .getBoard(ids, settings.prepDays)
+      .getBoard(ids, settings.prepDays, asOf)
       .then((data) => {
         if (!alive) return;
         setBoard(data);
@@ -77,7 +80,7 @@ export default function ResultPage() {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, reloadKey]);
+  }, [idsKey, reloadKey, asOf]);
 
   const rows = ids.length === 0 ? [] : (board?.items ?? []).filter((i) => ids.includes(i.keywordId)).map((item) => ({
     item,
@@ -197,6 +200,11 @@ export default function ResultPage() {
         <div className="min-w-[320px] max-w-[660px] flex-1">
           <h1 className="text-[30px] leading-[47px] font-bold text-bd-title">내 후보 상품 보드</h1>
           <p className="mt-2 text-sm leading-[22px] text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
+          {asOf && (
+            <p className="mt-2 inline-block rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
+              재현 모드 · {asOf} 기준
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-4 whitespace-nowrap">
           <p className="text-[13px] leading-5 text-bd-faint">

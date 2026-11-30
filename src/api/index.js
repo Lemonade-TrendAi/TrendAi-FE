@@ -70,16 +70,24 @@ export const api = {
       ? mock(inputParse)
       : request("/api/input/parse", { method: "POST", body: JSON.stringify({ text }) }),
   // keywordIds(배열)와 prepDays(0~30)를 받는다. mock은 board.json에서 해당 상품만 걸러서 돌려준다.
-  getBoard: (keywordIds, prepDays = 3) =>
+  getBoard: (keywordIds, prepDays = 3, asOf) =>
     USE_MOCK
       ? mock(keywordIds ? { ...board, items: board.items.filter((i) => keywordIds.includes(i.keywordId)) } : board)
-      : request(`/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${clampPrep(prepDays)}`),
+      : request(
+          `/api/board?keywordIds=${(keywordIds ?? []).join(",")}&prepDays=${clampPrep(prepDays)}${asOf ? `&asOf=${asOf}` : ""}`,
+        ),
   // analysis와 strategy는 prepDays(0~30)가 필수 파라미터다. 없으면 백엔드가 400 INVALID_PARAMETER를 돌려준다.
-  getAnalysis: (id, prepDays = 3) =>
-    USE_MOCK ? mock(mockAnalysisFor(id)) : request(`/api/analysis/${id}?prepDays=${clampPrep(prepDays)}`),
-  getVideos: (id) => (USE_MOCK ? mock(videos) : request(`/api/analysis/${id}/videos`)),
-  getStrategy: (id, prepDays = 3) =>
-    USE_MOCK ? mock(strategy) : request(`/api/analysis/${id}/strategy?prepDays=${clampPrep(prepDays)}`),
-  getReplay: (id) => (USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay`)),
+  getAnalysis: (id, prepDays = 3, asOf) =>
+    USE_MOCK
+      ? mock(mockAnalysisFor(id))
+      : request(`/api/analysis/${id}?prepDays=${clampPrep(prepDays)}${asOf ? `&asOf=${asOf}` : ""}`),
+  getVideos: (id, asOf) =>
+    USE_MOCK ? mock(videos) : request(`/api/analysis/${id}/videos${asOf ? `?asOf=${asOf}` : ""}`),
+  getStrategy: (id, prepDays = 3, asOf) =>
+    USE_MOCK
+      ? mock(strategy)
+      : request(`/api/analysis/${id}/strategy?prepDays=${clampPrep(prepDays)}${asOf ? `&asOf=${asOf}` : ""}`),
+  getReplay: (id, asOf) =>
+    USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay${asOf ? `?asOf=${asOf}` : ""}`),
   getMeta: () => (USE_MOCK ? mock(meta) : request("/api/meta")),
 };

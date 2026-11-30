@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import PageHeader from "@/components/common/PageHeader";
 import ErrorStateCard from "@/components/ErrorStateCard";
@@ -19,6 +19,8 @@ import { SUPPORTED_KEYWORD_IDS, loadSupportedKeywords } from "@/utils/supportedP
 export default function DetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const asOf = searchParams.get("asOf");
   const { addHistory, setCurrentKeyword } = useSearchHistory();
   const { settings } = useOrderSettings();
   const exportRef = useRef(null); // 리포트 내보내기(이미지 저장)가 캡처할 영역
@@ -60,10 +62,10 @@ export default function DetailPage() {
     const apiId = String(productId);
     // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
-      api.getAnalysis(apiId, settings.prepDays),
-      api.getVideos(apiId),
-      api.getReplay(apiId).catch(() => null),
-      api.getStrategy(apiId, settings.prepDays).catch(() => null),
+      api.getAnalysis(apiId, settings.prepDays, asOf),
+      api.getVideos(apiId, asOf),
+      api.getReplay(apiId, asOf).catch(() => null),
+      api.getStrategy(apiId, settings.prepDays, asOf).catch(() => null),
     ])
       .then(([analysis, videos, replay, strategy]) => {
         if (!alive) return;
@@ -78,7 +80,7 @@ export default function DetailPage() {
     return () => {
       alive = false;
     };
-  }, [supported, productId, reloadKey, settings.prepDays]);
+  }, [supported, productId, reloadKey, settings.prepDays, asOf]);
 
   // 분석 데이터가 오기 전(로딩 화면)에 보여줄 상품 이름: 지원 상품의 키워드 목록(검색에서 이미 불러와 기억해 둔 것)에서 찾는다
   const [knownName, setKnownName] = useState(null);
@@ -124,6 +126,11 @@ export default function DetailPage() {
     <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
       <div className="pb-2 print:hidden">
         <PageHeader pageName="분석 결과" current={name ?? knownName} />
+        {asOf && (
+          <p className="mt-2 inline-block rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
+            재현 모드 · {asOf} 기준
+          </p>
+        )}
       </div>
 
       {!loading && (
