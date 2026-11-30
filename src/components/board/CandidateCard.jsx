@@ -53,7 +53,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
         )}
       </div>
 
-      <div className="-mt-[3px] flex h-[25px] items-center justify-between">
+      <div className="-mt-[3px] flex h-[25px] items-center gap-2">
         <span className="text-xs leading-[19px] text-bd-faint">예상 정점</span>
         <span className="text-base leading-[25px] font-bold text-bd-text">{peakText(ev.used)}</span>
       </div>
