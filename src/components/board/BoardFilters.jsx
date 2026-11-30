@@ -42,8 +42,8 @@ export default function BoardFilters({
                 type="button"
                 onClick={() => onJudgment(key)}
                 aria-pressed={active}
-                className={`h-10 w-[120px] cursor-pointer rounded-lg p-2.5 text-left text-[13px] leading-5 whitespace-nowrap ${
-                  active ? `font-bold ${activeClassName}` : "bg-surface font-medium text-bd-faint"
+                className={`flex h-10 w-auto shrink-0 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[13px] leading-5 whitespace-nowrap md:w-[120px] md:justify-start md:px-2.5 md:text-left ${
+                  active ? `font-bold ${activeClassName}` : "bg-surface font-medium text-bd-faint hover:bg-bd-field transition-colors"
                 }`}
               >
                 {label}
@@ -111,7 +111,7 @@ export default function BoardFilters({
               onClick={() => onCategory(name)}
               aria-pressed={active}
               className={`cursor-pointer rounded-md p-2 text-xs leading-[19px] whitespace-nowrap ${
-                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-surface text-bd-faint"
+                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-surface text-bd-faint hover:bg-bd-field transition-colors"
               }`}
             >
               {name}
