@@ -59,7 +59,7 @@ function ChangeRate({ rate }) {
 
 function ProductCard({ item }) {
   return (
-    <article className="relative flex h-[164px] cursor-pointer flex-col justify-between rounded-xl bg-white px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <article className="relative flex h-[164px] cursor-pointer flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div>
         <div className="flex items-center gap-2.5">
           <span className="flex h-6 w-10 items-center justify-center rounded-md bg-primary text-xs leading-[18px] font-bold text-white">
@@ -96,7 +96,7 @@ function ProductCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="relative flex h-[164px] flex-col justify-between rounded-xl bg-white px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]"
+      className="relative flex h-[164px] flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]"
     >
       <div>
         <div className="flex h-6 items-center gap-2.5">

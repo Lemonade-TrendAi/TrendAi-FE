@@ -43,7 +43,7 @@ export default function BoardFilters({
                 onClick={() => onJudgment(key)}
                 aria-pressed={active}
                 className={`h-10 w-[120px] cursor-pointer rounded-lg p-2.5 text-left text-[13px] leading-5 whitespace-nowrap ${
-                  active ? `font-bold ${activeClassName}` : "bg-white font-medium text-bd-faint"
+                  active ? `font-bold ${activeClassName}` : "bg-surface font-medium text-bd-faint"
                 }`}
               >
                 {label}
@@ -59,7 +59,7 @@ export default function BoardFilters({
               onClick={() => setMenuOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={menuOpen}
-              className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-white p-2.5 text-left whitespace-nowrap"
+              className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-surface p-2.5 text-left whitespace-nowrap"
             >
               <span className="text-[13px] leading-5 font-medium text-bd-sub">{sortLabel}</span>
               <svg
@@ -76,7 +76,7 @@ export default function BoardFilters({
             {menuOpen && (
               <ul
                 role="listbox"
-                className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-[10px] border border-bd-line bg-white px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
+                className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-[10px] border border-bd-line bg-surface px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
               >
                 {SORT_OPTIONS.map(({ key, label }) => (
                   <li key={key} role="option" aria-selected={key === sortKey}>
@@ -111,7 +111,7 @@ export default function BoardFilters({
               onClick={() => onCategory(name)}
               aria-pressed={active}
               className={`cursor-pointer rounded-md p-2 text-xs leading-[19px] whitespace-nowrap ${
-                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-white text-bd-faint"
+                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-surface text-bd-faint"
               }`}
             >
               {name}

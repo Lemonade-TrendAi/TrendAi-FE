@@ -92,7 +92,7 @@ function ButtonIcon({ name, primary }) {
 function ActionButton({ action, primary }) {
   const style = primary
     ? "h-12 bg-primary text-[15px] leading-[23px] font-bold text-white"
-    : "h-11 border border-border bg-white text-sm leading-[21px] text-ink-3";
+    : "h-11 border border-border bg-surface text-sm leading-[21px] text-ink-3";
   const className = `flex w-[200px] cursor-pointer items-center justify-center gap-2 rounded-[10px] whitespace-nowrap ${style}`;
   const content = (
     <>
@@ -129,7 +129,7 @@ export default function ErrorStateCard({ variant = "server", title, description,
     <div className="flex flex-1 items-center justify-center py-8">
       <section
         role="alert"
-        className="flex w-[560px] max-w-full flex-col items-center gap-6 rounded-2xl border border-border bg-white px-12 py-16"
+        className="flex w-[560px] max-w-full flex-col items-center gap-6 rounded-2xl border border-border bg-surface px-12 py-16"
       >
         <div className="flex size-[72px] items-center justify-center rounded-full bg-tag">
           <BadgeIcon name={base.icon} />

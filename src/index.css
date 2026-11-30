@@ -112,6 +112,114 @@
   --color-chip-default-text: #374151;
 }
 
+:root.dark {
+  /* 브랜드 */
+  --color-primary: #4caf7d;
+  --color-primary-soft: #1a2a21;
+
+  /* 등락 */
+  --color-rise: #f05a5f;
+  --color-fall: #4d82f0;
+
+  /* 면 / 선 */
+  --color-bg: #15171c;
+  --color-surface: #1e2126;
+  --color-border: #343840;
+  --color-divider: #272b31;
+  --color-input-bg: #23262b;
+
+  /* 글자색 (밝은 순) */
+  --color-ink-1: #f5f5f5;
+  --color-ink-2: #d4d4d8;
+  --color-ink-3: #b0b0b8;
+  --color-ink-4: #9a9aa2;
+  --color-ink-5: #8c8c94;
+  --color-ink-6: #70707a;
+  --color-ink-7: #55555e;
+  --color-ink-note: #9a9aa2;
+
+  /* 상세 분석 화면 면 / 강조 */
+  --color-surface-soft: #202329;
+  --color-tag: #1b2b22;
+  --color-tint: #16261c;
+  --color-track: #2a2d32;
+  --color-grid-dash: #3a3e45;
+  --color-warn: #f5a623;
+  --color-warn-soft: #2e2510;
+  --color-danger: #f0564a;
+  --color-danger-soft: #301c1a;
+
+  /* 채널(신호) 색 */
+  --color-channel-youtube: #4caf7d;
+  --color-channel-search: #5dade2;
+  --color-channel-shopping: #f5a623;
+
+  /* 공급 방식 색 */
+  --color-supply-domestic: #4caf7d;
+  --color-supply-air: #cccc3d;
+  --color-supply-sea: #f0564a;
+
+  /* 후보 보드(결과 페이지) */
+  --color-bd-title: #f1f4f8;
+  --color-bd-ink: #e7ecf2;
+  --color-bd-strong: #dde3ea;
+  --color-bd-text: #c7cfd9;
+  --color-bd-sub: #aab4c0;
+  --color-bd-muted: #99a3b0;
+  --color-bd-faint: #7c8794;
+  --color-bd-icon: #636d79;
+  --color-bd-line: #343a42;
+  --color-bd-line-strong: #3c424b;
+  --color-bd-check: #4b525c;
+  --color-bd-tag: #262b31;
+  --color-bd-field: #20242a;
+  --color-bd-rule: #2d3339;
+  --color-bd-brand: #4fae82;
+  --color-bd-brand-ink: #64c79a;
+  --color-bd-brand-soft: #1b2b22;
+  --color-bd-bar: #16222e;
+  --color-bd-bar-text: #c3d6e8;
+  --color-bd-bar-sub: #9bb6c7;
+  --color-bd-bar-link: #6fa8d6;
+  --color-bd-bar-sep: #3e5570;
+  /* 판정 박스 */
+  --color-bd-ok-bg: #16261e;
+  --color-bd-ok: #8fc9a8;
+  --color-bd-watch-bg: #2e2710;
+  --color-bd-watch: #d1b074;
+  --color-bd-late-bg: #2e1818;
+  --color-bd-late: #d99490;
+  /* 수요 단계 칩 */
+  --color-bd-lead-bg: #16222e;
+  --color-bd-lead: #7bb3d6;
+  --color-bd-spread-bg: #161f30;
+  --color-bd-spread: #6f9eed;
+  --color-bd-convert-bg: #2e2013;
+  --color-bd-convert: #e39a5c;
+  --color-bd-sat-bg: #24262b;
+  --color-bd-sat: #9aa3ad;
+
+  /* 로딩 화면(스켈레톤) */
+  --color-skeleton: #2a2d32;
+  --color-skeleton-dark: #242730;
+  --color-skeleton-shine: #34383f;
+
+  /* 판정 3종 (레거시) */
+  --color-order-now: #34d058;
+  --color-watch: #f0c419;
+  --color-too-late: #f0564a;
+
+  /* 칩 4종 (레거시) */
+  --color-chip-product: #1a2740;
+  --color-chip-product-text: #8fb4f5;
+  --color-chip-attribute: #2e2410;
+  --color-chip-attribute-text: #e3a565;
+  --color-chip-supply: #16291f;
+  --color-chip-supply-text: #5ecb9d;
+  --color-chip-default: #24262a;
+  --color-chip-default-text: #c3c7cf;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);

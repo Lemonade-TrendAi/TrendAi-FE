@@ -53,7 +53,7 @@ function Picker({ currentIds, onSave, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="-mt-0.5 flex size-9 cursor-pointer items-center justify-center rounded-lg bg-[#f5f7fa] text-2xl leading-none text-bd-faint"
+            className="-mt-0.5 flex size-9 cursor-pointer items-center justify-center rounded-lg bg-bd-field text-2xl leading-none text-bd-faint"
           >
             ×
           </button>
@@ -66,7 +66,7 @@ function Picker({ currentIds, onSave, onClose }) {
           <span className="text-[13px] leading-5 font-medium text-bd-brand">선택한 상품</span>
           <span className="ml-1 text-base leading-[25px] font-bold text-bd-brand">{selected.length}</span>
           <span className="-ml-2 text-[13px] leading-5 text-bd-brand">/ {MAX_CANDIDATES}</span>
-          <span className={`ml-auto text-xs leading-[19px] ${notice ? "font-bold text-bd-late" : "text-[#526b5d]"}`}>
+          <span className={`ml-auto text-xs leading-[19px] ${notice ? "font-bold text-bd-late" : "text-bd-ok"}`}>
             {notice || "선택을 해제하면 다른 상품을 추가할 수 있어요."}
           </span>
         </div>
@@ -93,13 +93,13 @@ function Picker({ currentIds, onSave, onClose }) {
                     aria-checked={checked}
                     aria-disabled={disabled}
                     onClick={() => toggle(keywordId)}
-                    className={`flex h-10 items-center gap-2.5 rounded-[7px] border border-bd-line bg-white px-[11px] text-left ${
+                    className={`flex h-10 items-center gap-2.5 rounded-[7px] border border-bd-line bg-surface px-[11px] text-left ${
                       disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                     }`}
                   >
                     <span
                       className={`flex size-4 shrink-0 items-center justify-center rounded border text-[13px] leading-none font-bold text-white ${
-                        checked ? "border-bd-brand bg-bd-brand" : "border-bd-check bg-white"
+                        checked ? "border-bd-brand bg-bd-brand" : "border-bd-check bg-surface"
                       }`}
                     >
                       {checked && "✓"}
@@ -119,7 +119,7 @@ function Picker({ currentIds, onSave, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="h-[42px] w-[100px] cursor-pointer rounded-lg border border-bd-line-strong bg-white text-[13px] leading-5 font-medium text-bd-sub"
+            className="h-[42px] w-[100px] cursor-pointer rounded-lg border border-bd-line-strong bg-surface text-[13px] leading-5 font-medium text-bd-sub"
           >
             취소
           </button>
@@ -143,7 +143,7 @@ export default function AddCandidateModal({ open, currentIds, onSave, onClose })
       onClose={onClose}
       title="후보 상품 추가"
       bare
-      boxClassName="w-[900px] max-w-full overflow-hidden rounded-2xl bg-white shadow-[0px_12px_40px_rgba(10,20,41,0.15)]"
+      boxClassName="w-[900px] max-w-full overflow-hidden rounded-2xl bg-surface shadow-[0px_12px_40px_rgba(10,20,41,0.15)]"
     >
       {/* 닫혔다 다시 열리면 새로 시작하도록 Modal이 open일 때만 이 안쪽을 그린다 */}
       <Picker currentIds={currentIds} onSave={onSave} onClose={onClose} />

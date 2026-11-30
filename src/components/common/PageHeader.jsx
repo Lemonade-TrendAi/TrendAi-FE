@@ -26,7 +26,7 @@ export default function PageHeader({ pageName, current, hideSummary = false }) {
         {`워크스페이스  /  ${pageName}`}
         {current && <span>{"  /  "}<span className="text-ink-2">{current}</span></span>}
       </p>
-      <div className={`${current ? "mt-3" : "mt-7"} flex h-auto flex-wrap items-center gap-x-[25px] gap-y-2 rounded-[10px] border border-border bg-white px-[19px] py-3 text-sm leading-[21px] text-ink-2 md:h-12 md:flex-nowrap md:gap-y-0 md:py-0 md:pr-[27px]`}>
+      <div className={`${current ? "mt-3" : "mt-7"} flex h-auto flex-wrap items-center gap-x-[25px] gap-y-2 rounded-[10px] border border-border bg-surface px-[19px] py-3 text-sm leading-[21px] text-ink-2 md:h-12 md:flex-nowrap md:gap-y-0 md:py-0 md:pr-[27px]`}>
         <div className="flex w-full items-center gap-2.5 md:w-[400px] md:shrink-0">
           <img src={packageIcon} alt="" className="size-[18px]" />
           <span>공급 방식: {getSupplyLabel(settings)}</span>

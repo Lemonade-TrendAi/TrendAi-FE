@@ -23,7 +23,7 @@ export default function Modal({ open, onClose, title, description, bare = false,
         aria-modal="true"
         aria-label={title}
         className={`m-auto ${
-          boxClassName ?? "w-[480px] max-w-full rounded-2xl bg-white px-7 pt-6 pb-6 shadow-[0px_8px_16px_rgba(0,0,0,0.12)]"
+          boxClassName ?? "w-[480px] max-w-full rounded-2xl bg-surface px-7 pt-6 pb-6 shadow-[0px_8px_16px_rgba(0,0,0,0.12)]"
         }`}
       >
         {!bare && (

@@ -9,6 +9,7 @@ import settingsIcon from "@/assets/icons/settings.svg";
 import Button from "@/components/common/Button";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
+import useTheme from "@/hooks/useTheme";
 
 // 왼쪽 사이드바: 로고, 새 트렌드 검색, 분석 히스토리, 발주 설정
 export default function Sidebar({ open = false, onClose }) {
@@ -16,6 +17,7 @@ export default function Sidebar({ open = false, onClose }) {
   const onBoard = useLocation().pathname.startsWith("/result");
   const { history, currentKeyword } = useSearchHistory();
   const { openModal } = useOrderSettings();
+  const { theme, toggle } = useTheme();
 
   // 히스토리에는 검색어 글자만 저장돼 있어서, 키워드 목록(이름/별칭)에서 상품 id를 찾는다.
   // 목록은 처음 눌렀을 때 한 번만 불러와 기억해 둔다.
@@ -45,7 +47,7 @@ export default function Sidebar({ open = false, onClose }) {
     <>
       {open && <div role="presentation" onClick={onClose} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <aside
-        className={`fixed top-0 left-0 z-40 flex h-screen w-[220px] flex-col border-r border-border bg-white pt-[27px] pb-[21px] transition-transform duration-200 md:translate-x-0 print:hidden ${
+        className={`fixed top-0 left-0 z-40 flex h-screen w-[220px] flex-col border-r border-border bg-surface pt-[27px] pb-[21px] transition-transform duration-200 md:translate-x-0 print:hidden ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -135,7 +137,48 @@ export default function Sidebar({ open = false, onClose }) {
             발주 설정
           </button>
         </div>
-        <p className="mt-5 px-6 text-[11px] leading-[17px] text-ink-6">AI로 읽는, 다음 트렌드</p>
+        <div className="mt-1 px-4">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-pressed={theme === "dark"}
+            className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm leading-[21px] text-ink-2 hover:bg-bg"
+          >
+            {theme === "dark" ? (
+              <svg
+                viewBox="0 0 18 18"
+                className="size-[18px] shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="9" r="4" />
+                <path
+                  strokeLinecap="round"
+                  d="M9 1v2M9 15v2M1 9h2M15 9h2M3.5 3.5l1.4 1.4M13.1 13.1l1.4 1.4M3.5 14.5l1.4-1.4M13.1 4.9l1.4-1.4"
+                />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 18 18"
+                className="size-[18px] shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.5 10.5A6.5 6.5 0 0 1 7.5 2.5 6.5 6.5 0 1 0 15.5 10.5Z"
+                />
+              </svg>
+            )}
+            {theme === "dark" ? "라이트 모드" : "다크 모드"}
+          </button>
+        </div>
+        <p className="mt-4 px-6 text-[11px] leading-[17px] text-ink-6">AI로 읽는, 다음 트렌드</p>
       </div>
       </aside>
     </>

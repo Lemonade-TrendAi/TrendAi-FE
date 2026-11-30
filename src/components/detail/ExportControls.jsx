@@ -27,14 +27,14 @@ export default function ExportControls({ targetRef, fileName }) {
         type="button"
         onClick={saveImage}
         disabled={saving}
-        className="flex h-9 cursor-pointer items-center rounded-md border border-border bg-white px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? "저장 중..." : "이미지로 저장"}
       </button>
       <button
         type="button"
         onClick={() => window.print()}
-        className="flex h-9 cursor-pointer items-center rounded-md border border-border bg-white px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-bg"
+        className="flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-bg"
       >
         인쇄
       </button>

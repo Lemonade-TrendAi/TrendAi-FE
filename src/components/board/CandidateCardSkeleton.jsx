@@ -6,7 +6,7 @@ export default function CandidateCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="relative flex h-[380px] flex-col rounded-xl border border-bd-line bg-white px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)]"
+      className="relative flex h-[380px] flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)]"
     >
       <div className="h-6">
         <Skeleton className="h-6 w-[68px] rounded-[5px]" />

@@ -16,7 +16,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : marginText(ev.marginDays);
 
   return (
-    <article className="relative flex h-[380px] cursor-pointer flex-col rounded-xl border border-bd-line bg-white px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <article className="relative flex h-[380px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative h-6">
         <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
           {item.category}

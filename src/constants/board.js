@@ -17,7 +17,7 @@ export const STAGE_CHIP = {
 
 // 판단 필터 (선택됐을 때 색은 "전체"만 Figma에 있고, 나머지는 각 판정 박스 색을 썼다)
 export const JUDGMENT_FILTERS = [
-  { key: "ALL", label: "전체", activeClassName: "bg-bd-strong text-white" },
+  { key: "ALL", label: "전체", activeClassName: "bg-ink-1 text-bg" },
   { key: "ORDER_NOW", label: "발주 검토만", activeClassName: "bg-bd-ok-bg text-bd-ok" },
   { key: "WATCH", label: "관찰만", activeClassName: "bg-bd-watch-bg text-bd-watch" },
   { key: "TOO_LATE", label: "늦음만", activeClassName: "bg-bd-late-bg text-bd-late" },

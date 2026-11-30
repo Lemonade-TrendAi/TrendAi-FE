@@ -29,7 +29,7 @@ export default function CandidateTimeline({ rows, dataAsOf }) {
   }
 
   return (
-    <div className="rounded-xl border border-bd-line bg-white">
+    <div className="rounded-xl border border-bd-line bg-surface">
       {groups.map(({ date, rows: groupRows }) => {
         const overdue = groupRows[0].ev.marginDays < 0;
         return (

@@ -18,7 +18,7 @@ export default function AppLayout({ footerVariant = "brand" }) {
         type="button"
         onClick={() => setSidebarOpen(true)}
         aria-label="메뉴 열기"
-        className="fixed top-4 left-4 z-20 flex size-10 items-center justify-center rounded-lg border border-border bg-white md:hidden print:hidden"
+        className="fixed top-4 left-4 z-20 flex size-10 items-center justify-center rounded-lg border border-border bg-surface md:hidden print:hidden"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />

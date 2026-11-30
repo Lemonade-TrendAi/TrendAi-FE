@@ -65,7 +65,7 @@ export default function UnsupportedSearchPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center py-8">
-      <section className="w-[720px] max-w-full rounded-2xl border border-border bg-white px-12 py-16">
+      <section className="w-[720px] max-w-full rounded-2xl border border-border bg-surface px-12 py-16">
         <div className="flex flex-col items-center gap-6 text-center">
           <div className="flex size-[72px] items-center justify-center rounded-full bg-tag">
             <BadgeIcon name="search" />
@@ -95,7 +95,7 @@ export default function UnsupportedSearchPage() {
                   <Link
                     key={item.keywordId}
                     to={`/detail/${item.keywordId}`}
-                    className="flex flex-col gap-3 rounded-xl border border-border bg-white p-4 hover:bg-bg"
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 hover:bg-bg"
                   >
                     <span className="truncate text-[15px] leading-[22px] font-bold text-ink-1">{item.name}</span>
                     <span className="flex items-center justify-between gap-2">

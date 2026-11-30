@@ -50,7 +50,7 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
           if (open && highlighted >= 0) select(suggestions[highlighted]);
           else onSubmit?.(value);
         }}
-        className="flex h-[52px] items-center gap-3 rounded-[28px] border border-border bg-white pr-[5px] pl-[19px]"
+        className="flex h-[52px] items-center gap-3 rounded-[28px] border border-border bg-surface pr-[5px] pl-[19px]"
       >
         <img src={searchIcon} alt="" className="size-5 shrink-0" />
         <input
@@ -97,7 +97,7 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
       {open && (
         <ul
           role="listbox"
-          className="absolute top-full left-0 z-20 mt-1.5 w-full rounded-2xl border border-border bg-white py-2 shadow-[0px_10px_30px_rgba(0,0,0,0.08)]"
+          className="absolute top-full left-0 z-20 mt-1.5 w-full rounded-2xl border border-border bg-surface py-2 shadow-[0px_10px_30px_rgba(0,0,0,0.08)]"
         >
           {suggestions.map((p, i) => (
             <li key={p.keywordId} role="option" aria-selected={i === highlighted}>

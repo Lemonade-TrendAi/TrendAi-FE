@@ -41,7 +41,7 @@ function SettingsForm({ onClose }) {
             <label
               key={option.type}
               className={`flex h-10 cursor-pointer items-center gap-3 rounded-lg border pr-3.5 pl-[13px] text-sm leading-[21px] ${
-                checked ? "border-primary bg-primary-soft text-primary" : "border-border bg-white text-ink-2"
+                checked ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-ink-2"
               }`}
             >
               <input
@@ -73,7 +73,7 @@ function SettingsForm({ onClose }) {
       </div>
 
       <h3 className="mt-6 text-sm leading-[21px] font-bold text-ink-2">판매 준비 기간</h3>
-      <div className="mt-[11px] flex h-11 items-center rounded-lg border border-border bg-white pr-[17px] pl-[13px]">
+      <div className="mt-[11px] flex h-11 items-center rounded-lg border border-border bg-surface pr-[17px] pl-[13px]">
         <input
           type="number"
           min="0"
