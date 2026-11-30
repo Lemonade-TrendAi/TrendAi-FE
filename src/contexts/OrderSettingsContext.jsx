@@ -24,15 +24,21 @@ export function OrderSettingsProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }, []);
 
+  // 문장에서 뽑아낸 공급 방식을 화면에만 1회성으로 반영한다 (localStorage는 안 건드려서 새로고침하면 저장해둔 기본값으로 돌아간다)
+  const applySupplyTypeOnce = useCallback((supplyType) => {
+    setSettings((prev) => ({ ...prev, supplyType }));
+  }, []);
+
   const value = useMemo(
     () => ({
       settings,
       save,
+      applySupplyTypeOnce,
       isModalOpen,
       openModal: () => setIsModalOpen(true),
       closeModal: () => setIsModalOpen(false),
     }),
-    [settings, save, isModalOpen],
+    [settings, save, applySupplyTypeOnce, isModalOpen],
   );
 
   return <OrderSettingsContext.Provider value={value}>{children}</OrderSettingsContext.Provider>;
