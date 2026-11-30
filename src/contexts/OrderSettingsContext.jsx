@@ -26,7 +26,7 @@ export function OrderSettingsProvider({ children }) {
 
   // 문장에서 뽑아낸 공급 방식을 화면에만 1회성으로 반영한다 (localStorage는 안 건드려서 새로고침하면 저장해둔 기본값으로 돌아간다)
   const applySupplyTypeOnce = useCallback((supplyType) => {
-    setSettings((prev) => ({ ...prev, supplyType }));
+    setSettings((prev) => ({ ...prev, supplyType: supplyType ?? load().supplyType }));
   }, []);
 
   const value = useMemo(

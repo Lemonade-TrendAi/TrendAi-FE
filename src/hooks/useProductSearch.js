@@ -30,7 +30,7 @@ export default function useProductSearch() {
         api
           .parseInput(q)
           .then((parsed) => {
-            if (parsed?.supplyType) applySupplyTypeOnce(parsed.supplyType);
+            applySupplyTypeOnce(parsed?.supplyType ?? null);
           })
           .catch(() => null);
       } else {
