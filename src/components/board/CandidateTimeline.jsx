@@ -56,7 +56,7 @@ export default function CandidateTimeline({ rows, dataAsOf }) {
                   >
                     <span className="font-bold">{item.name}</span>
                     <span className={`rounded px-2 py-0.5 text-xs font-bold whitespace-pre ${verdict.boxClassName}`}>
-                      {`${verdict.icon} ${verdict.label}`}
+                      {verdict.label}
                     </span>
                     <span className="text-xs text-bd-muted">{marginText(ev.marginDays)}</span>
                   </li>
@@ -77,7 +77,7 @@ export default function CandidateTimeline({ rows, dataAsOf }) {
                 <li key={item.keywordId} className="flex flex-wrap items-center gap-3 text-bd-faint">
                   <span className="font-bold">{item.name}</span>
                   <span className={`rounded px-2 py-0.5 text-xs font-bold whitespace-pre ${verdict.boxClassName}`}>
-                    {`${verdict.icon} ${verdict.label}`}
+                    {verdict.label}
                   </span>
                   <span className="text-xs text-bd-muted">{marginText(ev.marginDays)}</span>
                 </li>

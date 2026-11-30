@@ -61,7 +61,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
       <div
         className={`mt-[13px] flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${verdict.boxClassName}`}
       >
-        {`${verdict.icon}  ${verdict.label}`}
+        {verdict.label}
       </div>
 
       <p className="mt-[13px] text-[13px] leading-5 text-bd-muted">

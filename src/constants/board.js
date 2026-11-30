@@ -2,9 +2,9 @@
 
 // 판정 박스: 발주 검토 / 관찰 / 늦음
 export const BOARD_VERDICT = {
-  ORDER_NOW: { label: "발주 검토", icon: "✓", boxClassName: "bg-bd-ok-bg text-bd-ok" },
-  WATCH: { label: "관찰", icon: "◷", boxClassName: "bg-bd-watch-bg text-bd-watch" },
-  TOO_LATE: { label: "늦음", icon: "!", boxClassName: "bg-bd-late-bg text-bd-late" },
+  ORDER_NOW: { label: "발주 검토", boxClassName: "bg-bd-ok-bg text-bd-ok" },
+  WATCH: { label: "관찰", boxClassName: "bg-bd-watch-bg text-bd-watch" },
+  TOO_LATE: { label: "늦음", boxClassName: "bg-bd-late-bg text-bd-late" },
 };
 
 // 수요 단계 칩

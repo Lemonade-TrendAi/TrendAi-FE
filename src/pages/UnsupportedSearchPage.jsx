@@ -100,7 +100,7 @@ export default function UnsupportedSearchPage() {
                     <span className="truncate text-[15px] leading-[22px] font-bold text-ink-1">{item.name}</span>
                     <span className="flex items-center justify-between gap-2">
                       <span className={`rounded-md px-2 py-1 text-xs leading-[18px] font-bold whitespace-pre ${verdict.boxClassName}`}>
-                        {`${verdict.icon}  ${verdict.label}`}
+                        {verdict.label}
                       </span>
                       {item.trendScore != null && <span className="text-xs text-ink-5">{item.trendScore}점</span>}
                     </span>
