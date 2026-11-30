@@ -49,7 +49,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
           <span className="text-xs leading-[19px] text-bd-faint">점</span>
         </p>
         {rate != null && (
-          <span className={`text-sm leading-[22px] font-bold ${up ? "text-rise" : "text-fall"}`}>{formatChange(rate)}</span>
+          <span className={`text-lg leading-[27px] font-bold ${up ? "text-rise" : "text-fall"}`}>{formatChange(rate)}</span>
         )}
       </div>
 
