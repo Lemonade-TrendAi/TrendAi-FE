@@ -1,6 +1,7 @@
 import Card from "@/components/common/Card";
 import Skeleton from "@/components/common/Skeleton";
 import Sparkline from "@/components/common/Sparkline";
+import StageCurve from "@/components/detail/StageCurve";
 import { STAGE_LABEL } from "@/constants/ui";
 import { formatChange } from "@/utils/format";
 
@@ -10,20 +11,23 @@ import { formatChange } from "@/utils/format";
 export default function KeywordHeader({ analysis, loading = false, name: knownName }) {
   if (loading) {
     return (
-      <Card className="flex justify-between p-[23px]" aria-busy="true">
-        <div className="pt-[11px]">
-          <Skeleton className="h-[26px] w-20 rounded-md" />
-          <div className="mt-[15px] flex items-center">
-            {knownName ? (
-              <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{knownName}</h1>
-            ) : (
-              <Skeleton className="h-8 w-[120px] rounded-md" />
-            )}
-            <div className="relative top-[5px] ml-10 flex items-center">
-              <span className="text-sm leading-[1.5] text-ink-5">현재 단계:</span>
-              <Skeleton className="ml-[17px] h-7 w-14 rounded-md" />
+      <Card className="flex justify-between p-[23px] overflow-x-auto" aria-busy="true">
+        <div className="flex items-center">
+          <div className="shrink-0 pt-[11px]">
+            <Skeleton className="h-[26px] w-20 rounded-md" />
+            <div className="mt-[15px] flex items-center">
+              {knownName ? (
+                <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{knownName}</h1>
+              ) : (
+                <Skeleton className="h-8 w-[120px] rounded-md" />
+              )}
+              <div className="relative top-[5px] ml-10 flex items-center">
+                <span className="text-sm leading-[1.5] text-ink-5">현재 단계:</span>
+                <Skeleton className="ml-[17px] h-7 w-14 rounded-md" />
+              </div>
             </div>
           </div>
+          <Skeleton className="ml-6 h-[80px] w-[220px] shrink-0 rounded-md sm:ml-10 sm:h-[100px] sm:w-[280px] lg:ml-16 lg:h-[110px] lg:w-[320px] xl:ml-25 xl:h-[130px] xl:w-[360px]" />
         </div>
 
         <div className="relative h-[146px] w-[325px] shrink-0 rounded-xl bg-surface-soft px-7 pt-[17px]">
@@ -41,20 +45,26 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
   const scores = trendScoreHistory?.scores ?? [];
 
   return (
-    <Card className="flex justify-between p-[23px]">
-      <div className="pt-[11px]">
-        <span className="inline-block rounded-xl bg-tag px-3 py-1 text-xs leading-[1.5] font-bold text-primary">
-          겨울 {category}
-        </span>
-        <div className="mt-[15px] flex items-center">
-          <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{name}</h1>
-          <div className="relative top-[5px] ml-10 flex items-center">
-            <span className="text-sm leading-[1.5] text-ink-5">현재 단계:</span>
-            <span className="ml-[17px] rounded-md bg-primary px-3.5 py-1 text-[13px] leading-[1.5] font-bold text-white">
-              {STAGE_LABEL[stage] ?? stage}
-            </span>
+    <Card className="flex justify-between p-[23px] overflow-x-auto">
+      <div className="flex items-center">
+        <div className="shrink-0 pt-[11px]">
+          <span className="inline-block rounded-xl bg-tag px-3 py-1 text-xs leading-[1.5] font-bold text-primary">
+            겨울 {category}
+          </span>
+          <div className="mt-[15px] flex items-center">
+            <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{name}</h1>
+            <div className="relative top-[5px] ml-10 flex items-center">
+              <span className="text-sm leading-[1.5] text-ink-5">현재 단계:</span>
+              <span className="ml-[17px] rounded-md bg-primary px-3.5 py-1 text-[13px] leading-[1.5] font-bold text-white">
+                {STAGE_LABEL[stage] ?? stage}
+              </span>
+            </div>
           </div>
         </div>
+        <StageCurve
+          stage={stage}
+          className="ml-6 h-[80px] w-[220px] shrink-0 sm:ml-10 sm:h-[100px] sm:w-[280px] lg:ml-16 lg:h-[110px] lg:w-[320px] xl:ml-25 xl:h-[130px] xl:w-[360px]"
+        />
       </div>
 
       <div className="relative h-[146px] w-[325px] shrink-0 rounded-xl bg-surface-soft px-7 pt-[17px]">
