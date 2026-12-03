@@ -1,3 +1,16 @@
+import categoryAppliance from "@/assets/icons/category-appliance.svg";
+import categoryWinter from "@/assets/icons/category-winter.svg";
+import categoryChristmas from "@/assets/icons/category-christmas.svg";
+import categoryFallback from "@/assets/icons/category-fallback.svg";
+
+// 카테고리별 플레이스홀더 아이콘 (상품 이미지가 없을 때 카드에 대신 보여줄 아이콘)
+export const CATEGORY_ICON = {
+  소형가전: categoryAppliance,
+  방한용품: categoryWinter,
+  크리스마스: categoryChristmas,
+};
+export const CATEGORY_ICON_FALLBACK = categoryFallback;
+
 // 판정 3종: 백엔드 값 → 화면 라벨/색상
 export const JUDGMENT = {
   ORDER_NOW: { label: "발주가능", className: "bg-order-now text-white" },
