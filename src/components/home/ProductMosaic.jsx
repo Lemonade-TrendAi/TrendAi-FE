@@ -1,39 +1,10 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import useReveal from "@/hooks/useReveal";
 import boots from "@/assets/mosaic/boots.png";
 import jacket from "@/assets/mosaic/jacket.png";
 import warmer from "@/assets/mosaic/warmer.png";
 import balaclava from "@/assets/mosaic/balaclava.png";
 import lintRemover from "@/assets/mosaic/lint-remover.png";
-
-// 화면에 보이면 한 번만 true가 된다 (스크롤 등장 애니메이션용)
-function useReveal() {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // 애니메이션 줄이기 설정이거나 IntersectionObserver가 없으면 바로 보여준다
-    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return [ref, shown];
-}
 
 // 타일 공통: 아래에서 위로 떠오르며 나타난다. delay로 한 칸씩 차례로 올라오게 한다.
 function Tile({ delay = 0, className = "", children }) {

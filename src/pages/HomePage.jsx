@@ -3,6 +3,7 @@ import heroVisual from "@/assets/hero-visual.png";
 import Button from "@/components/common/Button";
 import FeatureSection from "@/components/home/FeatureSection";
 import ProductMosaic from "@/components/home/ProductMosaic";
+import TrendLineVisual from "@/components/home/TrendLineVisual";
 
 // 애플식 스토리텔링 섹션 4개 (실제 화면 미리보기는 스크린샷 준비되면 image로 채운다)
 // 첫 번째는 "/trending" 페이지로 가는 카드.
@@ -11,6 +12,8 @@ const FEATURES = [
     headline: "트렌드를 가장 먼저 포착하세요",
     description: "매일 급상승하는 겨울 상품 트렌드를 확인하세요.",
     to: "/trending",
+    visual: <TrendLineVisual />,
+    tone: "dark",
   },
   {
     headline: "후보를 한눈에 비교하세요",
@@ -64,7 +67,7 @@ export default function HomePage() {
       <ProductMosaic />
 
       {FEATURES.map((feature, i) => (
-        <FeatureSection key={feature.headline} {...feature} tone={i % 2 === 0 ? "soft" : "white"} />
+        <FeatureSection key={feature.headline} tone={i % 2 === 0 ? "soft" : "white"} {...feature} />
       ))}
       <CtaSection onSearchClick={() => navigate("/search")} />
     </>

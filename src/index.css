@@ -162,3 +162,22 @@
     background-position: -100% 0;
   }
 }
+
+/* 상품 이미지가 위아래로 천천히 둥둥 뜨는 효과 */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-slow {
+    animation: none;
+  }
+}
