@@ -6,6 +6,7 @@ import ProductMosaic from "@/components/home/ProductMosaic";
 import TrendLineVisual from "@/components/home/TrendLineVisual";
 import ProductFan from "@/components/home/ProductFan";
 import SupplyCards from "@/components/home/SupplyCards";
+import StrategyCarousel from "@/components/home/StrategyCarousel";
 
 // 애플식 스토리텔링 섹션 4개 (실제 화면 미리보기는 스크린샷 준비되면 image로 채운다)
 // 첫 번째는 "/trending" 페이지로 가는 카드.
@@ -31,6 +32,8 @@ const FEATURES = [
   {
     headline: "전략까지 한 번에",
     description: "AI가 제안하는 판매 전략과 추천 공급 방식까지 함께 확인하세요.",
+    visual: <StrategyCarousel />,
+    bare: true,
   },
 ];
 

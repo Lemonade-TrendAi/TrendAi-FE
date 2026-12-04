@@ -181,3 +181,13 @@
     animation: none;
   }
 }
+
+/* 캐러셀 점 표시의 진행 바 */
+@keyframes dot-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

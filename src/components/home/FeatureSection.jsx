@@ -29,7 +29,7 @@ export default function FeatureSection({ headline, description, image, visual, b
   );
 
   return (
-    <section className={`-mx-8 px-8 py-20 ${t.section}`}>
+    <section className={`-mx-8 overflow-x-clip px-8 py-20 ${t.section}`}>
       <div className="mx-auto max-w-[960px] text-center">
         <h2 className={`text-[32px] leading-[1.3] font-bold ${t.title}`}>{headline}</h2>
         <p className={`mt-3 text-base leading-[1.5] ${t.desc}`}>{description}</p>
