@@ -58,7 +58,7 @@ function CtaSection({ onSearchClick }) {
   return (
     <section className="-mx-8 bg-surface px-8 py-20 text-center">
       <h2 className="text-[32px] leading-[1.3] font-bold text-ink-1">지금 바로 확인해보세요</h2>
-      <Button onClick={onSearchClick} className="mx-auto mt-6 px-8">
+      <Button onClick={onSearchClick} className="mx-auto mt-6 bg-black! px-8">
         트렌드 검색하기
       </Button>
     </section>
