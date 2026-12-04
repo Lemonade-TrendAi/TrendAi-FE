@@ -15,7 +15,7 @@ export default defineConfig({
     // /api 요청을 백엔드로 대신 전달한다 (CORS 회피). 서버 주소가 바뀌면 target만 고치면 된다.
     proxy: {
       "/api": {
-        target: "http://3.35.137.181:8080",
+        target: "http://13.124.203.101:8080",
         changeOrigin: true,
       },
     },
