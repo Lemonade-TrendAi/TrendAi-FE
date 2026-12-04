@@ -5,6 +5,7 @@ import FeatureSection from "@/components/home/FeatureSection";
 import ProductMosaic from "@/components/home/ProductMosaic";
 import TrendLineVisual from "@/components/home/TrendLineVisual";
 import ProductFan from "@/components/home/ProductFan";
+import SupplyCards from "@/components/home/SupplyCards";
 
 // 애플식 스토리텔링 섹션 4개 (실제 화면 미리보기는 스크린샷 준비되면 image로 채운다)
 // 첫 번째는 "/trending" 페이지로 가는 카드.
@@ -24,6 +25,8 @@ const FEATURES = [
   {
     headline: "발주 타이밍을 놓치지 마세요",
     description: "국내·항공·해운 리드타임까지 반영해서, 지금 발주해도 될지 알려드려요.",
+    visual: <SupplyCards />,
+    bare: true,
   },
   {
     headline: "전략까지 한 번에",
