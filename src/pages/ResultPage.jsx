@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
@@ -13,6 +13,7 @@ import Pill from "@/components/common/Pill";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
+import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
 import { loadSupportedBoard } from "@/utils/supportedProducts";
@@ -29,10 +30,35 @@ function EmptyState({ title, description, children }) {
 
 // 2. 결과 페이지 (내 후보 상품 보드): 후보 카드마다 내 발주 설정 기준 판정을 보여준다.
 export default function ResultPage() {
+  const navigate = useNavigate();
   const { settings } = useOrderSettings();
   const { ids, setAll, remove, isFull } = useCandidates();
+  const { history } = useSearchHistory();
   const [searchParams] = useSearchParams();
   const asOf = searchParams.get("asOf");
+
+  // 히스토리에는 검색어 글자만 저장돼 있어서, 키워드 목록(이름/별칭)에서 상품 id를 찾는다.
+  // 목록은 처음 눌렀을 때 한 번만 불러와 기억해 둔다.
+  const keywordsRef = useRef(null);
+  const loadKeywords = () => {
+    keywordsRef.current ??= api
+      .getKeywords()
+      .then((data) => data?.keywords ?? [])
+      .catch(() => {
+        keywordsRef.current = null; // 실패하면 다음에 다시 시도
+        return [];
+      });
+    return keywordsRef.current;
+  };
+  const normalizeQuery = (text) => text.replace(/\s+/g, "").toLowerCase();
+
+  // 키워드와 이름이 같으면 상세 분석(/detail/:id)으로, 문장 검색 기록처럼 맞는 상품이 없으면 이 보드에 그대로 머문다
+  const openHistory = async (query) => {
+    const keywords = await loadKeywords();
+    const target = normalizeQuery(query);
+    const found = keywords.find((k) => [k.name, ...(k.aliases ?? [])].some((n) => normalizeQuery(n) === target));
+    if (found) navigate(`/detail/${found.keywordId}`);
+  };
 
   const [board, setBoard] = useState(null);
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
@@ -263,6 +289,27 @@ export default function ResultPage() {
       </div>
 
       <div className="mt-6">{content}</div>
+
+      <div className="mt-10">
+        <h2 className="text-base leading-6 font-bold text-bd-title">최근 검색 기록</h2>
+        {history.length === 0 ? (
+          <p className="mt-2 text-sm text-bd-faint">아직 검색 기록이 없어요.</p>
+        ) : (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {history.map((query) => (
+              <li key={query}>
+                <button
+                  type="button"
+                  onClick={() => openHistory(query)}
+                  className="cursor-pointer rounded-md border border-bd-line bg-surface px-3 py-2 text-sm text-bd-text hover:bg-bd-field"
+                >
+                  {query}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <AddCandidateModal
         open={modalOpen}

@@ -4,6 +4,9 @@ import { SearchHistoryProvider } from "@/contexts/SearchHistoryContext";
 import AppLayout from "@/components/common/AppLayout";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import HomePage from "@/pages/HomePage";
+import ProductsPage from "@/pages/ProductsPage";
+import TrendingPage from "@/pages/TrendingPage";
+import GuidePage from "@/pages/GuidePage";
 import UnsupportedSearchPage from "@/pages/UnsupportedSearchPage";
 import ResultPage from "@/pages/ResultPage";
 import DetailPage from "@/pages/DetailPage";
@@ -15,6 +18,9 @@ export default function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/trending" element={<TrendingPage />} />
+            <Route path="/guide" element={<GuidePage />} />
             <Route path="/search/unsupported" element={<UnsupportedSearchPage />} />
             {/* 로그인/권한 기능이 아직 없어서, 관리자 페이지는 항상 권한 없음으로 안내한다 */}
             <Route path="/admin" element={<ErrorStateCard variant="forbidden" />} />
