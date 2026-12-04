@@ -1,7 +1,7 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
-  { label: "검색", path: "/" },
+  { label: "검색", path: "/search" },
   { label: "상품", path: "/products" },
   { label: "트렌드", path: "/trending" },
   { label: "마이페이지", path: "/result" },
@@ -10,7 +10,6 @@ const NAV_ITEMS = [
 
 // 상단 내비게이션: 로고 + 검색/상품/트렌드/마이페이지/이용 가이드 텍스트 메뉴
 export default function TopNav() {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   return (
@@ -33,20 +32,6 @@ export default function TopNav() {
             const className = `flex h-16 cursor-pointer items-center border-b-2 px-3 text-sm leading-[21px] ${
               active ? "border-primary font-bold text-primary" : "border-transparent text-ink-2 hover:bg-bg"
             }`;
-
-            // "검색"은 홈으로 이동 + HomePage가 검색창으로 스크롤·포커스하도록 매번 새 신호를 같이 보낸다
-            if (item.path === "/") {
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => navigate("/", { state: { focusSearch: Date.now() } })}
-                  className={className}
-                >
-                  {item.label}
-                </button>
-              );
-            }
 
             return (
               <Link key={item.label} to={item.path} className={className}>

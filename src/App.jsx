@@ -4,6 +4,7 @@ import { SearchHistoryProvider } from "@/contexts/SearchHistoryContext";
 import AppLayout from "@/components/common/AppLayout";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import HomePage from "@/pages/HomePage";
+import SearchPage from "@/pages/SearchPage";
 import ProductsPage from "@/pages/ProductsPage";
 import TrendingPage from "@/pages/TrendingPage";
 import GuidePage from "@/pages/GuidePage";
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/trending" element={<TrendingPage />} />
             <Route path="/guide" element={<GuidePage />} />
