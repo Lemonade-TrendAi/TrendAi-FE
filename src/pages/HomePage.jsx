@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import heroVisual from "@/assets/hero-visual.png";
 import Button from "@/components/common/Button";
 import FeatureSection from "@/components/home/FeatureSection";
+import ProductMosaic from "@/components/home/ProductMosaic";
 
 // 애플식 스토리텔링 섹션 4개 (실제 화면 미리보기는 스크린샷 준비되면 image로 채운다)
 // 첫 번째는 "/trending" 페이지로 가는 카드.
@@ -60,6 +61,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <ProductMosaic />
 
       {FEATURES.map((feature, i) => (
         <FeatureSection key={feature.headline} {...feature} tone={i % 2 === 0 ? "soft" : "white"} />
