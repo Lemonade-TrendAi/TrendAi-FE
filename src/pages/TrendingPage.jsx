@@ -1,10 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api";
 import Button from "@/components/common/Button";
 import Skeleton from "@/components/common/Skeleton";
-import Sparkline from "@/components/common/Sparkline";
+import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
+
+// 한 페이지에 9개씩(3x3), 최대 3페이지(27칸). 앞쪽 6개는 아래 TOP_IDS(고정)이고 나머지는 노출 대상 상품을 id 순으로 채운다.
+// 데이터를 못 불러오거나 상품이 모자라면 그 칸은 "준비 중" 자리 카드로 보여준다.
+const PAGE_SIZE = 9;
+const MAX_PAGES = 3;
+// 핫팩 · 발열조끼 · USB 미니 가습기 · 후드 경량패딩 · 퍼 머플러 · 무드등
+const TOP_IDS = [21, 6, 26, 2, 10, 29];
+
+// 유튜브 썸네일 주소 (영상 id만 있으면 된다)
+const thumbnail = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
 // ── 상품 카드 ─────────────────────────────────────────────
 function ChangeRate({ rate }) {
@@ -18,13 +28,13 @@ function ChangeRate({ rate }) {
   );
 }
 
-// 상품 이미지 영역: item.image가 있으면 실제 이미지, 없으면 연한 회색 박스 + 카테고리 아이콘
+// 상품 이미지 영역: 대표 유튜브 영상 썸네일(16:9). 영상이 없으면 연한 회색 박스 + 카테고리 아이콘
 function ProductImage({ item }) {
-  if (item.image) {
-    return <img src={item.image} alt="" className="h-[88px] w-full rounded-lg object-cover" />;
+  if (item.videoId) {
+    return <img src={thumbnail(item.videoId)} alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover" />;
   }
   return (
-    <div className="flex h-[88px] w-full items-center justify-center rounded-lg bg-bd-field">
+    <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-bd-field">
       <img src={CATEGORY_ICON[item.category] ?? CATEGORY_ICON_FALLBACK} alt="" className="size-6 opacity-60" />
     </div>
   );
@@ -35,29 +45,16 @@ function ProductCard({ item }) {
     <article className="relative flex h-auto cursor-pointer flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div>
         <ProductImage item={item} />
-        <div className="mt-3 flex items-center gap-2.5">
-          <span className="flex h-6 w-10 items-center justify-center rounded-md bg-primary text-xs leading-[18px] font-bold text-white">
-            {item.rank}위
-          </span>
-          <span className="text-[13px] leading-5 text-ink-4">{item.category}</span>
-          <ChangeRate rate={item.scoreChangeRate} />
-        </div>
-        <div className="mt-3.5 flex items-start justify-between gap-3">
+        {item.scoreChangeRate != null && (
+          <div className="mt-3 flex items-center">
+            <ChangeRate rate={item.scoreChangeRate} />
+          </div>
+        )}
+        <div className="mt-3">
           <h3 className="text-lg leading-[27px] font-bold text-ink-1">{item.name}</h3>
-          <Sparkline
-            data={item.sparkline?.every((v) => v != null) ? item.sparkline : null}
-            trend={item.scoreChangeRate >= 0 ? "up" : "down"}
-            className="mt-px shrink-0"
-          />
         </div>
       </div>
-      <div className="mt-3.5 flex items-center">
-        <span className="text-xs leading-[18px] text-ink-5">트렌드 지수</span>
-        {item.trendScore != null ? (
-          <span className="ml-[13px] text-xl leading-[30px] font-bold text-ink-1">{item.trendScore}점</span>
-        ) : (
-          <span className="ml-[13px] text-base leading-[30px] text-ink-5">측정 중</span>
-        )}
+      <div>
         <Link
           to={`/detail/${item.keywordId}`}
           className="after:absolute after:inset-0"
@@ -65,6 +62,64 @@ function ProductCard({ item }) {
         />
       </div>
     </article>
+  );
+}
+
+// 데이터가 없는 칸의 자리 카드: 같은 크기의 회색 카드에 "준비 중"만 보여주고 눌리지 않는다.
+function PlaceholderCard() {
+  return (
+    <article
+      aria-label="상품 준비 중"
+      className="flex h-auto flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]"
+    >
+      <div>
+        <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-bd-field text-sm text-ink-6">
+          준비 중
+        </div>
+        <div className="mt-3 flex h-[27px] items-center">
+          <span className="h-[18px] w-[55%] rounded-md bg-divider" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// 페이지 넘기기: ‹ 1 2 3 ›
+function Pagination({ page, onChange }) {
+  const pages = Array.from({ length: MAX_PAGES }, (_, i) => i + 1);
+  const arrow = "flex size-10 items-center justify-center rounded-full transition-colors";
+  return (
+    <nav aria-label="페이지" className="mt-10 flex items-center justify-center gap-2">
+      <button
+        type="button"
+        aria-label="이전 페이지"
+        disabled={page === 1}
+        onClick={() => onChange(page - 1)}
+        className={`${arrow} ${page === 1 ? "cursor-default text-ink-7" : "cursor-pointer text-ink-1 hover:bg-[#e8e8ec]"}`}
+      >
+        ‹
+      </button>
+      {pages.map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-current={n === page ? "page" : undefined}
+          onClick={() => onChange(n)}
+          className={`${arrow} cursor-pointer text-base ${n === page ? "bg-[#1c1c1e] font-bold text-white" : "text-ink-2 hover:bg-[#e8e8ec]"}`}
+        >
+          {n}
+        </button>
+      ))}
+      <button
+        type="button"
+        aria-label="다음 페이지"
+        disabled={page === MAX_PAGES}
+        onClick={() => onChange(page + 1)}
+        className={`${arrow} ${page === MAX_PAGES ? "cursor-default text-ink-7" : "cursor-pointer text-ink-1 hover:bg-[#e8e8ec]"}`}
+      >
+        ›
+      </button>
+    </nav>
   );
 }
 
@@ -76,53 +131,72 @@ function ProductCardSkeleton() {
       className="relative flex h-auto flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)]"
     >
       <div>
-        <Skeleton className="h-[88px] w-full rounded-lg" />
-        <div className="mt-3 flex h-6 items-center gap-2.5">
-          <Skeleton className="h-6 w-10 rounded-md" />
-          <Skeleton className="h-3.5 w-14 rounded" />
-          <Skeleton className="ml-auto h-3.5 w-16 rounded" />
+        <Skeleton className="aspect-video w-full rounded-lg" />
+        <div className="mt-3 flex h-[27px] w-[55%] items-center">
+          <Skeleton className="h-[18px] w-full rounded-md" />
         </div>
-        <div className="mt-3.5 flex items-start justify-between gap-3">
-          <div className="flex h-[27px] w-[55%] items-center">
-            <Skeleton className="h-[18px] w-full rounded-md" />
-          </div>
-          <Skeleton className="mt-px h-10 w-20 shrink-0 rounded-md" />
-        </div>
-      </div>
-      <div className="mt-3.5 flex items-center">
-        <span className="text-xs leading-[18px] text-ink-5">트렌드 지수</span>
-        <Skeleton className="ml-[13px] h-6 w-14 rounded-md" />
       </div>
     </article>
   );
 }
 
-// 트렌드 페이지: 오늘의 급상승 상품 트렌드 TOP 6 (예전 HomePage의 TrendingSection을 그대로 옮김)
+// 트렌드 페이지: 오늘의 급상승 상품을 6개씩 페이지로 넘겨 보여준다.
 export default function TrendingPage() {
-  const [items, setItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [ids, setIds] = useState(null); // 전체 칸에 들어갈 상품 id (최대 27개)
+  const [, bump] = useState(0); // 캐시가 채워지면 다시 그리기 위한 신호
+  const cache = useRef(new Map()); // 상품 id → 카드 데이터 (한 번 불러온 페이지는 다시 안 부른다)
   const [status, setStatus] = useState("loading");
   const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
 
+  // 전체 상품 id 정하기: 고정 6개 + 노출 대상 상품을 id 순으로. 목록을 못 받으면 고정 6개만 쓴다.
   useEffect(() => {
     let alive = true;
+    loadSupportedKeywords()
+      .then((list) => {
+        const rest = list.map((k) => k.keywordId).filter((id) => !TOP_IDS.includes(id));
+        if (alive) setIds([...TOP_IDS, ...rest].slice(0, PAGE_SIZE * MAX_PAGES));
+      })
+      .catch(() => alive && setIds(TOP_IDS));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const pageIds = ids ? ids.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : [];
+
+  // 이 페이지에 아직 없는 상품만 불러온다. 상품 정보는 보드 API 한 번, 대표 영상은 상품마다 영상 API로 받는다.
+  useEffect(() => {
+    if (!ids) return;
+    const missing = pageIds.filter((id) => !cache.current.has(id));
+    if (missing.length === 0) {
+      setStatus("done");
+      return;
+    }
+    let alive = true;
     setStatus("loading");
-    api
-      .getTrendingTop6()
-      .then((data) => {
+    Promise.all([api.getBoard(missing, 3), ...missing.map((id) => api.getVideos(id).catch(() => null))])
+      .then(([board, ...videos]) => {
         if (!alive) return;
-        setItems(data?.items ?? []);
+        const byId = new Map((board?.items ?? []).map((i) => [i.keywordId, i]));
+        missing.forEach((id, n) => {
+          const item = byId.get(id);
+          // 데이터가 없는 상품은 null로 기억해 두고 자리 카드로 보여준다
+          cache.current.set(id, item ? { ...item, videoId: videos[n]?.videos?.[0]?.videoId ?? null } : null);
+        });
+        bump((v) => v + 1);
         setStatus("done");
       })
       .catch(() => alive && setStatus("error"));
     return () => {
       alive = false;
     };
-  }, [reloadKey]);
+  }, [ids, page, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
       <div className="mt-4">
-        <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘의 급상승 TOP 6</h1>
+        <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘의 급상승 트렌드</h1>
         <p className="mt-3 text-[13px] leading-5 text-ink-5">지금 주목받는 상품 · 최근 24시간 기준</p>
       </div>
 
@@ -138,20 +212,24 @@ export default function TrendingPage() {
         aria-busy={status === "loading"}
         className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
       >
-        {status === "loading" && (
+        {status === "loading" ? (
           <>
             <p role="status" className="sr-only">
               트렌드 데이터를 불러오는 중이에요
             </p>
-            {[0, 1, 2, 3, 4, 5].map((i) => (
+            {Array.from({ length: PAGE_SIZE }, (_, i) => (
               <ProductCardSkeleton key={i} />
             ))}
           </>
+        ) : (
+          Array.from({ length: PAGE_SIZE }, (_, i) => {
+            const item = pageIds[i] != null ? cache.current.get(pageIds[i]) : null;
+            return item ? <ProductCard key={item.keywordId} item={item} /> : <PlaceholderCard key={`empty-${page}-${i}`} />;
+          })
         )}
-        {items.map((item) => (
-          <ProductCard key={item.keywordId} item={item} />
-        ))}
       </div>
+
+      <Pagination page={page} onChange={setPage} />
     </>
   );
 }
