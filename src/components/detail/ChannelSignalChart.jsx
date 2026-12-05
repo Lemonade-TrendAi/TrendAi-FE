@@ -20,7 +20,9 @@ const GRID = [2.5, 2, 1.5, 1, 0.5].map((value) => ({
   dash: value === 1 ? "2 2" : undefined,
 }));
 
-// 채널별 시차 신호 추이 (유튜브 → 검색량 → 쇼핑 클릭). 재현 모드를 켜면 작년 쇼핑 클릭 곡선이 점선으로 겹친다.
+// 채널별 시차 신호 추이 (유튜브 → 검색량 → 쇼핑 클릭). 재현 모드를 켜면 "작년 정점일" 텍스트 배지가 나타난다.
+// 작년 쇼핑 클릭 곡선(replay.shopping)은 단위가 달라서(요청기간 최댓값=100 기준 상대값 vs 증가 비율 배수) 그래프에 겹쳐 그리지 않는다.
+// 축을 따로 둘지, 증가 비율로 변환할지 팀 결정 전까지 보류.
 // loading: 불러오는 중. 제목/설명/범례/안내 글자는 그대로 두고 그래프만 로딩 그림(Figma)으로 비운다. 재현 모드 토글은 숨긴다.
 export default function ChannelSignalChart({ signals, replay, loading = false }) {
   const [showLastYear, setShowLastYear] = useState(false);
@@ -68,17 +70,6 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     smooth: true,
     areaOpacity: 0.1,
   }));
-  // 작년 데이터도 올해 11.01부터 같은 길이만큼 맞춰 겹친다
-  if (showLastYear && replay?.shopping?.length) {
-    series.push({
-      data: replay.shopping.slice(0, count),
-      color: "var(--color-channel-shopping)",
-      smooth: true,
-      dash: "5 4",
-      opacity: 0.8,
-    });
-  }
-
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
       <div className="flex items-start justify-between">
@@ -99,10 +90,13 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
             {label}
           </li>
         ))}
-        {showLastYear && replay && (
-          <li className="flex items-center gap-2">
-            <span className="w-[22px] border-t-2 border-dashed border-warn" />
-            작년 동기 쇼핑 클릭
+        {showLastYear && (
+          <li
+            className={`rounded-full px-3 py-1 text-xs leading-[1.5] font-bold ${
+              replay?.peakDate ? "bg-warn-soft text-warn" : "bg-surface-soft text-ink-5"
+            }`}
+          >
+            {replay?.peakDate ? `작년 정점일: ${replay.peakDate}` : "작년 정점일 정보가 아직 없어요"}
           </li>
         )}
       </ul>
