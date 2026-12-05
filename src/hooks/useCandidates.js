@@ -41,5 +41,19 @@ export default function useCandidates() {
     [ids, setAll],
   );
 
-  return { ids, setAll, remove, isFull: ids.length >= MAX_CANDIDATES };
+  // 있으면 빼고, 없으면 넣는다. 가득 찬 상태에서 넣으려 하면 넣지 않고 false를 돌려준다.
+  const toggle = useCallback(
+    (id) => {
+      if (ids.includes(id)) {
+        setAll(ids.filter((x) => x !== id));
+        return true;
+      }
+      if (ids.length >= MAX_CANDIDATES) return false;
+      setAll([...ids, id]);
+      return true;
+    },
+    [ids, setAll],
+  );
+
+  return { ids, setAll, remove, toggle, isFull: ids.length >= MAX_CANDIDATES };
 }

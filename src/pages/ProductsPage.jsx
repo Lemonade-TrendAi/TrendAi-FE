@@ -4,21 +4,40 @@ import tints from "@/constants/productTints.json";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
+import useCandidates from "@/hooks/useCandidates";
+import { MAX_CANDIDATES } from "@/utils/boardRules";
 
 // 카드 한 장의 너비(px)와 카드 사이 간격(px). 화살표를 누르면 카드 한 장만큼 넘어간다.
 const CARD_W = 440;
 const CARD_GAP = 16;
 
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
-function ProductCard({ keyword }) {
+function BookmarkButton({ saved, name, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={saved}
+      aria-label={saved ? `${name} 후보 보드에서 빼기` : `${name} 후보 보드에 저장`}
+      className="absolute top-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center text-ink-1 transition hover:scale-110"
+    >
+      <svg width="21" height="21" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <path d="M6 3h12v18l-6-4-6 4z" />
+      </svg>
+    </button>
+  );
+}
+
+function ProductCard({ keyword, saved, onToggle }) {
   const image = PRODUCT_IMAGES[keyword.keywordId];
   const tint = tints[keyword.keywordId];
   return (
+    <div style={{ width: CARD_W }} className="relative max-w-[82vw] shrink-0 snap-start">
+    <BookmarkButton saved={saved} name={keyword.name} onClick={() => onToggle(keyword.keywordId)} />
     <Link
       to={`/detail/${keyword.keywordId}`}
       aria-label={`${keyword.name} 상세 보기`}
-      style={{ width: CARD_W }}
-      className="group block max-w-[82vw] shrink-0 cursor-pointer snap-start"
+      className="group block cursor-pointer"
     >
       <div
         style={tint ? { background: `linear-gradient(to bottom, ${tint[0]}, ${tint[1]})` } : undefined}
@@ -40,6 +59,7 @@ function ProductCard({ keyword }) {
         <p className="mt-3 text-center text-base leading-normal whitespace-pre-line text-ink-3">{keyword.desc}</p>
       )}
     </Link>
+    </div>
   );
 }
 
@@ -62,7 +82,7 @@ function ArrowButton({ direction, disabled, onClick }) {
 }
 
 // 카테고리 한 줄: 제목 + 가로로 넘기는 상품 카드 목록. 상품이 늘어 화면을 넘치면 오른쪽 화살표/스와이프로 넘긴다.
-function CategoryRow({ category, list }) {
+function CategoryRow({ category, list, savedIds, onToggle }) {
   const scroller = useRef(null);
   const [edge, setEdge] = useState({ canPrev: false, canNext: false });
 
@@ -97,7 +117,7 @@ function CategoryRow({ category, list }) {
         className="mt-4 flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {list.map((keyword) => (
-          <ProductCard key={keyword.keywordId} keyword={keyword} />
+          <ProductCard key={keyword.keywordId} keyword={keyword} saved={savedIds.includes(keyword.keywordId)} onToggle={onToggle} />
         ))}
       </div>
       {overflowing && (
@@ -113,6 +133,20 @@ function CategoryRow({ category, list }) {
 // 상품 페이지: 카테고리별로 나눠서 상품 카드만 보여준다. 위의 칩으로 카테고리 하나만 골라볼 수도 있다.
 export default function ProductsPage() {
   const [selected, setSelected] = useState("전체");
+  const { ids: savedIds, toggle } = useCandidates();
+  const [notice, setNotice] = useState("");
+
+  // 저장 아이콘: 후보 보드(마이페이지)에 넣고 뺀다. 최대 개수면 넣지 않고 안내만 띄운다.
+  const onToggle = (id) => {
+    const wasSaved = savedIds.includes(id);
+    const ok = toggle(id);
+    setNotice(ok ? (wasSaved ? "후보 보드에서 뺐어요." : "후보 보드에 저장했어요.") : `후보는 최대 ${MAX_CANDIDATES}개까지 저장할 수 있어요. 마이페이지에서 하나를 삭제해 주세요.`);
+  };
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 2200);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   // 카테고리별로 묶기 (정해둔 순서대로, 모르는 카테고리는 뒤에)
   const groups = useMemo(() => {
@@ -156,8 +190,14 @@ export default function ProductsPage() {
       )}
 
       {visibleGroups.map(([category, list]) => (
-        <CategoryRow key={category} category={category} list={list} />
+        <CategoryRow key={category} category={category} list={list} savedIds={savedIds} onToggle={onToggle} />
       ))}
+
+      {notice && (
+        <div role="status" className="fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1c1c1e] px-6 py-3 text-sm text-white shadow-lg">
+          {notice}
+        </div>
+      )}
     </>
   );
 }
