@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "@/api";
-import Skeleton from "@/components/common/Skeleton";
+import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 
-// 카테고리 표시 순서 (여기 없는 카테고리는 뒤에 붙는다)
-const CATEGORY_ORDER = ["소형가전", "방한용품", "크리스마스", "연말"];
+// 상품 이미지: src/assets/products/{keywordId}.webp (투명 배경). 파일이 없는 상품은 카테고리 아이콘으로 대신한다.
+const PRODUCT_IMAGES = Object.fromEntries(
+  Object.entries(import.meta.glob("@/assets/products/*.webp", { eager: true, import: "default" })).map(([path, url]) => [
+    path.match(/(\d+)\.webp$/)[1],
+    url,
+  ]),
+);
 
 // 카드 한 장의 너비(px)와 카드 사이 간격(px). 화살표를 누르면 카드 한 장만큼 넘어간다.
 const CARD_W = 340;
 const CARD_GAP = 16;
 
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
-// (카탈로그엔 아직 image 필드가 없어서 이미지 자리는 카테고리 아이콘 플레이스홀더)
 function ProductCard({ keyword }) {
+  const image = PRODUCT_IMAGES[keyword.keywordId];
   return (
     <Link
       to={`/detail/${keyword.keywordId}`}
@@ -21,23 +25,23 @@ function ProductCard({ keyword }) {
       style={{ width: CARD_W }}
       className="group block max-w-[82vw] shrink-0 cursor-pointer snap-start"
     >
-      <div className="flex h-[220px] items-center justify-center rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md">
-        <img src={CATEGORY_ICON[keyword.category] ?? CATEGORY_ICON_FALLBACK} alt="" className="size-10 opacity-60" />
+      <div className="flex h-[220px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md">
+        {image ? (
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <img src={CATEGORY_ICON[keyword.category] ?? CATEGORY_ICON_FALLBACK} alt="" className="size-10 opacity-60" />
+        )}
       </div>
       <h3 className="mt-6 text-center text-2xl leading-[1.3] font-bold text-ink-1">{keyword.name}</h3>
       {keyword.aliases?.length > 0 && (
         <p className="mt-2 truncate text-center text-sm text-ink-5">{keyword.aliases.join(" · ")}</p>
       )}
     </Link>
-  );
-}
-
-function ProductCardSkeleton() {
-  return (
-    <div aria-hidden="true" style={{ width: CARD_W }} className="max-w-[82vw] shrink-0">
-      <Skeleton className="h-[220px] w-full rounded-3xl" />
-      <Skeleton className="mx-auto mt-6 h-6 w-[60%] rounded-md" />
-    </div>
   );
 }
 
@@ -110,37 +114,18 @@ function CategoryRow({ category, list }) {
 
 // 상품 페이지: 카테고리별로 나눠서 상품 카드만 보여준다. 위의 칩으로 카테고리 하나만 골라볼 수도 있다.
 export default function ProductsPage() {
-  const [keywords, setKeywords] = useState([]);
-  const [status, setStatus] = useState("loading");
   const [selected, setSelected] = useState("전체");
-
-  useEffect(() => {
-    let alive = true;
-    setStatus("loading");
-    api
-      .getKeywords()
-      .then((data) => {
-        if (!alive) return;
-        setKeywords(data?.keywords ?? []);
-        setStatus("done");
-      })
-      .catch(() => alive && setStatus("error"));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // 카테고리별로 묶기 (정해둔 순서대로, 모르는 카테고리는 뒤에)
   const groups = useMemo(() => {
     const map = new Map();
-    for (const k of keywords) {
+    for (const k of PRODUCT_CATALOG) {
       const c = k.category ?? "기타";
       if (!map.has(c)) map.set(c, []);
       map.get(c).push(k);
     }
-    const rank = (c) => (CATEGORY_ORDER.includes(c) ? CATEGORY_ORDER.indexOf(c) : CATEGORY_ORDER.length);
-    return [...map.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));
-  }, [keywords]);
+    return [...map.entries()];
+  }, []);
 
   const visibleGroups = selected === "전체" ? groups : groups.filter(([c]) => c === selected);
 
@@ -150,12 +135,8 @@ export default function ProductsPage() {
         상품 둘러보기.
       </p>
 
-      {status === "error" && (
-        <p className="mt-6 text-sm text-ink-5">상품 목록을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>
-      )}
-
       {/* 카테고리 선택: 회색 알약 안에서 선택된 항목만 검은 알약으로 강조 (세그먼트 컨트롤) */}
-      {status === "done" && groups.length > 0 && (
+      {groups.length > 0 && (
         <div className="mt-9 flex justify-start md:mt-12">
           <div role="tablist" aria-label="카테고리" className="inline-flex max-w-full overflow-x-auto rounded-full bg-[#e8e8ec] p-1.5">
             {["전체", ...groups.map(([c]) => c)].map((c) => (
@@ -173,17 +154,6 @@ export default function ProductsPage() {
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {status === "loading" && (
-        <div aria-busy="true" style={{ gap: CARD_GAP }} className="mt-10 flex overflow-hidden">
-          <p role="status" className="sr-only">
-            상품 목록을 불러오는 중이에요
-          </p>
-          {Array.from({ length: 4 }, (_, i) => (
-            <ProductCardSkeleton key={i} />
-          ))}
         </div>
       )}
 

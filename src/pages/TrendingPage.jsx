@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api";
 import Button from "@/components/common/Button";
-import PageHeader from "@/components/common/PageHeader";
 import Skeleton from "@/components/common/Skeleton";
 import Sparkline from "@/components/common/Sparkline";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
@@ -117,11 +116,9 @@ export default function TrendingPage() {
 
   return (
     <>
-      <PageHeader pageName="트렌드" hideSummary />
-
-      <div className="mt-14">
-        <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">오늘의 급상승 상품 트렌드 TOP 6</h1>
-        <p className="mt-[5px] text-[13px] leading-5 text-ink-5">지금 주목받는 상품 · 최근 24시간 기준</p>
+      <div className="mt-4">
+        <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘의 급상승 TOP 6</h1>
+        <p className="mt-3 text-[13px] leading-5 text-ink-5">지금 주목받는 상품 · 최근 24시간 기준</p>
       </div>
 
       {status === "error" && (
