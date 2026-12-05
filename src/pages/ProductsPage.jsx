@@ -130,7 +130,7 @@ export default function ProductsPage() {
   return (
     <>
       <p className="mt-4 text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">
-        상품 둘러보기.
+        시즌 상품 둘러보기.
       </p>
 
       {/* 카테고리 선택: 회색 알약 안에서 선택된 항목만 검은 알약으로 강조 (세그먼트 컨트롤) */}

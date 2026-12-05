@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
   { label: "검색", path: "/search" },
-  { label: "상품", path: "/products" },
+  { label: "시즌 상품", path: "/products" },
   { label: "트렌드", path: "/trending" },
   { label: "마이페이지", path: "/result" },
   { label: "이용 가이드", path: "/guide" },

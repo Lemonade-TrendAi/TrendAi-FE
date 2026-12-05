@@ -67,7 +67,7 @@ export default function SearchPage() {
       <p className="mt-12 text-base text-ink-5">
         찾는 상품이 막막하다면{" "}
         <Link to="/products" className="font-bold text-primary hover:underline">
-          상품 둘러보기 ›
+          시즌 상품 둘러보기 ›
         </Link>
       </p>
     </section>
