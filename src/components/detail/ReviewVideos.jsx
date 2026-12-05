@@ -38,16 +38,18 @@ function VideoCard({ video }) {
 
       <div className="p-5">
         <h3 className="truncate text-[15px] leading-[1.4] font-bold text-ink-1">{video.title}</h3>
-        <a
-          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.channelName)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-block text-[13px] leading-[1.5] text-primary hover:underline"
-        >
-          {video.channelName}
-        </a>
+        {video.channelName && (
+          <a
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.channelName)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block text-[13px] leading-[1.5] text-primary hover:underline"
+          >
+            {video.channelName}
+          </a>
+        )}
         <p className="mt-1.5 text-xs leading-[1.5] text-ink-5">
-          업로드 {video.uploadDaysAgo}일차 · 조회수 {formatViews(video.viewCount)}
+          {video.uploadDaysAgo != null && `업로드 ${video.uploadDaysAgo}일차 · `}조회수 {formatViews(video.viewCount)}
         </p>
         {video.growthLabel === "FAST" && (
           <span className="mt-2.5 inline-block rounded-xl bg-warn-soft px-2.5 py-[3px] text-[11px] leading-[1.5] text-warn">

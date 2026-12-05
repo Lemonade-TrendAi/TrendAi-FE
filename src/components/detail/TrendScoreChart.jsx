@@ -34,7 +34,9 @@ export default function TrendScoreChart({ history, composition, loading = false 
     );
   }
 
-  if (!count || !history.scores?.length) {
+  const lastIndex = history.scores?.findLastIndex?.((v) => v != null) ?? -1;
+
+  if (!count || lastIndex === -1) {
     return (
       <Card className="px-[23px] pt-[23px] pb-6">
         {title}
@@ -43,7 +45,7 @@ export default function TrendScoreChart({ history, composition, loading = false 
     );
   }
 
-  const last = history.scores[count - 1];
+  const last = history.scores[lastIndex];
 
   const grid = [
     ...[0, 20, 40, 60, 80, 100].map((value) => ({
@@ -72,8 +74,8 @@ export default function TrendScoreChart({ history, composition, loading = false 
       >
         {({ xOf, yOf }) => (
           <>
-            <circle cx={xOf(count - 1)} cy={yOf(last)} r="3" className="fill-primary" />
-            <text x={xOf(count - 1) - 20} y={yOf(last) - 16} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="700" className="fill-primary">
+            <circle cx={xOf(lastIndex)} cy={yOf(last)} r="3" className="fill-primary" />
+            <text x={xOf(lastIndex) - 20} y={yOf(last) - 16} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="700" className="fill-primary">
               {last}점
             </text>
           </>

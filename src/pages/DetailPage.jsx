@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
-import PageHeader from "@/components/common/PageHeader";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import ExportControls from "@/components/detail/ExportControls";
 import KeywordHeader from "@/components/detail/KeywordHeader";
+import OrderSettingsCard from "@/components/detail/OrderSettingsCard";
+import StageCurveCard from "@/components/detail/StageCurveCard";
 import OrderSummary from "@/components/detail/OrderSummary";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import TrendScoreChart from "@/components/detail/TrendScoreChart";
@@ -128,14 +129,11 @@ export default function DetailPage() {
 
   return (
     <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
-      <div className="pb-2 print:hidden">
-        <PageHeader pageName="분석 결과" current={name ?? knownName} />
-        {asOf && (
-          <p className="mt-2 inline-block rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
-            재현 모드 · {asOf} 기준
-          </p>
-        )}
-      </div>
+      {asOf && (
+        <p className="inline-block self-start rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary print:hidden">
+          재현 모드 · {asOf} 기준
+        </p>
+      )}
 
       {!loading && (
         <div className="flex justify-end">
@@ -150,7 +148,12 @@ export default function DetailPage() {
       )}
 
       <div ref={exportRef} className="flex flex-col gap-4">
-        <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
+        {/* 왼쪽: 상품 이름 카드, 오른쪽: 공급 방식·판매 준비 기간 카드 (좁은 화면에서는 위아래로) */}
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
+          <OrderSettingsCard />
+        </div>
+        <StageCurveCard stage={analysis?.stage} />
         <OrderSummary analysis={analysis} loading={loading} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
         <TrendScoreChart

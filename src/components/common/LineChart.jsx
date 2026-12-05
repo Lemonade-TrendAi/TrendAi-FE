@@ -25,6 +25,22 @@ function smoothPath(points) {
 
 const straightPath = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
 
+// data에서 값이 있는 구간만 끊어 모은다 (null은 0이 아니라 "데이터 없음"이라, 이어 그리면 안 된다)
+function nonNullRuns(data) {
+  const runs = [];
+  let current = [];
+  data.forEach((v, idx) => {
+    if (v == null) {
+      if (current.length) runs.push(current);
+      current = [];
+    } else {
+      current.push(idx);
+    }
+  });
+  if (current.length) runs.push(current);
+  return runs;
+}
+
 export default function LineChart({
   width = 1154,
   height,
@@ -86,30 +102,35 @@ export default function LineChart({
         </text>
       ))}
 
-      {series.map(({ data, color, strokeWidth = 2, smooth = false, areaOpacity, dash, opacity }, i) => {
-        const points = data.map((v, idx) => [xOf(idx), yOf(v)]);
-        const line = smooth ? smoothPath(points) : straightPath(points);
-        return (
-          <g key={i}>
-            {areaOpacity && (
-              <path
-                d={`${line} L${xOf(data.length - 1)} ${bottom} L${xOf(0)} ${bottom} Z`}
-                fillOpacity={areaOpacity}
-                style={{ fill: color }}
-              />
-            )}
-            <path
-              d={line}
-              strokeWidth={strokeWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={dash}
-              opacity={opacity}
-              style={{ stroke: color }}
-            />
-          </g>
-        );
-      })}
+      {series.map(({ data, color, strokeWidth = 2, smooth = false, areaOpacity, dash, opacity }, i) => (
+        <g key={i}>
+          {nonNullRuns(data).map((run, ri) => {
+            const points = run.map((idx) => [xOf(idx), yOf(data[idx])]);
+            if (points.length < 2) return null;
+            const line = smooth ? smoothPath(points) : straightPath(points);
+            return (
+              <g key={ri}>
+                {areaOpacity && (
+                  <path
+                    d={`${line} L${xOf(run[run.length - 1])} ${bottom} L${xOf(run[0])} ${bottom} Z`}
+                    fillOpacity={areaOpacity}
+                    style={{ fill: color }}
+                  />
+                )}
+                <path
+                  d={line}
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray={dash}
+                  opacity={opacity}
+                  style={{ stroke: color }}
+                />
+              </g>
+            );
+          })}
+        </g>
+      ))}
 
       {children?.({ xOf, yOf })}
     </svg>

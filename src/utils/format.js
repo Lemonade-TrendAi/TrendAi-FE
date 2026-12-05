@@ -1,5 +1,5 @@
 // "2026-11-01" → "11.01"
-export const formatMonthDay = (iso) => iso.slice(5).replace("-", ".");
+export const formatMonthDay = (iso) => (iso ? iso.slice(5).replace("-", ".") : "");
 
 // 가로 눈금을 찍을 위치: 처음, 4칸 간격, 마지막
 export function tickIndices(count, step = 4) {
@@ -11,6 +11,7 @@ export function tickIndices(count, step = 4) {
 
 // 15230 → "1.5만회", 8740 → "8,740회"
 export function formatViews(count) {
+  if (count == null) return "-";
   if (count >= 10000) return `${(count / 10000).toFixed(1)}만회`;
   return `${count.toLocaleString("ko-KR")}회`;
 }

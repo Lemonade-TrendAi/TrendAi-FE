@@ -1,7 +1,6 @@
 import Card from "@/components/common/Card";
 import Skeleton from "@/components/common/Skeleton";
 import Sparkline from "@/components/common/Sparkline";
-import StageCurve from "@/components/detail/StageCurve";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
 import { STAGE_LABEL } from "@/constants/ui";
 import { formatChange } from "@/utils/format";
@@ -30,7 +29,6 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
             </div>
             {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
           </div>
-          <Skeleton className="ml-6 h-[80px] w-[220px] shrink-0 rounded-md sm:ml-10 sm:h-[100px] sm:w-[280px] lg:ml-16 lg:h-[110px] lg:w-[320px] xl:ml-25 xl:h-[130px] xl:w-[360px]" />
         </div>
 
         <div className="relative h-[146px] w-[325px] shrink-0 rounded-xl bg-surface-soft px-7 pt-[17px]">
@@ -45,15 +43,17 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
 
   const { name, category, stage, trendScore, scoreChangeRate, trendScoreHistory } = analysis;
   const up = (scoreChangeRate ?? 0) >= 0;
-  const scores = trendScoreHistory?.scores ?? [];
+  const scores = (trendScoreHistory?.scores ?? []).slice(-7);
 
   return (
     <Card className="flex justify-between p-[23px] overflow-x-auto">
       <div className="flex items-center">
         <div className="shrink-0 pt-[11px]">
-          <span className="inline-block rounded-xl bg-tag px-3 py-1 text-xs leading-[1.5] font-bold text-primary">
-            겨울 {category}
-          </span>
+          {category && (
+            <span className="inline-block rounded-xl bg-tag px-3 py-1 text-xs leading-[1.5] font-bold text-primary">
+              {category}
+            </span>
+          )}
           <div className="mt-[15px] flex items-center">
             <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{name}</h1>
             <div className="relative top-[5px] ml-10 flex items-center">
@@ -65,10 +65,6 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
           </div>
           {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
         </div>
-        <StageCurve
-          stage={stage}
-          className="ml-6 h-[80px] w-[220px] shrink-0 sm:ml-10 sm:h-[100px] sm:w-[280px] lg:ml-16 lg:h-[110px] lg:w-[320px] xl:ml-25 xl:h-[130px] xl:w-[360px]"
-        />
       </div>
 
       <div className="relative h-[146px] w-[325px] shrink-0 rounded-xl bg-surface-soft px-7 pt-[17px]">
@@ -82,13 +78,8 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
             {formatChange(scoreChangeRate)} (전일 대비)
           </p>
         )}
-        {scores.length >= 2 && (
-          <Sparkline
-            data={scores.slice(-7)}
-            trend={up ? "up" : "down"}
-            height={27}
-            className="absolute top-[60px] right-7"
-          />
+        {scores.length >= 2 && scores.every((v) => v != null) && (
+          <Sparkline data={scores} trend={up ? "up" : "down"} height={27} className="absolute top-[60px] right-7" />
         )}
       </div>
     </Card>
