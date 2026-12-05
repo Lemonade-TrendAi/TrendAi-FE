@@ -154,6 +154,23 @@ export default function TrendingPage() {
   const cache = useRef(new Map()); // 상품 id → 카드 데이터 (한 번 불러온 페이지는 다시 안 부른다)
   const [status, setStatus] = useState("loading");
   const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
+  const [asOfText, setAsOfText] = useState(null); // "12.05 23:04 기준" (마지막 데이터 갱신 시각)
+
+  // 마지막 배치 완료 시각(lastBatchAt)을 "MM.DD HH:mm 기준"으로 만든다. 못 받으면 표시하지 않는다.
+  // 서버가 한국 시간("2026-12-05T23:04:56+09:00")으로 주므로 글자를 그대로 잘라 쓴다 (브라우저 시간대 영향 없음).
+  useEffect(() => {
+    let alive = true;
+    api
+      .getMeta()
+      .then((meta) => {
+        const m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(meta?.lastBatchAt ?? "");
+        if (alive && m) setAsOfText(`${m[1]}.${m[2]} ${m[3]} 기준`);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // 전체 상품 id 정하기: 고정 6개 + 노출 대상 상품을 id 순으로. 목록을 못 받으면 고정 6개만 쓴다.
   useEffect(() => {
@@ -201,9 +218,12 @@ export default function TrendingPage() {
 
   return (
     <>
-      <div className="mt-4">
-        <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘의 급상승 트렌드</h1>
-        <p className="mt-3 text-[13px] leading-5 text-ink-5">지금 주목받는 상품 · 최근 24시간 기준</p>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘의 급상승 트렌드</h1>
+          <p className="mt-3 text-[13px] leading-5 text-ink-5">지금 주목받는 상품</p>
+        </div>
+        {asOfText && <p className="text-sm leading-5 text-ink-5">{asOfText}</p>}
       </div>
 
       {status === "error" && (
