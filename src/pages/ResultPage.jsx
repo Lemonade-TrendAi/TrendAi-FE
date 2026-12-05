@@ -8,7 +8,6 @@ import CandidateCard from "@/components/board/CandidateCard";
 import CandidateCardSkeleton from "@/components/board/CandidateCardSkeleton";
 import CandidateTimeline from "@/components/board/CandidateTimeline";
 import Button from "@/components/common/Button";
-import PageHeader from "@/components/common/PageHeader";
 import Pill from "@/components/common/Pill";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
@@ -221,11 +220,9 @@ export default function ResultPage() {
 
   return (
     <>
-      <PageHeader pageName="후보 보드" hideSummary />
-
-      <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="min-w-[320px] max-w-[660px] flex-1">
-          <h1 className="text-[30px] leading-[47px] font-bold text-bd-title">내 후보 상품 보드</h1>
+          <h1 className="text-[30px] leading-[47px] font-bold text-bd-title">관심상품</h1>
           <p className="mt-2 text-sm leading-[22px] text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
           {asOf && (
             <p className="mt-2 inline-block rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
