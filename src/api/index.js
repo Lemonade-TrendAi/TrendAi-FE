@@ -64,7 +64,9 @@ const clampPrep = (n) => Math.min(30, Math.max(0, n));
 
 export const api = {
   getKeywords: () => (USE_MOCK ? mock(keywords) : request("/api/keywords")),
-  getTrendingTop6: () => (USE_MOCK ? mock(trendingTop6) : request("/api/trending/top6")),
+  // TODO: 백엔드가 TOP6 계산에서 BACKTEST/NEXT_SEASON/CONTROL을 빼도록 고치면 request("/api/trending/top6")로 되돌린다.
+  // 지금은 실서버가 지원 안 하는 상품을 섞어서 줘서, 실제 지원 상품(mock/trending-top6.json)으로 임시 대체한다.
+  getTrendingTop6: () => mock(trendingTop6),
   parseInput: (text) =>
     USE_MOCK
       ? mock(inputParse)

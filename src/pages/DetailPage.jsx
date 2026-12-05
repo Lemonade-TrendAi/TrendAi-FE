@@ -13,7 +13,8 @@ import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
-import { SUPPORTED_KEYWORD_IDS, loadSupportedKeywords } from "@/utils/supportedProducts";
+import useSupportedKeywords from "@/hooks/useSupportedKeywords";
+import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 export default function DetailPage() {
@@ -28,7 +29,10 @@ export default function DetailPage() {
   // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
   // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
   const productId = /^\d+$/.test(id) ? Number(id) : NaN;
-  const supported = SUPPORTED_KEYWORD_IDS.includes(productId);
+  // 지원 목록은 서버(/api/keywords)에서 불러온다. 불러오는 동안(supportedList === null)은 판단을 미룬다.
+  const { list: supportedList, error: listError } = useSupportedKeywords();
+  const supported = supportedList ? supportedList.some((k) => k.keywordId === productId) : false;
+  const supportedKnown = supportedList !== null || listError !== null;
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
@@ -38,7 +42,7 @@ export default function DetailPage() {
   // 키워드 목록에서 상품 이름을 찾으면 ?q=이름으로 넘기고, 못 찾으면(이상한 id) q 없이 보낸다.
   // replace: 뒤로 가기를 눌렀을 때 이 주소로 되돌아와 다시 튕겨 나가는 일을 막는다.
   useEffect(() => {
-    if (supported) return;
+    if (supported || !supportedKnown) return;
     let alive = true;
     api
       .getKeywords()
@@ -50,7 +54,7 @@ export default function DetailPage() {
     return () => {
       alive = false;
     };
-  }, [supported, productId, navigate]);
+  }, [supported, supportedKnown, productId, navigate]);
 
   useEffect(() => {
     if (!supported) return;

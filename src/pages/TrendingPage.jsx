@@ -8,6 +8,7 @@ import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 
 // ── 상품 카드 ─────────────────────────────────────────────
 function ChangeRate({ rate }) {
+  if (rate == null) return null; // 서버가 아직 변화율을 못 구했을 때(null)는 숨긴다
   const up = rate >= 0;
   return (
     <span className={`ml-auto text-[13px] leading-5 font-bold ${up ? "text-rise" : "text-fall"}`}>
@@ -44,7 +45,7 @@ function ProductCard({ item }) {
         <div className="mt-3.5 flex items-start justify-between gap-3">
           <h3 className="text-lg leading-[27px] font-bold text-ink-1">{item.name}</h3>
           <Sparkline
-            data={item.sparkline}
+            data={item.sparkline?.every((v) => v != null) ? item.sparkline : null}
             trend={item.scoreChangeRate >= 0 ? "up" : "down"}
             className="mt-px shrink-0"
           />
@@ -52,7 +53,11 @@ function ProductCard({ item }) {
       </div>
       <div className="mt-3.5 flex items-center">
         <span className="text-xs leading-[18px] text-ink-5">트렌드 지수</span>
-        <span className="ml-[13px] text-xl leading-[30px] font-bold text-ink-1">{item.trendScore}점</span>
+        {item.trendScore != null ? (
+          <span className="ml-[13px] text-xl leading-[30px] font-bold text-ink-1">{item.trendScore}점</span>
+        ) : (
+          <span className="ml-[13px] text-base leading-[30px] text-ink-5">측정 중</span>
+        )}
         <Link
           to={`/detail/${item.keywordId}`}
           className="after:absolute after:inset-0"

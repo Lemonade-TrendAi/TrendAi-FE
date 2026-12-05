@@ -3,8 +3,8 @@
 export const MAX_CANDIDATES = 10;
 
 const FIXED_LEAD_DAYS = { DOMESTIC: 4, AIR: 10, SEA: 21 };
-// 항공 불가 사유 (액체/배터리 두 가지는 구분하지 않고 같게 처리)
-const AIR_BANNED_REASONS = ["BATTERY_AIR_BANNED", "LIQUID_AIR_BANNED"];
+// 항공 불가 사유: 서버가 이유 구분 없이 "AIR_BANNED" 하나만 내려준다
+const AIR_BANNED_REASONS = ["AIR_BANNED"];
 export const AIR_BANNED_MESSAGE = "액체/배터리류는 항공 운송이 불가합니다.";
 
 const JUDGMENT_ORDER = { ORDER_NOW: 0, WATCH: 1, TOO_LATE: 2 };

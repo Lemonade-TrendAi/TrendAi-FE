@@ -16,7 +16,7 @@ import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
-import { loadSupportedBoard } from "@/utils/supportedProducts";
+import { loadSupportedBoard, loadSupportedKeywords } from "@/utils/supportedProducts";
 
 function EmptyState({ title, description, children }) {
   return (
@@ -41,9 +41,7 @@ export default function ResultPage() {
   // 목록은 처음 눌렀을 때 한 번만 불러와 기억해 둔다.
   const keywordsRef = useRef(null);
   const loadKeywords = () => {
-    keywordsRef.current ??= api
-      .getKeywords()
-      .then((data) => data?.keywords ?? [])
+    keywordsRef.current ??= loadSupportedKeywords()
       .catch(() => {
         keywordsRef.current = null; // 실패하면 다음에 다시 시도
         return [];

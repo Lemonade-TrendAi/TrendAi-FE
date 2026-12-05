@@ -7,7 +7,7 @@ import { VERDICT } from "@/constants/ui";
 // 고정 리드타임 (CLAUDE.md 규칙): 국내 4일 / 항공 10일 / 해운 21일
 const FIXED_LEAD_DAYS = { DOMESTIC: 4, AIR: 10, SEA: 21 };
 // 항공 불가 사유 (액체/배터리 두 가지는 구분하지 않고 같게 처리)
-const AIR_BANNED_REASONS = ["BATTERY_AIR_BANNED", "LIQUID_AIR_BANNED"];
+const AIR_BANNED_REASONS = ["AIR_BANNED"];
 const AIR_BANNED_MESSAGE = "액체/배터리류는 항공 운송이 불가합니다.";
 
 // 단계(stage)별 판정 규칙. marginDays가 null이면 항상 WATCH.

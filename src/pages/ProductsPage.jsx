@@ -6,6 +6,7 @@ import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 import Modal from "@/components/common/Modal";
 import useCandidates from "@/hooks/useCandidates";
+import useSupportedKeywords from "@/hooks/useSupportedKeywords";
 import { MAX_CANDIDATES } from "@/utils/boardRules";
 
 // 카드 한 장의 너비(px)와 카드 사이 간격(px). 화살표를 누르면 카드 한 장만큼 넘어간다.
@@ -152,15 +153,18 @@ export default function ProductsPage() {
   }, [notice]);
 
   // 카테고리별로 묶기 (정해둔 순서대로, 모르는 카테고리는 뒤에)
+  // 셀러에게 보여줄 상품(poolRole이 MONITORING/SHOWCASE)만 남긴다. 서버 목록을 불러오기 전에는 비워 둔다.
+  const { list: supportedList, error: listError } = useSupportedKeywords();
   const groups = useMemo(() => {
+    const visible = new Set((supportedList ?? []).map((k) => k.keywordId));
     const map = new Map();
-    for (const k of PRODUCT_CATALOG) {
+    for (const k of PRODUCT_CATALOG.filter((p) => visible.has(p.keywordId))) {
       const c = k.category ?? "기타";
       if (!map.has(c)) map.set(c, []);
       map.get(c).push(k);
     }
     return [...map.entries()];
-  }, []);
+  }, [supportedList]);
 
   const visibleGroups = selected === "전체" ? groups : groups.filter(([c]) => c === selected);
 
@@ -191,6 +195,8 @@ export default function ProductsPage() {
           </div>
         </div>
       )}
+
+      {listError && <p className="mt-12 text-base text-ink-5">상품 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
 
       {visibleGroups.map(([category, list]) => (
         <CategoryRow key={category} category={category} list={list} savedIds={savedIds} onToggle={onToggle} />

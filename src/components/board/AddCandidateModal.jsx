@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "@/api";
+import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import Modal from "@/components/common/Modal";
 import { MAX_CANDIDATES } from "@/utils/boardRules";
 
@@ -13,9 +13,8 @@ function Picker({ currentIds, onSave, onClose }) {
 
   useEffect(() => {
     let alive = true;
-    api
-      .getKeywords()
-      .then((data) => alive && setKeywords(data?.keywords ?? []))
+    loadSupportedKeywords()
+      .then((list) => alive && setKeywords(list))
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
