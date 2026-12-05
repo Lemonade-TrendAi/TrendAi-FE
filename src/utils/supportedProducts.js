@@ -1,9 +1,9 @@
 import { api } from "@/api";
+import { PRODUCT_CATALOG } from "@/constants/products";
 
-// 분석 데이터가 있는 "지원 상품" = mock/board.json의 6개 (전기요, 발열 내의, 가습기, 미니 크리스마스 트리, 온풍기, 휴대용 손난로).
-// 백엔드 연동 시점에 다시 검토 필요: 데이터가 없는 키워드에 대한 백엔드 응답(에러/빈 값)이 아직 확인되지 않아서,
-// 검색할 때마다 board를 조회해 지원 여부를 가리는 방식은 쓰지 않고 id를 고정해 둔다.
-export const SUPPORTED_KEYWORD_IDS = [1, 2, 3, 4, 5, 6];
+// 분석 데이터가 있는 "지원 상품" = 데이터팀 45개 (id 1~10, 16~50). 2026-12-05부터 실서버가 45개 모두 200으로 응답한다.
+// (mock 모드에서는 board.json의 6개만 응답하므로 나머지는 비어 보일 수 있다)
+export const SUPPORTED_KEYWORD_IDS = PRODUCT_CATALOG.map((p) => p.keywordId);
 
 // 지원 상품의 이름/별칭 (검색 매칭과 칩 목록용). 키워드 목록을 한 번만 불러와 기억해 둔다.
 let keywordsCache = null;
@@ -22,7 +22,7 @@ export function loadSupportedKeywords() {
 let boardCache = null;
 export function loadSupportedBoard() {
   boardCache ??= api
-    .getBoard(SUPPORTED_KEYWORD_IDS, 3)
+    .getBoard(SUPPORTED_KEYWORD_IDS.slice(0, 10), 3) // 보드 API는 최대 10개
     .then((data) => data?.items ?? [])
     .catch((e) => {
       boardCache = null;
