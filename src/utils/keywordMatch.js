@@ -34,6 +34,43 @@ function closestDistance(q, name) {
 // 공백 제거 + 소문자
 export const normalize = (text) => text.replace(/\s+/g, "").toLowerCase();
 
+// 검색어에 맞는 상품 후보 목록. 확실하면 1개, 비슷하게 맞는 상품이 여럿(예: "보온" → 보온 텀블러/도시락/물주머니)이면
+// 그 상품들을 모두 돌려줘서 화면에서 고르게 한다. 없으면 [].
+export function matchCandidates(query, products) {
+  const q = normalize(query);
+  if (!q) return [];
+
+  // 상품마다 가장 높은 일치 점수를 구한다
+  const scored = [];
+  for (const product of products) {
+    let score = 0;
+    for (const name of [product.name, ...(product.aliases ?? [])]) {
+      if (!name) continue;
+      const n = normalize(name);
+      if (n === q) score = Math.max(score, 1000 + n.length);
+      else if (q.includes(n)) score = Math.max(score, n.length);
+      else if (q.length >= 2 && n.includes(q)) score = Math.max(score, q.length);
+    }
+    if (score > 0) scored.push({ product, score });
+  }
+  if (scored.length > 0) {
+    const top = Math.max(...scored.map((s) => s.score));
+    return scored.filter((s) => s.score === top).map((s) => s.product);
+  }
+
+  // 단어 순서가 다른 경우: 검색어의 단어(2글자 이상)가 전부 상품 이름/별칭 안에 들어 있으면 맞는 것으로 본다 ("후드 패딩" → 후드 경량패딩)
+  const tokens = query.split(/\s+/).map(normalize).filter((t) => t.length >= 2);
+  if (tokens.length >= 2) {
+    const hits = products.filter((p) =>
+      [p.name, ...(p.aliases ?? [])].some((name) => name && tokens.every((t) => normalize(name).includes(t))),
+    );
+    if (hits.length > 0) return hits;
+  }
+
+  const fuzzy = matchKeyword(query, products);
+  return fuzzy ? [fuzzy] : [];
+}
+
 // 검색어와 가장 잘 맞는 상품 하나를 고른다. 없으면 null.
 //  - 이름/별칭과 정확히 일치하면 가장 우선
 //  - 그다음은 서로 포함되는 경우 중 일치 문자열이 가장 긴 것 (같으면 목록에서 먼저 나온 것)

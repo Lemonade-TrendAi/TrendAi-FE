@@ -182,6 +182,25 @@
   }
 }
 
+/* 진자처럼 위아래로 왔다갔다 (살짝 기울어지며). 두 개를 반대 박자로 쓰려면 animation-delay를 음수 절반으로 준다 */
+@keyframes pendulum {
+  0%,
+  100% {
+    transform: translateY(-18px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(18px) rotate(4deg);
+  }
+}
+.pendulum {
+  animation: pendulum 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pendulum {
+    animation: none;
+  }
+}
+
 /* 캐러셀 점 표시의 진행 바 */
 @keyframes dot-progress {
   from {

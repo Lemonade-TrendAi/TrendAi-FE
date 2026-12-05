@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Pill from "@/components/common/Pill";
+import SearchChoices from "@/components/common/SearchChoices";
 import SearchInput from "@/components/common/SearchInput";
 import ErrorStateCard, { BadgeIcon } from "@/components/ErrorStateCard";
 import { BOARD_VERDICT } from "@/constants/board";
@@ -17,7 +18,7 @@ export default function UnsupportedSearchPage() {
   const q = (useSearchParams()[0].get("q") ?? "").trim();
   const navigate = useNavigate();
   const { settings } = useOrderSettings();
-  const { search, searching, error: searchError, retry } = useProductSearch();
+  const { search, searching, error: searchError, retry, choices, pick, clearChoices } = useProductSearch();
 
   const [value, setValue] = useState(q);
   const [products, setProducts] = useState(null); // 분석 가능한 상품(이름/별칭)
@@ -78,12 +79,16 @@ export default function UnsupportedSearchPage() {
           </div>
           <SearchInput
             value={value}
-            onChange={setValue}
+            onChange={(v) => {
+              setValue(v);
+              clearChoices();
+            }}
             onSubmit={search}
             placeholder="다른 키워드로 검색해 보세요"
             className="w-full max-w-[560px]"
           />
           {searching && <p className="text-sm text-ink-5">상품을 찾는 중이에요…</p>}
+          <SearchChoices choices={choices} onPick={pick} />
         </div>
 
         {boardItems && (
