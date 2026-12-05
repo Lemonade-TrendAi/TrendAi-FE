@@ -4,38 +4,27 @@ import tints from "@/constants/productTints.json";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
-import Modal from "@/components/common/Modal";
-import useCandidates from "@/hooks/useCandidates";
+import BookmarkButton from "@/components/common/BookmarkButton";
+import SaveFeedback from "@/components/common/SaveFeedback";
+import useCandidateSave from "@/hooks/useCandidateSave";
 import useSupportedKeywords from "@/hooks/useSupportedKeywords";
-import { MAX_CANDIDATES } from "@/utils/boardRules";
 
 // 카드 한 장의 너비(px)와 카드 사이 간격(px). 화살표를 누르면 카드 한 장만큼 넘어간다.
 const CARD_W = 440;
 const CARD_GAP = 16;
 
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
-function BookmarkButton({ saved, name, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={saved}
-      aria-label={saved ? `${name} 후보 보드에서 빼기` : `${name} 후보 보드에 저장`}
-      className="absolute top-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center text-ink-1 transition hover:scale-110"
-    >
-      <svg width="21" height="21" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <path d="M6 3h12v18l-6-4-6 4z" />
-      </svg>
-    </button>
-  );
-}
-
 function ProductCard({ keyword, saved, onToggle }) {
   const image = PRODUCT_IMAGES[keyword.keywordId];
   const tint = tints[keyword.keywordId];
   return (
     <div style={{ width: CARD_W }} className="relative max-w-[82vw] shrink-0 snap-start">
-    <BookmarkButton saved={saved} name={keyword.name} onClick={() => onToggle(keyword.keywordId)} />
+    <BookmarkButton
+      saved={saved}
+      name={keyword.name}
+      onClick={() => onToggle(keyword.keywordId)}
+      className="absolute top-4 right-4 z-10"
+    />
     <Link
       to={`/detail/${keyword.keywordId}`}
       aria-label={`${keyword.name} 상세 보기`}
@@ -135,22 +124,7 @@ function CategoryRow({ category, list, savedIds, onToggle }) {
 // 상품 페이지: 카테고리별로 나눠서 상품 카드만 보여준다. 위의 칩으로 카테고리 하나만 골라볼 수도 있다.
 export default function ProductsPage() {
   const [selected, setSelected] = useState("전체");
-  const { ids: savedIds, toggle, remove } = useCandidates();
-  const [fullOpen, setFullOpen] = useState(false); // 10개가 차서 저장 못 할 때 뜨는 "저장 목록" 팝업
-  const [notice, setNotice] = useState("");
-
-  // 저장 아이콘: 후보 보드(마이페이지)에 넣고 뺀다. 최대 개수면 넣지 않고 안내만 띄운다.
-  const onToggle = (id) => {
-    const wasSaved = savedIds.includes(id);
-    const ok = toggle(id);
-    if (!ok) return setFullOpen(true);
-    setNotice(wasSaved ? "후보 보드에서 뺐어요." : "후보 보드에 저장했어요.");
-  };
-  useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => setNotice(""), 2200);
-    return () => clearTimeout(t);
-  }, [notice]);
+  const { savedIds, onToggle, feedbackProps } = useCandidateSave();
 
   // 카테고리별로 묶기 (정해둔 순서대로, 모르는 카테고리는 뒤에)
   // 셀러에게 보여줄 상품(poolRole이 MONITORING/SHOWCASE)만 남긴다. 서버 목록을 불러오기 전에는 비워 둔다.
@@ -202,48 +176,7 @@ export default function ProductsPage() {
         <CategoryRow key={category} category={category} list={list} savedIds={savedIds} onToggle={onToggle} />
       ))}
 
-      <Modal
-        open={fullOpen}
-        onClose={() => setFullOpen(false)}
-        title="저장 공간이 가득 찼어요"
-        description={`후보는 최대 ${MAX_CANDIDATES}개까지 저장할 수 있어요.`}
-      >
-        <ul className="mt-5 max-h-[50vh] divide-y divide-divider overflow-y-auto">
-          {savedIds.map((id, i) => {
-            const item = PRODUCT_CATALOG.find((p) => p.keywordId === id);
-            return (
-              <li key={id} className="flex items-center gap-3 py-1.5">
-                <span className="w-6 shrink-0 text-base font-bold text-ink-5 tabular-nums">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-base font-bold text-ink-1">{item?.name ?? `상품 ${id}`}</span>
-                <button
-                  type="button"
-                  onClick={() => remove(id)}
-                  aria-label={`${item?.name ?? "상품"} 저장 해제`}
-                  className="flex size-10 shrink-0 cursor-pointer items-center justify-center text-ink-1 transition hover:scale-110"
-                >
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                    <path d="M6 3h12v18l-6-4-6 4z" />
-                  </svg>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {savedIds.length === 0 && <p className="mt-5 text-center text-sm text-ink-5">저장된 상품이 없어요.</p>}
-        <button
-          type="button"
-          onClick={() => setFullOpen(false)}
-          className="mt-5 h-11 w-full cursor-pointer rounded-full bg-[#1c1c1e] text-sm font-bold text-white transition-colors hover:bg-black"
-        >
-          {savedIds.length < MAX_CANDIDATES ? "저장" : "닫기"}
-        </button>
-      </Modal>
-
-      {notice && (
-        <div role="status" className="fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1c1c1e] px-6 py-3 text-sm text-white shadow-lg">
-          {notice}
-        </div>
-      )}
+      <SaveFeedback {...feedbackProps} />
     </>
   );
 }

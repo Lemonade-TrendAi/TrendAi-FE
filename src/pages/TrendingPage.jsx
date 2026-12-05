@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api";
+import BookmarkButton from "@/components/common/BookmarkButton";
 import Button from "@/components/common/Button";
+import SaveFeedback from "@/components/common/SaveFeedback";
+import useCandidateSave from "@/hooks/useCandidateSave";
 import Skeleton from "@/components/common/Skeleton";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
@@ -40,7 +43,7 @@ function ProductImage({ item }) {
   );
 }
 
-function ProductCard({ item }) {
+function ProductCard({ item, saved, onToggle }) {
   return (
     <article className="relative flex h-auto cursor-pointer flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div>
@@ -50,8 +53,10 @@ function ProductCard({ item }) {
             <ChangeRate rate={item.scoreChangeRate} />
           </div>
         )}
-        <div className="mt-3">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <h3 className="text-lg leading-[27px] font-bold text-ink-1">{item.name}</h3>
+          {/* 카드 전체를 덮는 상세 링크(after) 위에 올려서 아이콘만 따로 눌린다 */}
+          <BookmarkButton saved={saved} name={item.name} onClick={() => onToggle(item.keywordId)} className="relative z-10 -mr-2 shrink-0" />
         </div>
       </div>
       <div>
@@ -143,6 +148,7 @@ function ProductCardSkeleton() {
 // 트렌드 페이지: 오늘의 급상승 상품을 6개씩 페이지로 넘겨 보여준다.
 export default function TrendingPage() {
   const [page, setPage] = useState(1);
+  const { savedIds, onToggle, feedbackProps } = useCandidateSave();
   const [ids, setIds] = useState(null); // 전체 칸에 들어갈 상품 id (최대 27개)
   const [, bump] = useState(0); // 캐시가 채워지면 다시 그리기 위한 신호
   const cache = useRef(new Map()); // 상품 id → 카드 데이터 (한 번 불러온 페이지는 다시 안 부른다)
@@ -224,12 +230,13 @@ export default function TrendingPage() {
         ) : (
           Array.from({ length: PAGE_SIZE }, (_, i) => {
             const item = pageIds[i] != null ? cache.current.get(pageIds[i]) : null;
-            return item ? <ProductCard key={item.keywordId} item={item} /> : <PlaceholderCard key={`empty-${page}-${i}`} />;
+            return item ? <ProductCard key={item.keywordId} item={item} saved={savedIds.includes(item.keywordId)} onToggle={onToggle} /> : <PlaceholderCard key={`empty-${page}-${i}`} />;
           })
         )}
       </div>
 
       <Pagination page={page} onChange={setPage} />
+      <SaveFeedback {...feedbackProps} />
     </>
   );
 }
