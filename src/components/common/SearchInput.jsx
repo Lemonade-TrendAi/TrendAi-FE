@@ -11,7 +11,7 @@ function isMatch(name, q) {
 }
 
 // 둥근 검색창 + 오른쪽 초록 화살표 버튼 + 지원 상품 자동완성 드롭다운
-export default function SearchInput({ value, onChange, onSubmit, placeholder, className = "" }) {
+export default function SearchInput({ value, onChange, onSubmit, placeholder, className = "", large = false }) {
   const [products, setProducts] = useState([]);
   const [focused, setFocused] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
@@ -50,9 +50,13 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
           if (open && highlighted >= 0) select(suggestions[highlighted]);
           else onSubmit?.(value);
         }}
-        className="flex h-[52px] items-center gap-3 rounded-[28px] border border-border bg-surface pr-[5px] pl-[19px]"
+        className={
+          large
+            ? "flex h-[68px] items-center gap-4 rounded-full bg-surface pr-2 pl-7 shadow-[0_2px_20px_rgba(0,0,0,0.06)] transition-shadow focus-within:shadow-[0_4px_30px_rgba(0,0,0,0.12)]"
+            : "flex h-[52px] items-center gap-3 rounded-[28px] border border-border bg-surface pr-[5px] pl-[19px]"
+        }
       >
-        <img src={searchIcon} alt="" className="size-5 shrink-0" />
+        <img src={searchIcon} alt="" className={large ? "size-6 shrink-0 opacity-60" : "size-5 shrink-0"} />
         <input
           type="text"
           value={value}
@@ -83,12 +87,12 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
           aria-expanded={open}
           role="combobox"
           aria-autocomplete="list"
-          className="min-w-0 flex-1 bg-transparent text-sm leading-[21px] text-ink-1 outline-none placeholder:text-ink-6"
+          className={`min-w-0 flex-1 bg-transparent text-ink-1 outline-none placeholder:text-ink-6 ${large ? "text-lg" : "text-sm leading-[21px]"}`}
         />
         <button
           type="submit"
           aria-label="검색 실행"
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[20px] bg-primary"
+          className={`flex shrink-0 cursor-pointer items-center justify-center ${large ? "size-[52px] rounded-full bg-[#1c1c1e] hover:bg-black" : "size-10 rounded-[20px] bg-primary"}`}
         >
           <img src={arrowIcon} alt="" className="size-5" />
         </button>
@@ -97,7 +101,7 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
       {open && (
         <ul
           role="listbox"
-          className="absolute top-full left-0 z-20 mt-1.5 w-full rounded-2xl border border-border bg-surface py-2 shadow-[0px_10px_30px_rgba(0,0,0,0.08)]"
+          className={`absolute top-full left-0 z-20 mt-2 w-full border-border bg-surface py-2 text-left shadow-[0px_10px_30px_rgba(0,0,0,0.08)] ${large ? "rounded-3xl" : "rounded-2xl border"}`}
         >
           {suggestions.map((p, i) => (
             <li key={p.keywordId} role="option" aria-selected={i === highlighted}>
