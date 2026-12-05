@@ -1,4 +1,4 @@
-// ON/OFF 스위치 (36×20). OFF는 회색 #ccc, ON은 초록.
+// ON/OFF 스위치 (36×20). OFF는 회색 #ccc, ON은 검정.
 export default function Toggle({ checked, onChange, label }) {
   return (
     <button

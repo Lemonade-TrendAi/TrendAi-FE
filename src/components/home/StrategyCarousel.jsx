@@ -25,7 +25,7 @@ const SLIDES = [
     tag: "추천 공급 방식",
     title: "국내 → 해운 → 항공,\n순서대로 추천해요",
     desc: "여유일이 충분하면 국내, 부족하면 해운, 급하면 항공을 제안해요.",
-    bg: "linear-gradient(135deg, #fbe6d0, #f7c9a4)",
+    bg: "linear-gradient(135deg, #f5f5f5, #e2e2e2)",
     dark: false,
     visual: (
       <div className="flex items-end gap-3">
@@ -39,7 +39,7 @@ const SLIDES = [
     tag: "발주 판정",
     title: "지금 발주할지,\n지켜볼지 알려줘요",
     desc: "트렌드 단계와 리드타임을 함께 계산해서 세 가지 중 하나로 판정해요.",
-    bg: "linear-gradient(135deg, #6a3216, #4a2008)",
+    bg: "linear-gradient(135deg, #2a2a2a, #111111)",
     dark: true,
     visual: (
       <div className="flex flex-col items-start gap-3">
@@ -53,14 +53,14 @@ const SLIDES = [
     tag: "판매 일정",
     title: "언제 풀고 언제 접을지\n일정표로 보여줘요",
     desc: "발주 가능한 상품은 입고부터 판매 마무리까지 단계별 일정을 제안해요.",
-    bg: "linear-gradient(135deg, #fbefc4, #f3d67c)",
+    bg: "linear-gradient(135deg, #ededed, #d6d6d6)",
     dark: false,
     visual: (
       <div className="flex w-full flex-col gap-3">
         {[
-          ["w-[45%]", "ml-0", "#e8b030"],
-          ["w-[55%]", "ml-[20%]", "#d98a2b"],
-          ["w-[40%]", "ml-[50%]", "#b8602a"],
+          ["w-[45%]", "ml-0", "#111111"],
+          ["w-[55%]", "ml-[20%]", "#555555"],
+          ["w-[40%]", "ml-[50%]", "#999999"],
         ].map(([w, ml, c], i) => (
           <div key={i} className={`h-9 rounded-full ${w} ${ml}`} style={{ background: c }} />
         ))}
@@ -71,14 +71,14 @@ const SLIDES = [
     tag: "판단 근거",
     title: "왜 그렇게 판단했는지\n근거까지 함께",
     desc: "유튜브·검색·쇼핑 채널의 신호를 모아 AI가 판단 이유를 설명해요.",
-    bg: "linear-gradient(135deg, #efe6fb, #d9c8f4)",
+    bg: "linear-gradient(135deg, #f5f5f5, #dcdcdc)",
     dark: false,
     visual: (
       <div className="flex w-full flex-col gap-3">
         {[
-          ["#2d6a4f", "w-[85%]"],
-          ["#3498db", "w-[65%]"],
-          ["#f39c12", "w-[75%]"],
+          ["#111111", "w-[85%]"],
+          ["#666666", "w-[65%]"],
+          ["#aaaaaa", "w-[75%]"],
         ].map(([c, w], i) => (
           <div key={i} className="flex items-center gap-3">
             <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: c }} />
@@ -175,7 +175,7 @@ export default function StrategyCarousel() {
                   left: `calc(50% - ${SLIDE_W} / 2 + ${off} * (${SLIDE_W} + ${GAP}px))`,
                   transition: jump ? "none" : undefined,
                   background: s.bg,
-                  color: s.dark ? "#fdf3d8" : "#2b1a0e",
+                  color: s.dark ? "#ffffff" : "#111111",
                 }}
               >
                 <div className="md:w-[55%]">

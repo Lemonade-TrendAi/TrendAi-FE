@@ -58,7 +58,7 @@ export default function TrendLineVisual() {
         <polyline
           points={LINE}
           fill="none"
-          stroke="var(--color-rise)"
+          stroke="#ffffff"
           strokeWidth="12"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -72,7 +72,7 @@ export default function TrendLineVisual() {
         <polyline
           points={LINE}
           fill="none"
-          stroke="#ff7a7e"
+          stroke="#ffffff"
           strokeWidth="4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -83,8 +83,8 @@ export default function TrendLineVisual() {
 
         {/* 끝점: 선이 다 그려질 즈음 나타나 빛난다 */}
         <g style={{ opacity: shown ? 1 : 0, transition: "opacity 0.5s ease-out 2.2s" }}>
-          <circle cx={END_X} cy={END_Y} r="16" fill="var(--color-rise)" opacity="0.5" filter="url(#trend-glow)" />
-          <circle cx={END_X} cy={END_Y} r="7" fill="#ffb3b5" />
+          <circle cx={END_X} cy={END_Y} r="16" fill="#ffffff" opacity="0.5" filter="url(#trend-glow)" />
+          <circle cx={END_X} cy={END_Y} r="7" fill="#ffffff" />
         </g>
       </svg>
     </div>

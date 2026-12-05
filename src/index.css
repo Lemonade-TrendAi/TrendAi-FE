@@ -6,8 +6,8 @@
   --font-logo: "Menbere", "Noto Sans KR", sans-serif;
 
   /* 브랜드 */
-  --color-primary: #6d28d9;
-  --color-primary-soft: #f3eefc;
+  --color-primary: #111111;
+  --color-primary-soft: #f2f2f2;
 
   /* 등락 (상승=빨강, 하락=파랑) */
   --color-rise: #e5484d;
@@ -32,8 +32,8 @@
 
   /* 상세 분석 화면 면 / 강조 */
   --color-surface-soft: #f9f9f9;
-  --color-tag: #f3eefc;
-  --color-tint: #ede4fb;
+  --color-tag: #f2f2f2;
+  --color-tint: #e8e8e8;
   --color-track: #f0f0f0;
   --color-grid-dash: #dddddd;
   --color-warn: #f39c12;
@@ -42,38 +42,38 @@
   --color-danger-soft: #fdecea;
 
   /* 채널(신호) 색 */
-  --color-channel-youtube: #2d6a4f;
-  --color-channel-search: #3498db;
-  --color-channel-shopping: #f39c12;
+  --color-channel-youtube: #111111;
+  --color-channel-search: #6b6b6b;
+  --color-channel-shopping: #b3b3b3;
 
   /* 공급 방식 색 */
-  --color-supply-domestic: #2d6a4f;
-  --color-supply-air: #b9b928;
-  --color-supply-sea: #e74c3c;
+  --color-supply-domestic: #111111;
+  --color-supply-air: #6b6b6b;
+  --color-supply-sea: #b3b3b3;
 
   /* 후보 보드(결과 페이지) — Figma 슬레이트 계열 */
-  --color-bd-title: #152236;
-  --color-bd-ink: #17253a;
-  --color-bd-strong: #1e293b;
-  --color-bd-text: #334155;
-  --color-bd-sub: #475569;
-  --color-bd-muted: #526176;
-  --color-bd-faint: #64748b;
-  --color-bd-icon: #8290a2;
-  --color-bd-line: #e2e8f0;
-  --color-bd-line-strong: #dce4ec;
-  --color-bd-check: #c3ceda;
-  --color-bd-tag: #f1f5f9;
-  --color-bd-field: #f8fafc;
-  --color-bd-rule: #e8edf2;
-  --color-bd-brand: #3d7a5d;
-  --color-bd-brand-ink: #356b52;
-  --color-bd-brand-soft: #f0f6f3;
-  --color-bd-bar: #ebf5ff;
-  --color-bd-bar-text: #334e68;
-  --color-bd-bar-sub: #496980;
-  --color-bd-bar-link: #315e88;
-  --color-bd-bar-sep: #b3c9de;
+  --color-bd-title: #111111;
+  --color-bd-ink: #111111;
+  --color-bd-strong: #222222;
+  --color-bd-text: #333333;
+  --color-bd-sub: #555555;
+  --color-bd-muted: #666666;
+  --color-bd-faint: #777777;
+  --color-bd-icon: #999999;
+  --color-bd-line: #e5e5e5;
+  --color-bd-line-strong: #dddddd;
+  --color-bd-check: #c8c8c8;
+  --color-bd-tag: #f2f2f2;
+  --color-bd-field: #f9f9f9;
+  --color-bd-rule: #eeeeee;
+  --color-bd-brand: #111111;
+  --color-bd-brand-ink: #111111;
+  --color-bd-brand-soft: #f2f2f2;
+  --color-bd-bar: #f2f2f2;
+  --color-bd-bar-text: #333333;
+  --color-bd-bar-sub: #666666;
+  --color-bd-bar-link: #111111;
+  --color-bd-bar-sep: #cccccc;
   /* 판정 박스 (발주 검토 / 관찰 / 늦음) */
   --color-bd-ok-bg: #ebf5ef;
   --color-bd-ok: #347352;
@@ -82,14 +82,14 @@
   --color-bd-late-bg: #fdeded;
   --color-bd-late: #b74646;
   /* 수요 단계 칩 */
-  --color-bd-lead-bg: #ebf5ff;
-  --color-bd-lead: #36658b;
-  --color-bd-spread-bg: #e8f0ff;
-  --color-bd-spread: #245abc;
-  --color-bd-convert-bg: #fff1e4;
-  --color-bd-convert: #a55413;
-  --color-bd-sat-bg: #f0f2f5;
-  --color-bd-sat: #626d7e;
+  --color-bd-lead-bg: #f2f2f2;
+  --color-bd-lead: #777777;
+  --color-bd-spread-bg: #e6e6e6;
+  --color-bd-spread: #444444;
+  --color-bd-convert-bg: #111111;
+  --color-bd-convert: #ffffff;
+  --color-bd-sat-bg: #f2f2f2;
+  --color-bd-sat: #aaaaaa;
 
   /* 로딩 화면(스켈레톤) 회색 블록 */
   --color-skeleton: #ebebeb;

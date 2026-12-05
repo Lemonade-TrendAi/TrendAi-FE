@@ -28,7 +28,7 @@ export default function ProductFan() {
     <div
       ref={ref}
       className="relative h-[420px] w-full overflow-hidden"
-      style={{ background: "linear-gradient(to bottom, #e9e4f6, #f9f9f9 85%)" }}
+      style={{ background: "linear-gradient(to bottom, #ececec, #f9f9f9 85%)" }}
     >
       {ITEMS.map((item, i) => (
         <div
