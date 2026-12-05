@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import tints from "@/constants/productTints.json";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 
@@ -18,6 +19,7 @@ const CARD_GAP = 16;
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
 function ProductCard({ keyword }) {
   const image = PRODUCT_IMAGES[keyword.keywordId];
+  const tint = tints[keyword.keywordId];
   return (
     <Link
       to={`/detail/${keyword.keywordId}`}
@@ -25,7 +27,10 @@ function ProductCard({ keyword }) {
       style={{ width: CARD_W }}
       className="group block max-w-[82vw] shrink-0 cursor-pointer snap-start"
     >
-      <div className="flex h-[220px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md">
+      <div
+        style={tint ? { background: `linear-gradient(to bottom, ${tint[0]}, ${tint[1]})` } : undefined}
+        className="flex h-[220px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md"
+      >
         {image ? (
           <img
             src={image}
