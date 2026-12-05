@@ -18,8 +18,9 @@ const H = 300;
 const BAND = W / 4;
 const BASE = 260;
 const STAGES = ["LEADING", "SPREADING", "CONVERTING", "SATURATED"];
-// 단계 이름 글자색: 수요가 달아오를수록 연한 회색에서 검정으로 점점 진해진다
-const STAGE_TEXT = ["#a3a3a3", "#777777", "#444444", "#111111"];
+// 단계 이름 글자색: 현재 단계만 검정, 나머지는 연한 회색
+const STAGE_ON = "#111111";
+const STAGE_OFF = "#a3a3a3";
 
 // 단계별 짧은 설명 (오른쪽 목록)
 const STAGE_DESC = {
@@ -112,7 +113,7 @@ export default function StageCurveCard({ stage }) {
           {STAGES.map((s, i) => (
             <g key={s}>
               <rect x={i * BAND} y={0} width={BAND} height={H} className={i % 2 === 1 ? "fill-surface-soft" : "fill-transparent"} />
-              <text x={i * BAND + BAND / 2} y={52} textAnchor="middle" fontSize="20" fontWeight="700" fill={STAGE_TEXT[i]}>
+              <text x={i * BAND + BAND / 2} y={52} textAnchor="middle" fontSize="20" fontWeight="700" fill={STAGES[i] === stage ? STAGE_ON : STAGE_OFF}>
                 {STAGE_LABEL[s]}
               </text>
             </g>
@@ -177,7 +178,7 @@ export default function StageCurveCard({ stage }) {
           const current = s === stage;
           return (
             <li key={s} className="flex items-baseline gap-3" aria-current={current ? "step" : undefined}>
-              <span className="w-[64px] shrink-0 text-sm font-bold" style={{ color: current ? "#111111" : "#a3a3a3" }}>
+              <span className="w-[64px] shrink-0 text-sm font-bold" style={{ color: current ? STAGE_ON : STAGE_OFF }}>
                 {STAGE_LABEL[s]}
               </span>
               <span className={`text-[13px] leading-[1.5] ${current ? "font-bold text-ink-1" : "text-ink-5"}`}>
