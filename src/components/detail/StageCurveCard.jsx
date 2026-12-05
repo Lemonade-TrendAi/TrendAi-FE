@@ -21,6 +21,14 @@ const STAGES = ["LEADING", "SPREADING", "CONVERTING", "SATURATED"];
 // 단계 이름 글자색: 수요가 달아오를수록 연한 회색에서 검정으로 점점 진해진다
 const STAGE_TEXT = ["#a3a3a3", "#777777", "#444444", "#111111"];
 
+// 단계별 짧은 설명 (오른쪽 목록)
+const STAGE_DESC = {
+  LEADING: "콘텐츠가 막 생기는 시기예요",
+  SPREADING: "리뷰와 검색이 함께 늘어나요",
+  CONVERTING: "검색이 구매로 이어져요",
+  SATURATED: "정점을 지나 수요가 줄어요",
+};
+
 // 위치 표시 아이콘(핀). 24×24 기준 모양이고, 뾰족한 끝이 (12, 22)에 있다.
 const PIN_PATH =
   "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z";
@@ -31,12 +39,11 @@ function bellPath(cx, peakY) {
   return `M0,${BASE} C${cx - 240},${BASE} ${cx - 80},${peakY} ${cx},${peakY} S${cx + 240},${BASE} ${W},${BASE}`;
 }
 
-// 설명은 카드 아래 작은 글씨와 같은 순서·같은 선 모양(점선/실선/굵은 선)으로 맞춘다
+// 오른쪽 범례는 이름만 적고, 그래프와 같은 순서·같은 선 모양(점선/실선/굵은 선)으로 맞춘다
 const CURVES = [
   {
     key: "youtube",
     label: "유튜브 리뷰 영상",
-    desc: "가장 먼저 움직이는 신호예요. 리뷰 영상이 늘면서 관심이 시작돼요.",
     path: bellPath(300, 84), // 확산 초반
     className: "stroke-channel-youtube",
     strokeWidth: 4,
@@ -47,7 +54,6 @@ const CURVES = [
   {
     key: "search",
     label: "네이버 검색량",
-    desc: "영상을 본 사람들이 검색하면서 뒤따라 올라가요.",
     path: bellPath(480, 72), // 확산~구매전환 사이
     className: "stroke-channel-search",
     strokeWidth: 4,
@@ -57,7 +63,6 @@ const CURVES = [
   {
     key: "shopping",
     label: "네이버 쇼핑 클릭",
-    desc: "구매로 이어지며 가장 늦게 정점을 찍어요.",
     path: bellPath(688, 96), // 구매전환~포화 사이
     className: "stroke-channel-shopping",
     strokeWidth: 7,
@@ -158,18 +163,30 @@ export default function StageCurveCard({ stage }) {
       <div>
       {/* 곡선이 무엇을 뜻하는지: 선 모양은 그래프와 같게 */}
       <ul className="flex flex-col gap-4">
-        {CURVES.map(({ key, label, desc, swatch, color }) => (
+        {CURVES.map(({ key, label, swatch, color }) => (
           <li key={key} className="flex items-start gap-2.5">
             <span className={`mt-[9px] w-[22px] shrink-0 ${swatch}`} style={{ borderColor: color }} />
-            <p className="text-xs leading-[1.6] text-ink-5">
-              <span className="font-bold text-ink-3">{label}</span> · {desc}
-            </p>
+            <p className="text-sm leading-[1.6] font-bold text-ink-3">{label}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-[11px] leading-[1.5] text-ink-6">
-        실제 수치가 아니라, 세 신호가 시차를 두고 정점을 찍는 흐름을 보여주는 개념도예요.
-      </p>
+
+      {/* 단계 이름과 짧은 설명. 지금 단계는 진하게 표시한다 */}
+      <ol className="mt-6 flex flex-col gap-2.5 border-t border-divider pt-5">
+        {STAGES.map((s) => {
+          const current = s === stage;
+          return (
+            <li key={s} className="flex items-baseline gap-3" aria-current={current ? "step" : undefined}>
+              <span className="w-[64px] shrink-0 text-sm font-bold" style={{ color: current ? "#111111" : "#a3a3a3" }}>
+                {STAGE_LABEL[s]}
+              </span>
+              <span className={`text-[13px] leading-[1.5] ${current ? "font-bold text-ink-1" : "text-ink-5"}`}>
+                {STAGE_DESC[s]}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
       </div>
       </div>
     </Card>
