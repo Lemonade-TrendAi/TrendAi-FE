@@ -2,13 +2,15 @@ import Card from "@/components/common/Card";
 import Skeleton from "@/components/common/Skeleton";
 import Sparkline from "@/components/common/Sparkline";
 import StageCurve from "@/components/detail/StageCurve";
+import { PRODUCT_IMAGES } from "@/constants/productImages";
 import { STAGE_LABEL } from "@/constants/ui";
 import { formatChange } from "@/utils/format";
 
 // 키워드 이름 + 현재 단계 + 오른쪽 트렌드 지수 박스(최근 7일 그래프)
 // loading: 불러오는 중. 글자(라벨)는 그대로 두고 카테고리/단계/점수 같은 값만 회색 블록으로 비운다.
 // name: 로딩 중에 알고 있는 상품 이름 (없으면 이름 자리도 회색 블록)
-export default function KeywordHeader({ analysis, loading = false, name: knownName }) {
+export default function KeywordHeader({ analysis, loading = false, name: knownName, keywordId }) {
+  const image = PRODUCT_IMAGES[keywordId];
   if (loading) {
     return (
       <Card className="flex justify-between p-[23px] overflow-x-auto" aria-busy="true">
@@ -26,6 +28,7 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
                 <Skeleton className="ml-[17px] h-7 w-14 rounded-md" />
               </div>
             </div>
+            {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
           </div>
           <Skeleton className="ml-6 h-[80px] w-[220px] shrink-0 rounded-md sm:ml-10 sm:h-[100px] sm:w-[280px] lg:ml-16 lg:h-[110px] lg:w-[320px] xl:ml-25 xl:h-[130px] xl:w-[360px]" />
         </div>
@@ -60,6 +63,7 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
               </span>
             </div>
           </div>
+          {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
         </div>
         <StageCurve
           stage={stage}

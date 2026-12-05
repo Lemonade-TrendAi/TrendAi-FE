@@ -146,7 +146,7 @@ export default function DetailPage() {
       )}
 
       <div ref={exportRef} className="flex flex-col gap-4">
-        <KeywordHeader analysis={analysis} loading={loading} name={knownName} />
+        <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
         <OrderSummary analysis={analysis} loading={loading} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
         <TrendScoreChart

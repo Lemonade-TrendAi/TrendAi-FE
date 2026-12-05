@@ -1,19 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import tints from "@/constants/productTints.json";
+import { PRODUCT_IMAGES } from "@/constants/productImages";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 
-// 상품 이미지: src/assets/products/{keywordId}.webp (투명 배경). 파일이 없는 상품은 카테고리 아이콘으로 대신한다.
-const PRODUCT_IMAGES = Object.fromEntries(
-  Object.entries(import.meta.glob("@/assets/products/*.webp", { eager: true, import: "default" })).map(([path, url]) => [
-    path.match(/(\d+)\.webp$/)[1],
-    url,
-  ]),
-);
-
 // 카드 한 장의 너비(px)와 카드 사이 간격(px). 화살표를 누르면 카드 한 장만큼 넘어간다.
-const CARD_W = 340;
+const CARD_W = 440;
 const CARD_GAP = 16;
 
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
@@ -29,7 +22,7 @@ function ProductCard({ keyword }) {
     >
       <div
         style={tint ? { background: `linear-gradient(to bottom, ${tint[0]}, ${tint[1]})` } : undefined}
-        className="flex h-[220px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md"
+        className="flex h-[300px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md"
       >
         {image ? (
           <img
