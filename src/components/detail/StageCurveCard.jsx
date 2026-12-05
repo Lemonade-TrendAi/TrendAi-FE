@@ -99,7 +99,9 @@ export default function StageCurveCard({ stage }) {
         description="지금 이 상품이 수요 4단계(선행 → 확산 → 구매전환 → 포화) 중 어디쯤인지 보여줘요."
       />
 
-      <div ref={ref} className="mt-4">
+      {/* 왼쪽: 그래프(넓게), 오른쪽: 선 설명 (좁은 화면에서는 위아래로) */}
+      <div className="mt-4 grid grid-cols-1 items-center gap-6 lg:grid-cols-[2.2fr_1fr]">
+      <div ref={ref}>
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`현재 수요 단계: ${STAGE_LABEL[stage] ?? "확인 중"}`}>
           {/* 단계 구역: 한 칸씩 번갈아 연한 배경 + 단계 이름 */}
           {STAGES.map((s, i) => (
@@ -153,20 +155,23 @@ export default function StageCurveCard({ stage }) {
         </svg>
       </div>
 
+      <div>
       {/* 곡선이 무엇을 뜻하는지: 선 모양은 그래프와 같게 */}
-      <ul className="mt-4 flex flex-col gap-2">
+      <ul className="flex flex-col gap-4">
         {CURVES.map(({ key, label, desc, swatch, color }) => (
           <li key={key} className="flex items-start gap-2.5">
             <span className={`mt-[9px] w-[22px] shrink-0 ${swatch}`} style={{ borderColor: color }} />
-            <p className="text-[11px] leading-[1.6] text-ink-5">
+            <p className="text-xs leading-[1.6] text-ink-5">
               <span className="font-bold text-ink-3">{label}</span> · {desc}
             </p>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] leading-[1.5] text-ink-6">
+      <p className="mt-5 text-[11px] leading-[1.5] text-ink-6">
         실제 수치가 아니라, 세 신호가 시차를 두고 정점을 찍는 흐름을 보여주는 개념도예요.
       </p>
+      </div>
+      </div>
     </Card>
   );
 }
