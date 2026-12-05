@@ -26,7 +26,7 @@
 - 2026-11-28부터 실제 백엔드 연동 가능: `VITE_USE_MOCK=false`, `VITE_API_BASE_URL=/api` + `vite.config.js` 프록시(`/api` → EC2 서버)로 연결
 - EC2 공인 IP는 서버 재시작 시 바뀔 수 있음 (바뀌면 `vite.config.js`의 proxy target만 수정, 코드는 안 건드림)
 - 현재(2026-12-05) 서버 백엔드는 11/28 견본 데이터 버전이라 mock과 동일 6개 상품만 응답. RDS 연결 목표는 12/8 (BE PR #5 스키마 병합 → RDS 적용 → PR #6 조회 API가 DB 읽기 → 재배포). 연결되면 상품이 6개에서 데이터팀 45개(id 1~10, 16~50)로 통째로 바뀜
-- **EC2 IP 최신: `13.209.12.136`** (12/5 갱신). 서버가 매일 02·05·18·23시에 자동 종료되고 켤 때마다 IP가 바뀜. 새 IP는 디스코드 "서버 켜짐" 알림에 올라옴
+- **EC2 IP 최신: `3.36.55.129`** (12/5 갱신). 서버가 매일 02·05·18·23시에 자동 종료되고 켤 때마다 IP가 바뀜. 새 IP는 디스코드 "서버 켜짐" 알림에 올라옴
 - 연결되면 FE 할 일: `SUPPORTED_KEYWORD_IDS`(1~6 하드코딩)를 `/api/keywords` 목록 사용으로 교체
 - CORS는 `http://localhost:5173`만 허용. 다른 주소로 띄우면 백엔드 팀에 알려야 함
 - **주의: 서버의 `jettae-collector`, `jettae-api` 컨테이너는 다른 팀 것과 같이 떠 있음. `docker system prune`, `docker compose down -v`, `systemctl restart docker` 등 전체 영향 주는 명령 금지**
