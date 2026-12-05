@@ -38,8 +38,8 @@ function ProductCard({ keyword }) {
         )}
       </div>
       <h3 className="mt-6 text-center text-2xl leading-[1.3] font-bold text-ink-1">{keyword.name}</h3>
-      {keyword.aliases?.length > 0 && (
-        <p className="mt-2 truncate text-center text-sm text-ink-5">{keyword.aliases.join(" · ")}</p>
+      {keyword.desc && (
+        <p className="mt-3 text-center text-base leading-normal whitespace-pre-line text-ink-3">{keyword.desc}</p>
       )}
     </Link>
   );
