@@ -1,10 +1,12 @@
 // 후보 보드(결과 페이지)에서 쓰는 이름표와 색 (Figma 값, 색은 index.css의 bd- 토큰)
 
-// 판정 박스: 발주 검토 / 관찰 / 늦음
-export const BOARD_VERDICT = {
-  ORDER_NOW: { label: "발주 검토", boxClassName: "bg-bd-ok-bg text-bd-ok" },
-  WATCH: { label: "관찰", boxClassName: "bg-bd-watch-bg text-bd-watch" },
-  TOO_LATE: { label: "늦음", boxClassName: "bg-bd-late-bg text-bd-late" },
+// 판정 박스 색: 곡선 판정 5가지 (가능 / 위험 / 늦음 / 판정 불가 / 쓸 수 없음)
+export const BOARD_VERDICT_STYLE = {
+  AVAILABLE: "bg-bd-ok-bg text-bd-ok",
+  RISKY: "bg-bd-watch-bg text-bd-watch",
+  LATE: "bg-bd-late-bg text-bd-late",
+  UNKNOWN: "bg-bd-sat-bg text-bd-sat",
+  NOT_ALLOWED: "bg-bd-sat-bg text-bd-sat",
 };
 
 // 수요 단계 칩
@@ -15,17 +17,18 @@ export const STAGE_CHIP = {
   SATURATED: { label: "포화", className: "bg-bd-sat-bg text-bd-sat" },
 };
 
-// 판단 필터 (선택됐을 때 색은 "전체"만 Figma에 있고, 나머지는 각 판정 박스 색을 썼다)
+// 판단 필터. "기타"는 판정 불가 + 쓸 수 없음
 export const JUDGMENT_FILTERS = [
   { key: "ALL", label: "전체", activeClassName: "bg-ink-1 text-bg" },
-  { key: "ORDER_NOW", label: "발주 검토만", activeClassName: "bg-bd-ok-bg text-bd-ok" },
-  { key: "WATCH", label: "관찰만", activeClassName: "bg-bd-watch-bg text-bd-watch" },
-  { key: "TOO_LATE", label: "늦음만", activeClassName: "bg-bd-late-bg text-bd-late" },
+  { key: "AVAILABLE", label: "가능만", activeClassName: "bg-bd-ok-bg text-bd-ok" },
+  { key: "RISKY", label: "위험만", activeClassName: "bg-bd-watch-bg text-bd-watch" },
+  { key: "LATE", label: "늦음만", activeClassName: "bg-bd-late-bg text-bd-late" },
+  { key: "OTHER", label: "기타", activeClassName: "bg-bd-sat-bg text-bd-sat" },
 ];
 
 export const SORT_OPTIONS = [
   { key: "score", label: "트렌드 지수순" },
-  { key: "judgment", label: "판단순(검토→관찰→늦음)" },
+  { key: "judgment", label: "판단순(가능→위험→늦음)" },
   { key: "peak", label: "정점까지 남은 일수순" },
 ];
 

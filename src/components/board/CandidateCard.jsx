@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
-import { BOARD_VERDICT, STAGE_CHIP } from "@/constants/board";
-import { marginText, peakText } from "@/utils/boardRules";
+import { BOARD_VERDICT_STYLE, STAGE_CHIP } from "@/constants/board";
+import { peakText, verdictOf } from "@/utils/boardRules";
 import { formatChange } from "@/utils/format";
 
 // 후보 카드 한 장. 카드 전체가 눌리면 상세 분석(/detail/:id)으로 이동하고, ×는 따로 동작한다.
 // serverLineOk: 내 설정이 서버 계산 기준과 같아서 서버가 준 안내 문장(summaryLine)을 그대로 써도 될 때
 export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
-  const verdict = BOARD_VERDICT[ev.judgment];
+  const verdict = verdictOf(ev);
   const stage = STAGE_CHIP[item.stage] ?? { label: item.stage ?? "-", className: "bg-bd-sat-bg text-bd-sat" };
   const rate = item.scoreChangeRate;
   const up = (rate ?? 0) >= 0;
 
-  // 안내 문장: summaryLine이 비었거나 내 설정이 서버 기준과 다르면 직접 계산한 문장을 쓴다
+  // 안내 문장: 서버 문장(summaryLine)은 추천 공급 방식 기준이라, 내 설정이 같을 때만 쓴다. 아니면 판정별 기본 안내를 쓴다
   const serverLine = item.summaryLine?.trim();
-  const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : marginText(ev.marginDays);
+  const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : verdict.note;
 
   return (
     <article className="relative flex h-[380px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
@@ -59,7 +59,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
       </div>
 
       <div
-        className={`mt-[13px] flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${verdict.boxClassName}`}
+        className={`mt-[13px] flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
       >
         {verdict.label}
       </div>

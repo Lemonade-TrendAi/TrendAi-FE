@@ -4,11 +4,12 @@ const NAV_ITEMS = [
   { label: "검색", path: "/search" },
   { label: "시즌 상품", path: "/products" },
   { label: "트렌드", path: "/trending" },
+  { label: "오늘 뜨는 상품", path: "/feed" },
   { label: "관심상품", path: "/result" },
   { label: "이용 가이드", path: "/guide" },
 ];
 
-// 상단 내비게이션: 로고 + 검색/상품/트렌드/마이페이지/이용 가이드 텍스트 메뉴
+// 상단 내비게이션: 로고 + 검색/시즌 상품/트렌드/오늘 뜨는 상품/관심상품/이용 가이드 텍스트 메뉴
 export default function TopNav() {
   const { pathname } = useLocation();
 

@@ -1,0 +1,12 @@
+{
+  "weekStart": "2026-11-29",
+  "weekEnd": "2026-12-05",
+  "headline": "가정용 피자오븐의 등장과 겨울 방한용품의 꾸준한 수요",
+  "summary": "가정용 피자오븐이 새롭게 주목받으며 관련 조리 도구도 함께 오르고 있습니다.",
+  "textSource": "AI",
+  "sections": [
+    { "key": "new", "title": "이번 주 새로 뜬 상품", "sentence": "주방가전이 새로 떠올랐습니다.", "items": [{ "name": "가정용 피자오븐" }] },
+    { "key": "steady", "title": "계속 뜨는 상품", "sentence": "방한용품 수요가 이어지고 있습니다.", "items": [{ "name": "핫팩" }, { "name": "전기요" }] },
+    { "key": "faded", "title": "꺼진 유행", "sentence": "", "items": [] }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "dataAsOf": "2026-12-05",
+  "items": [
+    {
+      "rank": 1,
+      "productKey": "가정용피자오븐",
+      "name": "가정용 피자오븐",
+      "kind": "주방가전",
+      "whyText": "홈베이킹 리뷰 영상에서 반응이 크게 올랐습니다.",
+      "checkText": "특정 브랜드 위주로 오르고 있습니다.",
+      "textSource": "AI",
+      "channels7d": 3,
+      "surgeChannels7d": 2,
+      "riseX": 6.7,
+      "naverTerm": "가정용 피자오븐",
+      "keywordId": null,
+      "flags": { "battery": false, "liquid": false, "fresh": false, "brandOnly": true },
+      "videos": [{ "videoId": "dQw4w9WgXcQ", "title": "피자오븐 리뷰" }],
+      "related": [
+        { "key": "피자필", "name": "피자 필", "naverStatus": "RISING_NEW", "riseX": 3.2, "relation": "TOOL", "note": "피자를 넣고 꺼낼 때 쓰는 도구입니다." }
+      ]
+    },
+    {
+      "rank": 2,
+      "productKey": "휴대용온열마사지기",
+      "name": "휴대용 온열 마사지기",
+      "kind": "건강가전",
+      "whyText": "겨울 선물 후기가 늘면서 검색이 빠르게 오르고 있습니다.",
+      "checkText": "배터리 내장 제품이 많습니다.",
+      "textSource": "TEMPLATE",
+      "channels7d": 2,
+      "surgeChannels7d": 1,
+      "riseX": null,
+      "naverTerm": "온열 마사지기",
+      "keywordId": null,
+      "flags": { "battery": true, "liquid": false, "fresh": false, "brandOnly": false },
+      "videos": [],
+      "related": []
+    }
+  ]
+}

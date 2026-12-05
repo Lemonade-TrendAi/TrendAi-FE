@@ -1,4 +1,4 @@
-// API 9개 (docs/backend-guide.md)
+// API 9개 (docs/backend-guide.md) + V2 3개: 피드·소싱 도우미·주간 요약 (docs/api-v2-notes.md는 BE 저장소)
 // 지금은 mock JSON을 돌려주고, 백엔드가 준비되면 USE_MOCK=false로 바꾸면 끝.
 import keywords from "@mock/keywords.json";
 import trendingTop6 from "@mock/trending-top6.json";
@@ -9,6 +9,9 @@ import videos from "@mock/videos.json";
 import strategy from "@mock/strategy.json";
 import replay from "@mock/replay.json";
 import meta from "@mock/meta.json";
+import feed from "@mock/feed.json";
+import sourcing from "@mock/sourcing.json";
+import weekly from "@mock/weekly.json";
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -92,4 +95,13 @@ export const api = {
   getReplay: (id, asOf) =>
     USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay${asOf ? `?asOf=${asOf}` : ""}`),
   getMeta: () => (USE_MOCK ? mock(meta) : request("/api/meta")),
+  // V2: 오늘 뜨는 상품 피드. 피드가 하나도 없으면 503 DATA_NOT_READY, 그날 피드가 비면 200 + items: []
+  getFeed: (asOf) => (USE_MOCK ? mock(feed) : request(`/api/feed${asOf ? `?asOf=${asOf}` : ""}`)),
+  // V2: 소싱 도우미. keywordId(시즌 상품) 또는 productKey(피드 상품) 중 정확히 하나만 넣는다. 안내가 아직 없으면 503
+  getSourcing: (keywordId, productKey) =>
+    USE_MOCK
+      ? mock(sourcing)
+      : request(`/api/sourcing?${keywordId != null ? `keywordId=${keywordId}` : `productKey=${encodeURIComponent(productKey)}`}`),
+  // V2: 주간 요약. 첫 요약은 일요일 배치 뒤에 생겨서, 그 전에는 503 DATA_NOT_READY가 정상이다
+  getWeekly: (asOf) => (USE_MOCK ? mock(weekly) : request(`/api/weekly${asOf ? `?asOf=${asOf}` : ""}`)),
 };

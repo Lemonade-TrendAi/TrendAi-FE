@@ -11,14 +11,45 @@
       "stage": "SPREADING",
       "trendScore": 92,
       "scoreChangeRate": 24.8,
-      "peakDaysLeft": { "min": 12, "max": 18, "used": 12 },
+      "peakDaysLeft": {
+        "min": 12,
+        "max": 18,
+        "used": 12
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": 5, "judgment": "ORDER_NOW", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": -1, "judgment": "TOO_LATE", "available": true, "unavailableReason": null },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": -12, "judgment": "TOO_LATE", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "AVAILABLE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        }
       ],
       "bestOption": "DOMESTIC",
-      "summaryLine": "정점까지 5일 여유, 지금 발주 시 입고 가능"
+      "summaryLine": "국내 도매로 지금 발주하면 수요가 남아 있을 때 도착합니다."
     },
     {
       "keywordId": 2,
@@ -29,14 +60,45 @@
       "stage": "SPREADING",
       "trendScore": 88,
       "scoreChangeRate": 21.3,
-      "peakDaysLeft": { "min": 11, "max": 17, "used": 11 },
+      "peakDaysLeft": {
+        "min": 11,
+        "max": 17,
+        "used": 11
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": 4, "judgment": "ORDER_NOW", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": -2, "judgment": "TOO_LATE", "available": true, "unavailableReason": null },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": -13, "judgment": "TOO_LATE", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "AVAILABLE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        }
       ],
       "bestOption": "DOMESTIC",
-      "summaryLine": "정점까지 4일 여유, 지금 발주 시 입고 가능"
+      "summaryLine": "국내 도매로 지금 발주하면 수요가 남아 있을 때 도착합니다."
     },
     {
       "keywordId": 3,
@@ -47,14 +109,45 @@
       "stage": "CONVERTING",
       "trendScore": 85,
       "scoreChangeRate": 18.6,
-      "peakDaysLeft": { "min": 9, "max": 14, "used": 9 },
+      "peakDaysLeft": {
+        "min": 9,
+        "max": 14,
+        "used": 9
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": 2, "judgment": "ORDER_NOW", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": -4, "judgment": "TOO_LATE", "available": true, "unavailableReason": null },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": -15, "judgment": "TOO_LATE", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "AVAILABLE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        }
       ],
       "bestOption": "DOMESTIC",
-      "summaryLine": "클릭 증가 중, 국내 도매 가능"
+      "summaryLine": "국내 도매로 지금 발주하면 수요가 남아 있을 때 도착합니다."
     },
     {
       "keywordId": 4,
@@ -65,14 +158,45 @@
       "stage": "LEADING",
       "trendScore": 79,
       "scoreChangeRate": 16.2,
-      "peakDaysLeft": { "min": 24, "max": 30, "used": 24 },
+      "peakDaysLeft": {
+        "min": 24,
+        "max": 30,
+        "used": 24
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": 17, "judgment": "WATCH", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": 11, "judgment": "WATCH", "available": true, "unavailableReason": null },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": 0, "judgment": "WATCH", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "RISKY",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": null
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "RISKY",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": null
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "RISKY",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": null
+        }
       ],
       "bestOption": null,
-      "summaryLine": "유튜브만 증가, 검색은 아직"
+      "summaryLine": "지금 발주하면 도착할 때 수요가 이미 줄었을 가능성이 높습니다."
     },
     {
       "keywordId": 5,
@@ -83,14 +207,45 @@
       "stage": "SPREADING",
       "trendScore": 76,
       "scoreChangeRate": 12.4,
-      "peakDaysLeft": { "min": 18, "max": 24, "used": 18 },
+      "peakDaysLeft": {
+        "min": 18,
+        "max": 24,
+        "used": 18
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": 11, "judgment": "ORDER_NOW", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": 5, "judgment": "ORDER_NOW", "available": true, "unavailableReason": null },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": -6, "judgment": "TOO_LATE", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "AVAILABLE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "AVAILABLE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        }
       ],
       "bestOption": "DOMESTIC",
-      "summaryLine": "해외 소싱 기준 여유 부족, 해외 수입 21일 + 준비 3일 기준"
+      "summaryLine": "국내 도매로 지금 발주하면 수요가 남아 있을 때 도착합니다."
     },
     {
       "keywordId": 6,
@@ -101,14 +256,45 @@
       "stage": "SATURATED",
       "trendScore": 64,
       "scoreChangeRate": -8.2,
-      "peakDaysLeft": { "min": -2, "max": 3, "used": -2 },
+      "peakDaysLeft": {
+        "min": -2,
+        "max": 3,
+        "used": -2
+      },
       "supplyOptions": [
-        { "supplyType": "DOMESTIC", "leadDays": 4, "totalDays": 7, "marginDays": -9, "judgment": "TOO_LATE", "available": true, "unavailableReason": null },
-        { "supplyType": "AIR", "leadDays": 10, "totalDays": 13, "marginDays": -15, "judgment": "TOO_LATE", "available": false, "unavailableReason": "BATTERY_AIR_BANNED" },
-        { "supplyType": "SEA", "leadDays": 21, "totalDays": 24, "marginDays": -26, "judgment": "TOO_LATE", "available": true, "unavailableReason": null }
+        {
+          "supplyType": "DOMESTIC",
+          "leadDays": 4,
+          "totalDays": 7,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        },
+        {
+          "supplyType": "AIR",
+          "leadDays": 10,
+          "totalDays": 13,
+          "marginDays": null,
+          "judgment": "NOT_ALLOWED",
+          "available": false,
+          "unavailableReason": "BATTERY_AIR_BANNED",
+          "confidence": null
+        },
+        {
+          "supplyType": "SEA",
+          "leadDays": 21,
+          "totalDays": 24,
+          "marginDays": null,
+          "judgment": "LATE",
+          "available": true,
+          "unavailableReason": null,
+          "confidence": "SURE"
+        }
       ],
       "bestOption": null,
-      "summaryLine": "클릭 정점 지남, 입고 시 재고 위험"
+      "summaryLine": "지금 발주하면 도착할 때 수요가 이미 줄었을 가능성이 높습니다."
     }
   ]
 }

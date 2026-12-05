@@ -14,7 +14,7 @@ import { ALL_CATEGORY } from "@/constants/board";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
-import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
+import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, matchesJudgmentFilter, sortRows } from "@/utils/boardRules";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
 function EmptyState({ title, description, children }) {
@@ -87,7 +87,7 @@ export default function ResultPage() {
   }, [ids.length]);
 
   // 후보 목록이 바뀌거나 "다시 시도"를 누르면 보드를 다시 불러온다.
-  // 준비 기간/공급 방식을 바꾼 것은 다시 부르지 않고 화면에서 바로 다시 계산한다.
+  // 준비 기간은 서버가 판정에 반영하므로 바뀌면 다시 부르고, 공급 방식은 받아 둔 3개 중에서 화면에서 바로 고른다.
   const idsKey = ids.join(",");
   useEffect(() => {
     // 후보가 0개면 서버 요청 없이 빈 상태를 보여준다 (keywordIds가 비면 서버가 400을 돌려준다)
@@ -105,16 +105,16 @@ export default function ResultPage() {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, reloadKey, asOf]);
+  }, [idsKey, reloadKey, asOf, settings.prepDays]);
 
   const rows = ids.length === 0 ? [] : (board?.items ?? []).filter((i) => ids.includes(i.keywordId)).map((item) => ({
     item,
-    ev: evaluateItem(item, settings), // 내 발주 설정으로 여유일/판정을 직접 계산
+    ev: evaluateItem(item, settings), // 서버가 준 공급 방식별 판정 중 내 설정에 맞는 것을 고른다
   }));
   const categories = [...new Set(rows.map((r) => r.item.category).filter(Boolean))];
   const shown = sortRows(
     rows
-      .filter((r) => judgment === "ALL" || r.ev.judgment === judgment)
+      .filter((r) => matchesJudgmentFilter(r.ev.judgment, judgment))
       .filter((r) => category === ALL_CATEGORY || r.item.category === category),
     sortKey,
   );

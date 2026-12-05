@@ -1,0 +1,20 @@
+{
+  "dataAsOf": "2026-12-05",
+  "productKey": "충전식손난로",
+  "name": "충전식 손난로",
+  "source": "KEYWORD",
+  "keywordId": 3,
+  "allowedModes": ["DOMESTIC", "SEA"],
+  "airBanned": true,
+  "domesticOnly": false,
+  "delayCheck": true,
+  "constraints": [
+    { "code": "BATTERY", "label": "배터리", "confirmed": true },
+    { "code": "CERT", "label": "인증", "confirmed": false }
+  ],
+  "notes": ["리튬 배터리 → 항공 불가(해운만)", "국내 인증 확인 → 판매 전 +α일, 확인 필요"],
+  "reason": "리튬 배터리가 들어 있고 전기용품 안전 확인 대상일 수 있습니다.",
+  "searchTerms": { "en": ["rechargeable hand warmer"], "zh": ["充电暖手宝"] },
+  "checklist": ["배터리 용량", "KC 인증 여부", "안전 회로 탑재 여부"],
+  "textSource": "AI"
+}

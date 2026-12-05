@@ -4,9 +4,9 @@ import SectionTitle from "@/components/common/SectionTitle";
 import { STAGE_LABEL } from "@/constants/ui";
 
 const STAGE_INFO = [
-  { key: "LEADING", desc: "관련 콘텐츠가 막 생기기 시작하는 단계예요. 아직 수요로 이어지기 전이라 발주는 보류하고 지켜봐요." },
-  { key: "SPREADING", desc: "유튜브 리뷰·검색량이 함께 늘어나는 단계예요. 여유일이 있으면 지금 발주해도 정점 전에 입고할 수 있어요." },
-  { key: "CONVERTING", desc: "검색이 실제 구매(쇼핑 클릭)로 이어지는 단계예요. 리드타임이 빠듯하면 정점 이후에 입고될 수 있어요." },
+  { key: "LEADING", desc: "관련 콘텐츠가 막 생기기 시작하는 단계예요. 아직 수요로 이어지기 전이라 신호를 더 지켜봐요." },
+  { key: "SPREADING", desc: "유튜브 리뷰·검색량이 함께 늘어나는 단계예요. 수요가 한창 커지는 시기예요." },
+  { key: "CONVERTING", desc: "검색이 실제 구매(쇼핑 클릭)로 이어지는 단계예요. 도착이 늦으면 수요가 줄어든 뒤에 입고될 수 있어요." },
   { key: "SATURATED", desc: "이미 정점을 지난 단계예요. 지금 발주하면 대부분 정점 이후에 도착해요." },
 ];
 
@@ -38,7 +38,7 @@ export default function GuidePage() {
       <Card className="mt-4 p-6">
         <SectionTitle
           title="수요 4단계"
-          description="상품마다 아래 네 단계 중 하나에 있고, 단계에 따라 발주 판정(발주 검토/관찰/늦음)이 달라져요."
+          description="상품마다 아래 네 단계 중 하나에 있어요. 단계는 지금 위치를 알려주는 참고 정보이고, 발주 판정(가능/위험/늦음)은 수요 곡선으로 따로 계산해요."
           className="mb-4"
         />
         <ul className="flex flex-col gap-3">

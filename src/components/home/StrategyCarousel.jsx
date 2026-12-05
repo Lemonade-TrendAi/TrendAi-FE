@@ -24,7 +24,7 @@ const SLIDES = [
   {
     tag: "추천 공급 방식",
     title: "국내 → 해운 → 항공,\n순서대로 추천해요",
-    desc: "여유일이 충분하면 국내, 부족하면 해운, 급하면 항공을 제안해요.",
+    desc: "수요가 남아 있을 때 도착하는 방식 중 가장 저렴한 것(국내 → 해운 → 항공)을 제안해요.",
     bg: "linear-gradient(135deg, #f5f5f5, #e2e2e2)",
     dark: false,
     visual: (

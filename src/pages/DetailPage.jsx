@@ -7,6 +7,7 @@ import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSettingsCard from "@/components/detail/OrderSettingsCard";
 import StageCurveCard from "@/components/detail/StageCurveCard";
 import OrderSummary from "@/components/detail/OrderSummary";
+import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import TrendScoreChart from "@/components/detail/TrendScoreChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
@@ -156,6 +157,7 @@ export default function DetailPage() {
         </div>
         <StageCurveCard stage={analysis?.stage} />
         <OrderSummary analysis={analysis} loading={loading} />
+        <SourcingGuide keywordId={productId} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
         <TrendScoreChart
           history={analysis?.trendScoreHistory}
