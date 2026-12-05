@@ -16,7 +16,7 @@ import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, sortRows } from "@/utils/boardRules";
-import { loadSupportedBoard, loadSupportedKeywords } from "@/utils/supportedProducts";
+import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
 function EmptyState({ title, description, children }) {
   return (
@@ -68,16 +68,18 @@ export default function ResultPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [view, setView] = useState("card"); // "card" | "timeline"
-  const [recommended, setRecommended] = useState([]); // 빈 상태에서 보여줄 추천 상품(트렌드 지수 상위 3개)
+  const [recommended, setRecommended] = useState([]); // 빈 상태에서 보여줄 추천 상품(시즌 대표 상품 3개)
 
-  // 후보가 비어있을 때만 불러온다 (loadSupportedBoard는 캐싱돼서 다른 화면과 요청을 같이 씀)
+  // 후보가 비어있을 때만 불러온다 (loadSupportedKeywords는 캐싱돼서 다른 화면과 요청을 같이 씀)
   useEffect(() => {
     if (ids.length > 0) return;
     let alive = true;
-    loadSupportedBoard()
-      .then((items) => {
+    loadSupportedKeywords()
+      .then((list) => {
         if (!alive) return;
-        setRecommended([...items].sort((a, b) => (b.trendScore ?? 0) - (a.trendScore ?? 0)).slice(0, 3));
+        // 트렌드 지수가 아직 없어서 점수 순 대신, 시즌 대표(SHOWCASE) 상품을 먼저 추천한다
+        const picks = [...list].sort((a, b) => (b.poolRole === "SHOWCASE") - (a.poolRole === "SHOWCASE"));
+        setRecommended(picks.slice(0, 3));
       })
       .catch(() => alive && setRecommended([])); // 실패하면 추천 영역만 조용히 비움
     return () => {
@@ -147,7 +149,7 @@ export default function ResultPage() {
                   onClick={() => setAll([...ids, item.keywordId])}
                   className="cursor-pointer rounded-md border border-bd-line bg-surface px-3 py-2 text-xs font-medium text-bd-text hover:bg-bd-field"
                 >
-                  {item.name} <span className="text-bd-faint">{item.trendScore}점</span>
+                  {item.name}
                 </button>
               ))}
             </div>
@@ -203,6 +205,7 @@ export default function ResultPage() {
   if (error) {
     return (
       <ErrorStateCard
+        error={error}
         variant="server"
         onRetry={
           error.retryable === false

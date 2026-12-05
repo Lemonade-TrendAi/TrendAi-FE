@@ -117,6 +117,7 @@ export default function DetailPage() {
   if (status === "error") {
     return (
       <ErrorStateCard
+        error={error}
         variant="server"
         onRetry={error?.retryable === false ? undefined : () => setReloadKey((k) => k + 1)}
       />

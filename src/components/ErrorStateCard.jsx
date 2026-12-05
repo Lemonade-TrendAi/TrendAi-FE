@@ -111,10 +111,27 @@ function ActionButton({ action, primary }) {
   );
 }
 
-export default function ErrorStateCard({ variant = "server", title, description, onRetry }) {
+// 서버가 보낸 오류 코드(error.code)별 안내 문구. 목록에 없는 코드는 기본 문구를 쓴다.
+const CODE_MESSAGES = {
+  DATA_NOT_READY: {
+    title: "데이터를 준비하는 중이에요",
+    description: ["아직 오늘 분석이 끝나지 않았어요.", "잠시 뒤에 다시 확인해 주세요."],
+  },
+  LLM_QUOTA_EXCEEDED: {
+    title: "AI 분석 사용량을 초과했어요",
+    description: ["잠시 뒤에 다시 시도해 주세요."],
+  },
+  KEYWORD_NOT_FOUND: {
+    title: "분석 데이터가 없는 상품이에요",
+    description: ["다른 상품을 선택해 주세요."],
+  },
+};
+
+export default function ErrorStateCard({ variant = "server", title, description, onRetry, error }) {
   const navigate = useNavigate();
   const base = VARIANTS[variant] ?? VARIANTS.server;
-  const lines = description ? [].concat(description) : base.description;
+  const byCode = CODE_MESSAGES[error?.code];
+  const lines = description ? [].concat(description) : (byCode?.description ?? base.description);
 
   const home = { label: "메인 홈으로 돌아가기", icon: "home", to: "/" };
   const actions = {
@@ -137,7 +154,7 @@ export default function ErrorStateCard({ variant = "server", title, description,
 
         <div className="flex w-full flex-col items-center gap-8">
           <div className="flex w-full flex-col items-center gap-2 text-center">
-            <h1 className="w-full text-xl leading-[30px] font-bold text-ink-1">{title ?? base.title}</h1>
+            <h1 className="w-full text-xl leading-[30px] font-bold text-ink-1">{title ?? byCode?.title ?? base.title}</h1>
             <div className="w-full text-sm text-ink-note">
               {lines.map((line) => (
                 <p key={line} className="leading-[22.4px]">

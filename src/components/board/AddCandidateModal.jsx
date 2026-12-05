@@ -3,7 +3,7 @@ import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import Modal from "@/components/common/Modal";
 import { MAX_CANDIDATES } from "@/utils/boardRules";
 
-// 후보 상품 추가 모달: 겨울 시즌 키워드를 카테고리별로 보여주고, 최대 10개까지 고르게 한다.
+// 후보 상품 추가 모달: 분석 가능한 상품을 카테고리별로 보여주고, 최대 10개까지 고르게 한다.
 // 열릴 때마다 현재 후보(currentIds)로 시작하고, "선택 상품 저장"을 눌러야 반영된다.
 function Picker({ currentIds, onSave, onClose }) {
   const [keywords, setKeywords] = useState(null);
@@ -58,7 +58,7 @@ function Picker({ currentIds, onSave, onClose }) {
           </button>
         </div>
         <p className="mt-0.5 text-[13px] leading-5 text-bd-faint">
-          겨울 시즌 키워드 {keywords?.length ?? 0}개 중, 비교할 상품을 최대 {MAX_CANDIDATES}개까지 선택하세요.
+          분석 가능한 상품 {keywords?.length ?? 0}개 중, 비교할 상품을 최대 {MAX_CANDIDATES}개까지 선택하세요.
         </p>
 
         <div className="mt-[22px] flex h-[46px] items-center gap-3 rounded-lg bg-bd-ok-bg px-4 whitespace-nowrap">
@@ -113,7 +113,7 @@ function Picker({ currentIds, onSave, onClose }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bd-rule px-8 pt-5 pb-6">
-        <p className="text-xs leading-[19px] text-bd-faint">분석 지원 겨울 시즌 상품만 추가할 수 있습니다.</p>
+        <p className="text-xs leading-[19px] text-bd-faint">분석 데이터가 있는 상품만 추가할 수 있습니다.</p>
         <div className="flex gap-3">
           <button
             type="button"

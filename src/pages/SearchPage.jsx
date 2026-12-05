@@ -110,7 +110,7 @@ export default function SearchPage() {
       <SearchChoices choices={choices} onPick={pick} className="mt-6" />
       {error && (
         <div className="mt-6">
-          <ErrorStateCard variant="server" onRetry={error.retryable === false ? undefined : retry} />
+          <ErrorStateCard variant="server" error={error} onRetry={error.retryable === false ? undefined : retry} />
         </div>
       )}
 

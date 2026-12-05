@@ -37,6 +37,7 @@ export default function UnsupportedSearchPage() {
   if (failure) {
     return (
       <ErrorStateCard
+        error={failure}
         variant="server"
         onRetry={failure.retryable === false ? undefined : loadError ? () => setReloadKey((k) => k + 1) : retry}
       />
