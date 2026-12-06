@@ -10,7 +10,8 @@ const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? 
 // 소싱 도우미 (V2 /api/sourcing): 어떤 공급 방식이 되는지, 무엇을 확인해야 하는지 알려준다.
 //  - constraints[].confirmed가 false면 공급 방식을 빼지 않고 "확인 필요"로만 보여 준다
 //  - 안내가 아직 없거나(503) 불러오지 못하면 상세 페이지 전체를 막지 않고 이 카드만 조용한 안내로 바꾼다
-export default function SourcingGuide({ keywordId }) {
+// keywordId(시즌 상품) 또는 productKey(피드 상품) 중 하나를 넣는다.
+export default function SourcingGuide({ keywordId, productKey }) {
   const [data, setData] = useState(null);
   const [state, setState] = useState("loading"); // loading | done | empty | error
 
@@ -18,7 +19,7 @@ export default function SourcingGuide({ keywordId }) {
     let alive = true;
     setState("loading");
     api
-      .getSourcing(keywordId)
+      .getSourcing(keywordId ?? undefined, productKey)
       .then((d) => {
         if (!alive) return;
         setData(d);
@@ -28,7 +29,7 @@ export default function SourcingGuide({ keywordId }) {
     return () => {
       alive = false;
     };
-  }, [keywordId]);
+  }, [keywordId, productKey]);
 
   const title = <SectionTitle title="소싱 도우미" description="공급 방식 제약과 구매 전에 확인할 것을 알려드려요." />;
 

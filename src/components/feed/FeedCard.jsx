@@ -5,14 +5,14 @@ import useReveal from "@/hooks/useReveal";
 import Card from "@/components/common/Card";
 
 // 영상에서 뽑은 공급 제약 표시. 확정이 아니라 "확인 필요"로만 보여 준다.
-const FLAG_LABEL = {
+export const FLAG_LABEL = {
   battery: "배터리",
   liquid: "액체",
   fresh: "신선·냉장",
   brandOnly: "특정 브랜드 위주",
 };
-const STATUS_LABEL = { RISING_NEW: "새로 오르는 중", RISING_SEASONAL: "시즌 상승", WARMING: "오를 조짐" };
-const RELATION_LABEL = { INGREDIENT: "재료", PART: "부품", TOOL: "도구", COMPANION: "같이 쓰는 상품" };
+export const STATUS_LABEL = { RISING_NEW: "새로 오르는 중", RISING_SEASONAL: "시즌 상승", WARMING: "오를 조짐" };
+export const RELATION_LABEL = { INGREDIENT: "재료", PART: "부품", TOOL: "도구", COMPANION: "같이 쓰는 상품" };
 
 // 오른쪽 미니 차트: 최근 7일 확산 채널을 "급등한 채널"과 "그 밖에 확산 중인 채널"로 나눈 도넛 그래프.
 //  - 확산 채널(channels7d) = 급등 채널(surgeChannels7d) + 그 밖의 채널 이라서 한 원으로 나눌 수 있다.
@@ -31,7 +31,7 @@ const W = 30; // 도넛 두께
 const R = MID - W / 2 - 2; // 도넛 선 중심 반지름
 const OUTER = R + W / 2;
 
-function SignalChart({ item }) {
+export function SignalChart({ item }) {
   const [ref, shown] = useReveal(0.3); // 화면에 보일 때 한 번 true가 된다 (모션 줄이기 설정이면 바로 true)
   // 진행률 0 → 1: 화면에 보이는 순간부터 1.2초 동안 ease-out으로 올라간다. 도넛은 미리 그려 두되 progress 0일 땐 비어 있다.
   const [progress, setProgress] = useState(0);
@@ -223,9 +223,10 @@ export default function FeedCard({ item }) {
             {item.textSource === "AI" && <span className="rounded-md bg-tag px-2 py-0.5 text-[11px] font-bold text-ink-4">AI 작성</span>}
           </div>
         </div>
-        {item.keywordId != null && (
+        {/* 시즌 상품(keywordId 있음)은 판정이 있는 상세로, 그 밖의 피드 상품은 피드 상품 상세로 */}
+        {(item.keywordId != null || item.productKey) && (
           <Link
-            to={`/detail/${item.keywordId}`}
+            to={item.keywordId != null ? `/detail/${item.keywordId}` : `/feed/${encodeURIComponent(item.productKey)}`}
             className="inline-flex h-10 shrink-0 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white transition-colors hover:brightness-90"
           >
             분석 보기 →

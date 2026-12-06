@@ -8,6 +8,7 @@ import SearchPage from "@/pages/SearchPage";
 import ProductsPage from "@/pages/ProductsPage";
 import GuidePage from "@/pages/GuidePage";
 import FeedPage from "@/pages/FeedPage";
+import FeedDetailPage from "@/pages/FeedDetailPage";
 import WeeklyPage from "@/pages/WeeklyPage";
 import UnsupportedSearchPage from "@/pages/UnsupportedSearchPage";
 import ResultPage from "@/pages/ResultPage";
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/feed" element={<FeedPage />} />
+            <Route path="/feed/:productKey" element={<FeedDetailPage />} />
             {/* 주간 요약은 상단 메뉴에 두지 않고 피드 페이지의 링크로만 들어온다 (주소로 직접 접근은 가능) */}
             <Route path="/weekly" element={<WeeklyPage />} />
             <Route path="/guide" element={<GuidePage />} />
