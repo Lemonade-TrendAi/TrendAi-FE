@@ -9,7 +9,6 @@ const NAV_ITEMS = [
 ];
 
 // 상단 내비게이션: 로고 + 검색/시즌 상품/오늘 뜨는 상품/관심상품/이용 가이드 텍스트 메뉴
-// (/trending은 메뉴에 두지 않고, 시즌 상품 페이지의 "급상승 순위 보기" 링크와 홈 화면 카드로 들어온다)
 export default function TopNav() {
   const { pathname } = useLocation();
 

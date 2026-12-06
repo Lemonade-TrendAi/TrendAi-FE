@@ -149,7 +149,7 @@ export default function ProductsPage() {
       </p>
 
       {/* 카테고리 선택: 회색 알약 안에서 선택된 항목만 검은 알약으로 강조 (세그먼트 컨트롤) */}
-      {/* 같은 줄 오른쪽 끝에 급상승 순위 보기 링크: 상단 메뉴에서 "트렌드"가 빠져서 이 페이지로 가는 통로를 여기에 둔다 */}
+      {/* 같은 줄 오른쪽 끝에 오늘 뜨는 상품 보기 링크: 상단 메뉴에서 "트렌드"가 빠져서 이 페이지로 가는 통로를 여기에 둔다 */}
       <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:mt-12">
         {groups.length > 0 ? (
           <div role="tablist" aria-label="카테고리" className="inline-flex max-w-full overflow-x-auto rounded-full bg-[#e8e8ec] p-1.5">
@@ -172,7 +172,7 @@ export default function ProductsPage() {
           <span />
         )}
         <Link
-          to="/trending"
+          to="/feed"
           className="inline-flex h-11 items-center rounded-full bg-[#1c1c1e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-black"
         >
           급상승 순위 보기

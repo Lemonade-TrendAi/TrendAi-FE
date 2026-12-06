@@ -45,13 +45,13 @@ export default function ProductMosaic() {
         delay={120}
         className="col-span-2 flex flex-col items-center justify-center rounded-2xl bg-[#111111] px-6 py-12 text-center md:col-span-4"
       >
-        <h2 className="text-[32px] leading-[1.3] font-bold text-white">이번 겨울, 뭐가 뜰까?</h2>
-        <p className="mt-2 text-base text-white/80">급상승 중인 겨울 상품을 한눈에 확인하세요.</p>
+        <h2 className="text-[32px] leading-[1.3] font-bold text-white">오늘 뜨는 상품을 가장 먼저 확인하세요</h2>
+        <p className="mt-2 text-base text-white/80">유튜브에서 반응이 오르는 겨울 상품을 매일 찾아드려요.</p>
         <Link
-          to="/trending"
+          to="/feed"
           className="mt-6 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#e8e8e8]"
         >
-          트렌드 보러가기
+          오늘 뜨는 상품 보기
         </Link>
       </Tile>
 
