@@ -20,12 +20,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "핫팩 비교 리뷰"
-        }
-      ],
+      "videos": [],
       "related": [
         {
           "key": "발핫팩",
@@ -56,12 +51,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "온열 안대 한 달 사용 후기"
-        }
-      ],
+      "videos": [],
       "related": [
         {
           "key": "수면안대",
@@ -92,12 +82,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "겨울 수면 루틴 추천템"
-        }
-      ],
+      "videos": [],
       "related": []
     },
     {
@@ -119,12 +104,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "난방비 아끼는 겨울 아이템"
-        }
-      ],
+      "videos": [],
       "related": [
         {
           "key": "보온커버",
@@ -155,12 +135,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "한파 출근룩 필수템"
-        }
-      ],
+      "videos": [],
       "related": []
     },
     {
@@ -182,12 +157,7 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [
-        {
-          "videoId": "dQw4w9WgXcQ",
-          "title": "겨울 선물 추천 마사지기"
-        }
-      ],
+      "videos": [],
       "related": []
     }
   ]

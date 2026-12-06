@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "@/api";
+import useReveal from "@/hooks/useReveal";
 import Card from "@/components/common/Card";
 
 // 영상에서 뽑은 공급 제약 표시. 확정이 아니라 "확인 필요"로만 보여 준다.
@@ -11,14 +14,181 @@ const FLAG_LABEL = {
 const STATUS_LABEL = { RISING_NEW: "새로 오르는 중", RISING_SEASONAL: "시즌 상승", WARMING: "오를 조짐" };
 const RELATION_LABEL = { INGREDIENT: "재료", PART: "부품", TOOL: "도구", COMPANION: "같이 쓰는 상품" };
 
+// 오른쪽 미니 차트: 최근 7일 확산 채널을 "급등한 채널"과 "그 밖에 확산 중인 채널"로 나눈 도넛 그래프.
+//  - 확산 채널(channels7d) = 급등 채널(surgeChannels7d) + 그 밖의 채널 이라서 한 원으로 나눌 수 있다.
+//  - 도넛은 정사각형 픽셀 크기(DONUT)로 고정한 별도 SVG라서 부모 칸이 어떻게 늘고 줄어도 찌그러지지 않는다.
+//  - 안내선·이름표는 같은 칸 위에 겹친 다른 SVG(오버레이)에 그려서 도넛 모양과 상관없이 정렬한다.
+//  - 화면에 보이면(useReveal, 한 번만) 진행률(progress)이 1.2초 동안 0→1로 올라가며 12시 방향에서 시계 방향으로 펼쳐진다.
+//    이름표·안내선은 원이 70% 이상 그려지면 서서히 나타난다. 쇼핑 클릭 증가 배수는 아래 글자로만 보여 준다.
+const PIE_COLORS = { surge: "#ea580c", rest: "#2563eb" };
+const BOX_W = 380; // 차트 칸 크기(px). 도넛과 오버레이가 같은 칸을 쓴다
+const BOX_H = 210;
+const DONUT = 190; // 도넛 SVG 한 변(px, 정사각형)
+const MID = DONUT / 2;
+const W = 30; // 도넛 두께
+const R = MID - W / 2 - 2; // 도넛 선 중심 반지름
+const OUTER = R + W / 2;
+
+function SignalChart({ item }) {
+  const [ref, shown] = useReveal(0.3); // 화면에 보일 때 한 번 true가 된다 (모션 줄이기 설정이면 바로 true)
+  // 진행률 0 → 1: 화면에 보이는 순간부터 1.2초 동안 ease-out으로 올라간다. 도넛은 미리 그려 두되 progress 0일 땐 비어 있다.
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (!shown) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setProgress(1);
+      return;
+    }
+    const DURATION = 1200;
+    let raf;
+    let t0;
+    const tick = (now) => {
+      t0 ??= now;
+      const x = Math.min(1, (now - t0) / DURATION);
+      setProgress(1 - Math.pow(1 - x, 3)); // easeOutCubic
+      if (x < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [shown]);
+  const channels = item.channels7d ?? 0;
+  const surge = Math.min(item.surgeChannels7d ?? 0, channels);
+  const rise = item.riseX;
+
+  // 조각: 12시 방향부터 시계 방향으로 (급등 → 그 밖). 개수가 0인 조각은 뺀다
+  let start = 0;
+  const slices = [
+    { key: "surge", label: "급등 채널", count: surge, color: PIE_COLORS.surge },
+    { key: "rest", label: "확산 중", count: channels - surge, color: PIE_COLORS.rest },
+  ]
+    .filter((s) => s.count > 0)
+    .map((s) => {
+      const pct = (s.count / channels) * 100;
+      const mid = ((start + pct / 2) / 100) * 2 * Math.PI; // 조각 한가운데 각도(12시 기준, 시계 방향)
+      const dx = Math.sin(mid);
+      const dy = -Math.cos(mid);
+      const right = dx >= 0;
+      // 안내선은 칸(BOX) 좌표: 도넛 중심은 칸 한가운데
+      const cx = BOX_W / 2;
+      const cy = BOX_H / 2;
+      const p1 = [cx + dx * (OUTER + 1), cy + dy * (OUTER + 1)];
+      const p2 = [cx + dx * (OUTER + 10), cy + dy * (OUTER + 10)];
+      const p3 = [p2[0] + (right ? 16 : -16), p2[1]];
+      const slice = { ...s, pct, start, right, p1, p2, p3 };
+      start += pct;
+      return slice;
+    });
+
+  return (
+    <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1 py-2" aria-label="반응 요약">
+      <p className="self-start px-2 text-xs font-bold text-ink-3">최근 7일 반응</p>
+      {channels > 0 ? (
+        <div className="relative shrink-0" style={{ width: BOX_W, height: BOX_H, maxWidth: "100%" }} role="img" aria-label={`확산 채널 ${channels}개 중 급등 ${surge}개`}>
+          {/* 1층: 정사각형 도넛 (크기 고정) */}
+          <svg
+            width={DONUT}
+            height={DONUT}
+            viewBox={`0 0 ${DONUT} ${DONUT}`}
+            className="absolute top-1/2 left-1/2 aspect-square shrink-0 -translate-x-1/2 -translate-y-1/2"
+          >
+            {/* 12시 방향(-90도 회전)에서 시작해 시계 방향으로, progress만큼만 그린다 */}
+            {slices.map((s) => {
+              const visible = Math.max(0, Math.min(s.pct, progress * 100 - s.start)); // 이 조각에서 지금 그려진 길이(%)
+              return (
+                <circle
+                  key={s.key}
+                  cx={MID}
+                  cy={MID}
+                  r={R}
+                  pathLength="100"
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth={W}
+                  strokeDasharray={`${visible} ${100 - visible}`}
+                  strokeDashoffset={-s.start}
+                  transform={`rotate(-90 ${MID} ${MID})`}
+                />
+              );
+            })}
+            {/* 가운데: 전체 확산 채널 수 */}
+            <text x={MID} y={MID - 2} textAnchor="middle" fontSize="11" fill="#8a8a8e">
+              확산 채널
+            </text>
+            <text x={MID} y={MID + 17} textAnchor="middle" fontSize="18" fontWeight="700" fill="#111111">
+              {channels}개
+            </text>
+          </svg>
+
+          {/* 2층: 안내선 + 이름·개수·비율 (도넛과 따로 겹쳐 둔 오버레이) */}
+          <svg
+            width={BOX_W}
+            height={BOX_H}
+            viewBox={`0 0 ${BOX_W} ${BOX_H}`}
+            className="pointer-events-none absolute inset-0"
+            aria-hidden="true"
+          >
+            {slices.map((s) => {
+              const tx = s.p3[0] + (s.right ? 4 : -4);
+              const anchor = s.right ? "start" : "end";
+              return (
+                <g key={`${s.key}-label`} className={`transition-opacity duration-500 ${progress >= 0.7 ? "opacity-100" : "opacity-0"}`}>
+                  <polyline points={`${s.p1[0]},${s.p1[1]} ${s.p2[0]},${s.p2[1]} ${s.p3[0]},${s.p3[1]}`} fill="none" stroke="#4b4b4f" strokeWidth="1" />
+                  <text x={tx} y={s.p3[1] - 12} textAnchor={anchor} fontSize="10.5" fill="#4b4b4f">
+                    {s.label}
+                  </text>
+                  <text x={tx} y={s.p3[1] + 2} textAnchor={anchor} fontSize="13" fontWeight="700" fill="#111111">
+                    {s.count}개
+                  </text>
+                  <text x={tx} y={s.p3[1] + 16} textAnchor={anchor} fontSize="10.5" fill="#4b4b4f">
+                    ({Math.round(s.pct)}%)
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      ) : (
+        <p className="py-8 text-sm text-ink-5">확산 채널 정보가 아직 없어요.</p>
+      )}
+      {rise != null && (
+        <p className="flex items-center gap-1.5 text-xs text-ink-5">
+          <span className="size-2 rounded-full" style={{ background: "#16a34a" }} />
+          쇼핑 클릭 증가 <span className="font-bold text-ink-2">{rise}배</span>
+        </p>
+      )}
+    </aside>
+  );
+}
+
+// 썸네일: 시즌 상품(keywordId가 있는 상품)은 상세 화면의 "조회 속도가 빠른 신규 리뷰 영상"(급상승 영상 TOP3)을 쓴다.
+// 그 영상을 못 불러오거나 시즌 상품이 아니면 피드가 준 영상(item.videos)을 쓴다.
+function useRisingVideos(item) {
+  const [videos, setVideos] = useState(null);
+  useEffect(() => {
+    if (item.keywordId == null) return;
+    let alive = true;
+    api
+      .getVideos(item.keywordId)
+      .then((d) => alive && setVideos((d?.videos ?? []).slice(0, 3)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [item.keywordId]);
+  return videos?.length ? videos : (item.videos ?? []).slice(0, 3);
+}
+
 // 오늘 뜨는 상품 카드 한 장. 피드 상품은 keywordId가 없어서(V3 이후 추가 예정) 있을 때만 상세 분석 링크를 보여 준다.
 export default function FeedCard({ item }) {
   const flags = Object.entries(item.flags ?? {}).filter(([, on]) => on);
-  const videos = (item.videos ?? []).slice(0, 3);
+  const videos = useRisingVideos(item);
   const related = item.related ?? [];
+
+  const chart = <SignalChart item={item} />;
 
   return (
     <Card className="p-[23px]">
+      {/* 맨 윗줄: 순위 + 이름 + 태그, 오른쪽 끝에 "분석 보기" */}
       <div className="flex items-start gap-4">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-white">
           {item.rank}
@@ -29,11 +199,6 @@ export default function FeedCard({ item }) {
             {item.kind && <span className="rounded-md bg-tag px-2 py-0.5 text-xs text-ink-4">{item.kind}</span>}
             {item.textSource === "AI" && <span className="rounded-md bg-tag px-2 py-0.5 text-[11px] font-bold text-ink-4">AI 작성</span>}
           </div>
-          <p className="mt-1 text-xs text-ink-5">
-            최근 7일 {item.channels7d ?? 0}개 채널에서 확산
-            {item.surgeChannels7d > 0 && ` · 급등 ${item.surgeChannels7d}개`}
-            {item.riseX != null && ` · 쇼핑 클릭 ${item.riseX}배`}
-          </p>
         </div>
         {item.keywordId != null && (
           <Link to={`/detail/${item.keywordId}`} className="shrink-0 text-sm font-bold text-primary hover:underline">
@@ -60,27 +225,31 @@ export default function FeedCard({ item }) {
         </div>
       )}
 
-      {videos.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-3">
-          {videos.map((v) => (
-            <a
-              key={v.videoId}
-              href={`https://www.youtube.com/watch?v=${v.videoId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-[160px]"
-            >
-              <img
-                src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
-                alt=""
-                loading="lazy"
-                className="aspect-video w-full rounded-lg bg-track object-cover"
-              />
-              <span className="mt-1 block truncate text-xs text-ink-4">{v.title ?? "영상 보기"}</span>
-            </a>
-          ))}
-        </div>
-      )}
+      {/* 영상 썸네일(왼쪽) + 최근 7일 반응 원 그래프(오른쪽)를 한 줄로. 영상이 없으면 그래프만 오른쪽에 둔다 */}
+      <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-start">
+        {videos.length > 0 && (
+          <div className="flex min-w-0 flex-1 flex-wrap gap-4">
+            {videos.map((v) => (
+              <a
+                key={v.videoId}
+                href={`https://www.youtube.com/watch?v=${v.videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full sm:w-[240px]"
+              >
+                <img
+                  src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-video w-full rounded-lg bg-track object-cover"
+                />
+                <span className="mt-1.5 block truncate text-[13px] text-ink-4">{v.title ?? "영상 보기"}</span>
+              </a>
+            ))}
+          </div>
+        )}
+        <div className={`w-full shrink-0 self-start md:w-[380px] ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
+      </div>
 
       {related.length > 0 && (
         <div className="mt-4 border-t border-divider pt-3">
