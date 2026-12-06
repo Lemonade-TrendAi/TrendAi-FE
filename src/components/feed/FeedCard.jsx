@@ -201,7 +201,10 @@ export default function FeedCard({ item }) {
           </div>
         </div>
         {item.keywordId != null && (
-          <Link to={`/detail/${item.keywordId}`} className="shrink-0 text-sm font-bold text-primary hover:underline">
+          <Link
+            to={`/detail/${item.keywordId}`}
+            className="inline-flex h-10 shrink-0 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white transition-colors hover:brightness-90"
+          >
             분석 보기 →
           </Link>
         )}
