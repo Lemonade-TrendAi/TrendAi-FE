@@ -1,42 +1,52 @@
 import Card from "@/components/common/Card";
 import packageIcon from "@/assets/icons/package.svg";
 import timerIcon from "@/assets/icons/timer.svg";
-import { getSupplyLabel } from "@/constants/orderSettings";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
+import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
+import { PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
 
-// 상세 페이지 오른쪽 카드: 지금 쓰는 발주 조건(공급 방식, 판매 준비 기간)과 "설정 변경" 버튼.
+// 상세 페이지 오른쪽 카드: 이 상품의 발주 조건(공급 방식, 판매 준비 기간)을 바로 고른다.
+// 고른 값은 이 상품에만 저장되고, 관심상품 카드의 선택과 같은 값이다.
 // 왼쪽 상품 카드(KeywordHeader)와 같은 줄에 놓이고, 높이는 옆 카드에 맞춰 늘어난다.
-export default function OrderSettingsCard({ className = "" }) {
-  const { settings, openModal } = useOrderSettings();
+const selectClass =
+  "mt-1 h-10 w-full cursor-pointer rounded-lg border border-border bg-surface px-3 text-sm font-bold text-ink-1";
 
+export default function OrderSettingsCard({ settings, onChange, className = "" }) {
   return (
     <Card className={`flex flex-col justify-between gap-5 p-[23px] ${className}`}>
       <div>
-        <p className="text-xs leading-[1.5] text-ink-5">발주 조건</p>
-        <dl className="mt-4 flex flex-col gap-4">
-          <div className="flex items-start gap-3">
+        <p className="text-xs leading-[1.5] text-ink-5">발주 조건 (이 상품만)</p>
+        <div className="mt-4 flex flex-col gap-4">
+          <label className="flex items-start gap-3">
             <img src={packageIcon} alt="" className="mt-0.5 size-[18px] shrink-0" />
-            <div>
-              <dt className="text-xs leading-[1.5] text-ink-5">공급 방식</dt>
-              <dd className="mt-0.5 text-base leading-[1.4] font-bold text-ink-1">{getSupplyLabel(settings)}</dd>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs leading-[1.5] text-ink-5">공급 방식</span>
+              <select value={settings.supplyType} onChange={(e) => onChange({ supplyType: e.target.value })} className={selectClass}>
+                {SUPPLY_CHOICES.map((type) => {
+                  const o = SUPPLY_OPTIONS.find((x) => x.type === type);
+                  return (
+                    <option key={type} value={type}>
+                      {o.label} ({o.days}일)
+                    </option>
+                  );
+                })}
+              </select>
+            </span>
+          </label>
+          <label className="flex items-start gap-3">
             <img src={timerIcon} alt="" className="mt-0.5 size-[18px] shrink-0" />
-            <div>
-              <dt className="text-xs leading-[1.5] text-ink-5">판매 준비 기간</dt>
-              <dd className="mt-0.5 text-base leading-[1.4] font-bold text-ink-1">{settings.prepDays}일</dd>
-            </div>
-          </div>
-        </dl>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs leading-[1.5] text-ink-5">판매 준비 기간</span>
+              <select value={settings.prepDays} onChange={(e) => onChange({ prepDays: Number(e.target.value) })} className={selectClass}>
+                {PREP_DAYS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}일
+                  </option>
+                ))}
+              </select>
+            </span>
+          </label>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={openModal}
-        className="h-10 w-full cursor-pointer rounded-lg bg-primary text-sm font-bold text-white transition-colors hover:brightness-90"
-      >
-        설정 변경
-      </button>
     </Card>
   );
 }

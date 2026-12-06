@@ -3,15 +3,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
-import BoardSummaryBar from "@/components/board/BoardSummaryBar";
 import CandidateCard from "@/components/board/CandidateCard";
 import CandidateCardSkeleton from "@/components/board/CandidateCardSkeleton";
 import Button from "@/components/common/Button";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
+import useProductSettings from "@/hooks/useProductSettings";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, matchesJudgmentFilter, sortRows } from "@/utils/boardRules";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
@@ -28,7 +27,7 @@ function EmptyState({ title, description, children }) {
 // 2. 결과 페이지 (내 후보 상품 보드): 후보 카드마다 내 발주 설정 기준 판정을 보여준다.
 export default function ResultPage() {
   const navigate = useNavigate();
-  const { settings } = useOrderSettings();
+  const { getFor, update } = useProductSettings(); // 상품마다 따로 고른 공급 방식·판매 준비 기간
   const { ids, setAll, remove, isFull } = useCandidates();
   const { history } = useSearchHistory();
   const [searchParams] = useSearchParams();
@@ -84,17 +83,26 @@ export default function ResultPage() {
   }, [ids.length]);
 
   // 후보 목록이 바뀌거나 "다시 시도"를 누르면 보드를 다시 불러온다.
-  // 준비 기간은 서버가 판정에 반영하므로 바뀌면 다시 부르고, 공급 방식은 받아 둔 3개 중에서 화면에서 바로 고른다.
-  const idsKey = ids.join(",");
+  // 준비 기간은 서버가 판정에 반영하고 서버는 한 번에 준비 기간 하나만 받는다.
+  // 그래서 준비 기간이 같은 상품끼리 묶어서 여러 번 부르고, 공급 방식은 받아 둔 3개 중에서 화면에서 바로 고른다.
+  const idsKey = ids.map((id) => `${id}:${getFor(id).prepDays}`).join(",");
   useEffect(() => {
     // 후보가 0개면 서버 요청 없이 빈 상태를 보여준다 (keywordIds가 비면 서버가 400을 돌려준다)
     if (ids.length === 0) return;
     let alive = true;
-    api
-      .getBoard(ids, settings.prepDays, asOf)
-      .then((data) => {
+    const groups = new Map(); // 준비 기간 → 상품 id들
+    ids.forEach((id) => {
+      const days = getFor(id).prepDays;
+      groups.set(days, [...(groups.get(days) ?? []), id]);
+    });
+    Promise.all([...groups].map(([days, list]) => api.getBoard(list, days, asOf).then((res) => ({ res, days }))))
+      .then((results) => {
         if (!alive) return;
-        setBoard(data);
+        // 상품마다 "어떤 준비 기간으로 계산한 결과인지"(_prepDays)를 붙여 하나로 합친다
+        setBoard({
+          dataAsOf: results[0]?.res.dataAsOf,
+          items: results.flatMap(({ res, days }) => (res.items ?? []).map((item) => ({ ...item, _prepDays: days }))),
+        });
         setError(null);
       })
       .catch((e) => alive && setError(e ?? new Error("후보 상품을 불러오지 못했어요.")));
@@ -102,11 +110,11 @@ export default function ResultPage() {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, reloadKey, asOf, settings.prepDays]);
+  }, [idsKey, reloadKey, asOf]);
 
   const rows = ids.length === 0 ? [] : (board?.items ?? []).filter((i) => ids.includes(i.keywordId)).map((item) => ({
     item,
-    ev: evaluateItem(item, settings), // 서버가 준 공급 방식별 판정 중 내 설정에 맞는 것을 고른다
+    ev: evaluateItem(item, getFor(item.keywordId)), // 서버가 준 공급 방식별 판정 중 이 상품에 맞게 고른 것을 쓴다
   }));
   const categories = [...new Set(rows.map((r) => r.item.category).filter(Boolean))];
   const shown = sortRows(
@@ -184,9 +192,11 @@ export default function ResultPage() {
             // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
             // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
             serverLineOk={
-              settings.prepDays === board?.prepDays &&
-              (item.bestOption == null || settings.supplyType === item.bestOption)
+              getFor(item.keywordId).prepDays === item._prepDays &&
+              (item.bestOption == null || getFor(item.keywordId).supplyType === item.bestOption)
             }
+            settings={getFor(item.keywordId)}
+            onSettingsChange={(patch) => update(item.keywordId, patch)}
             onRemove={remove}
           />
         ))}
@@ -244,9 +254,6 @@ export default function ResultPage() {
         </p>
       )}
 
-      <div className="mt-6">
-        <BoardSummaryBar />
-      </div>
       {anySwitched && (
         <p role="alert" className="mt-3 text-[13px] leading-5 font-bold text-bd-late">
           {AIR_BANNED_MESSAGE}

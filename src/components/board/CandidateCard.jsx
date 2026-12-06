@@ -1,19 +1,22 @@
 import { Link } from "react-router-dom";
 import { BOARD_VERDICT_STYLE } from "@/constants/board";
-import { peakText, verdictOf } from "@/utils/boardRules";
+import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
+import { PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
+import { verdictOf } from "@/utils/boardRules";
 
 // 후보 카드 한 장. 카드 전체가 눌리면 상세 분석(/detail/:id)으로 이동하고, ×는 따로 동작한다.
 // serverLineOk: 내 설정이 서버 계산 기준과 같아서 서버가 준 안내 문장(summaryLine)을 그대로 써도 될 때
-export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
+// settings / onSettingsChange: 이 상품의 공급 방식·판매 준비 기간과, 바꿀 때 부르는 함수 (카드 맨 아래 선택 칸)
+// "예상 정점"(peakDaysLeft, V1)은 새 판정(V2, 곡선)과 다른 모델이라 같이 보여주면 모순돼 보일 수 있어 아예 뺀다.
+export default function CandidateCard({ item, ev, serverLineOk, settings, onSettingsChange, onRemove }) {
   const verdict = verdictOf(ev);
-  const hasPeak = ev.used !== null; // 정점 정보가 없으면(null) 줄째 숨긴다
 
   // 안내 문장: 서버 문장(summaryLine)은 추천 공급 방식 기준이라, 내 설정이 같을 때만 쓴다. 아니면 판정별 기본 안내를 쓴다
   const serverLine = item.summaryLine?.trim();
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : verdict.note;
 
   return (
-    <article className={`relative flex ${hasPeak ? "h-[271px]" : "h-[230px]"} cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md`}>
+    <article className="relative flex h-[274px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative h-6">
         <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
           {item.category}
@@ -30,15 +33,8 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
 
       <h3 className="mt-[9px] truncate text-2xl leading-[37px] font-bold text-bd-ink">{item.name}</h3>
 
-      {hasPeak && (
-        <div className="mt-4 flex h-[25px] items-center gap-2">
-          <span className="text-xs leading-[19px] text-bd-faint">예상 정점</span>
-          <span className="text-base leading-[25px] font-bold text-bd-text">{peakText(ev.used)}</span>
-        </div>
-      )}
-
       <div
-        className={`${hasPeak ? "mt-[13px]" : "mt-4"} flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
+        className={`mt-4 flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
       >
         {verdict.label}
       </div>
@@ -47,6 +43,37 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
         {ev.switchedToSea && <span className="font-bold">해운 기준 · </span>}
         {line}
       </p>
+
+      {/* 이 상품만의 발주 조건. 카드 전체를 덮는 링크(아래) 위에 올려서 선택 칸만 따로 눌린다 */}
+      <div className="relative z-10 mt-auto flex items-center gap-2 pt-3">
+        <select
+          value={settings.supplyType}
+          onChange={(e) => onSettingsChange({ supplyType: e.target.value })}
+          aria-label={`${item.name} 공급 방식`}
+          className="h-8 min-w-0 flex-1 cursor-pointer rounded-md border border-bd-line bg-surface px-2 text-xs text-bd-text"
+        >
+          {SUPPLY_CHOICES.map((type) => {
+            const o = SUPPLY_OPTIONS.find((x) => x.type === type);
+            return (
+              <option key={type} value={type}>
+                {o.label} ({o.days}일)
+              </option>
+            );
+          })}
+        </select>
+        <select
+          value={settings.prepDays}
+          onChange={(e) => onSettingsChange({ prepDays: Number(e.target.value) })}
+          aria-label={`${item.name} 판매 준비 기간`}
+          className="h-8 w-[92px] shrink-0 cursor-pointer rounded-md border border-bd-line bg-surface px-2 text-xs text-bd-text"
+        >
+          {PREP_DAYS.map((d) => (
+            <option key={d} value={d}>
+              준비 {d}일
+            </option>
+          ))}
+        </select>
+      </div>
 
       <Link
         to={`/detail/${item.keywordId}`}

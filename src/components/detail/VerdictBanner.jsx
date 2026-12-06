@@ -1,7 +1,6 @@
 import Skeleton from "@/components/common/Skeleton";
 import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
 import { VERDICT_STYLE } from "@/constants/ui";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { evaluateItem, verdictOf } from "@/utils/boardRules";
 import { formatMonthDay } from "@/utils/format";
 
@@ -10,8 +9,8 @@ const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? 
 // 상세 페이지 맨 위 한 줄 결론: "내가 고른 공급 방식 기준 판정" + "언제까지 도착하면 되는지"
 // bare: 상품 카드 안에 넣을 때 쓰는 모양(테두리·배경·바깥 여백 없음). 판정 라벨 아래에 설명 문장이 놓인다.
 // 판정 색은 이용 가이드·요약 카드와 같다. 도착 마감 날짜는 타임라인 응답(deadline.goDate)이 있을 때만 붙인다.
-export default function VerdictBanner({ analysis, timeline, loading = false, bare = false }) {
-  const { settings } = useOrderSettings();
+// settings: 이 상품의 공급 방식·판매 준비 기간 (useProductSettings)
+export default function VerdictBanner({ analysis, timeline, settings, loading = false, bare = false }) {
   const wrapClass = bare ? "" : "rounded-xl border border-border bg-surface px-[23px] py-4";
 
   if (loading || !analysis) {

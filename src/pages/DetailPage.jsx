@@ -10,8 +10,8 @@ import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import ReviewVideos from "@/components/detail/ReviewVideos";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
+import useProductSettings from "@/hooks/useProductSettings";
 import useSupportedKeywords from "@/hooks/useSupportedKeywords";
 import useTimeline from "@/hooks/useTimeline";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
@@ -23,7 +23,7 @@ export default function DetailPage() {
   const [searchParams] = useSearchParams();
   const asOf = searchParams.get("asOf");
   const { addHistory, setCurrentKeyword } = useSearchHistory();
-  const { settings } = useOrderSettings();
+  const { getFor, update } = useProductSettings();
 
   // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
   // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
@@ -33,6 +33,7 @@ export default function DetailPage() {
   const supported = supportedList ? supportedList.some((k) => k.keywordId === productId) : false;
   const supportedKnown = supportedList !== null || listError !== null;
   // 발주 타임라인: 결론 배너·공급 방식 비교·수요 곡선이 같이 쓴다 (지원 상품일 때만 불러온다)
+  const settings = getFor(productId); // 이 상품의 공급 방식·판매 준비 기간 (관심상품 카드와 같은 값)
   const timeline = useTimeline(supported ? productId : null, settings.prepDays, asOf);
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -145,10 +146,10 @@ export default function DetailPage() {
       <div className="flex flex-col gap-4">
         {/* 왼쪽: 상품 카드(판정 결론 포함), 오른쪽: 발주 조건 카드 (좁은 화면에서는 위아래로) */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} timeline={timeline} />
-          <OrderSettingsCard />
+          <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} timeline={timeline} settings={settings} />
+          <OrderSettingsCard settings={settings} onChange={(patch) => update(productId, patch)} />
         </div>
-        <SupplyCompare analysis={analysis} timeline={timeline} />
+        <SupplyCompare analysis={analysis} timeline={timeline} settings={settings} />
         <DemandTimeline timeline={timeline} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
         {/* 판단 근거 요약(짧음)을 위에, 소싱 도우미(긴 카드)를 아래에 전체 폭으로 쌓는다. 나란히 두면 짧은 카드 아래가 비어 보인다 */}

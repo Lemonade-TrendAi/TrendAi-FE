@@ -1,7 +1,6 @@
 import Skeleton from "@/components/common/Skeleton";
 import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
 import { VERDICT_STYLE } from "@/constants/ui";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { evaluateItem, verdictOf } from "@/utils/boardRules";
 import { formatMonthDay } from "@/utils/format";
 
@@ -20,8 +19,7 @@ function windowDemand(curve, start, end) {
 // 공급 방식 3종 비교: 국내·항공·해운을 나란히 놓고 도착일·판매 구간·그 시기 수요 수준·판정을 보여 준다.
 // 타임라인 응답의 options를 쓴다. 지금 내 설정인 방식은 테두리로, 서버 추천 방식은 "추천" 뱃지로 표시한다.
 // 응답이 없거나 실패하면 이 카드는 조용히 숨긴다 (상세 페이지를 막지 않는다).
-export default function SupplyCompare({ analysis, timeline }) {
-  const { settings } = useOrderSettings();
+export default function SupplyCompare({ analysis, timeline, settings }) {
 
   if (timeline.state === "loading") {
     return (
