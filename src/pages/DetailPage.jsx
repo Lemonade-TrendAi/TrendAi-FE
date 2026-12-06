@@ -4,10 +4,8 @@ import { api } from "@/api";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSettingsCard from "@/components/detail/OrderSettingsCard";
-import OrderSummary from "@/components/detail/OrderSummary";
 import DemandTimeline from "@/components/detail/DemandTimeline";
 import SupplyCompare from "@/components/detail/SupplyCompare";
-import VerdictBanner from "@/components/detail/VerdictBanner";
 import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
@@ -145,14 +143,11 @@ export default function DetailPage() {
       )}
 
       <div className="flex flex-col gap-4">
-        <VerdictBanner analysis={analysis} timeline={timeline} loading={loading} />
-        {/* 왼쪽: 상품 이름 카드, 오른쪽: 공급 방식·판매 준비 기간 카드 (좁은 화면에서는 위아래로) */}
+        {/* 왼쪽: 상품 카드(판정 결론 포함), 오른쪽: 발주 조건 카드 (좁은 화면에서는 위아래로) */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
+          <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} timeline={timeline} />
           <OrderSettingsCard />
         </div>
-        {/* 단계(stage)는 옛 판정(V1) 값이라 지금 판정(V2, 곡선)과 다른 모델이라 모순될 수 있어 아예 안 보여준다 */}
-        <OrderSummary analysis={analysis} loading={loading} />
         <SupplyCompare analysis={analysis} timeline={timeline} />
         <DemandTimeline timeline={timeline} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
