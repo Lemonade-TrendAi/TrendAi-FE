@@ -42,9 +42,9 @@
   --color-danger-soft: #fdecea;
 
   /* 채널(신호) 색 */
-  --color-channel-youtube: #111111;
-  --color-channel-search: #6b6b6b;
-  --color-channel-shopping: #b3b3b3;
+  --color-channel-youtube: #e5322d; /* 유튜브 = 빨강 */
+  --color-channel-search: #03a94d; /* 네이버 검색 = 초록 */
+  --color-channel-shopping: #2563eb; /* 쇼핑 클릭(구매 직전 신호) = 파랑 */
 
   /* 공급 방식 색 */
   --color-supply-domestic: #111111;
