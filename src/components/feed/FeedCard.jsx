@@ -22,7 +22,9 @@ const RELATION_LABEL = { INGREDIENT: "재료", PART: "부품", TOOL: "도구", C
 //    이름표·안내선은 원이 70% 이상 그려지면 서서히 나타난다. 쇼핑 클릭 증가 배수는 아래 글자로만 보여 준다.
 const PIE_COLORS = { surge: "#ea580c", rest: "#2563eb" };
 const BOX_W = 380; // 차트 칸 크기(px). 도넛과 오버레이가 같은 칸을 쓴다
-const BOX_H = 210;
+const PAD = 10; // 도넛 위·아래 기본 여백(px)
+const EXTRA_TOP = 44; // 12시 부근 이름표가 있을 때 위에 더 확보하는 여백
+const EXTRA_BOTTOM = 56; // 6시 부근 이름표(100% 단일 항목 등)가 있을 때 아래에 더 확보하는 여백
 const DONUT = 190; // 도넛 SVG 한 변(px, 정사각형)
 const MID = DONUT / 2;
 const W = 30; // 도넛 두께
@@ -56,40 +58,64 @@ function SignalChart({ item }) {
   const rise = item.riseX;
 
   // 조각: 12시 방향부터 시계 방향으로 (급등 → 그 밖). 개수가 0인 조각은 뺀다
-  let start = 0;
-  const slices = [
+  // 1단계: 각 조각의 한가운데 각도와, 이름표가 놓일 방향(zone)을 구한다
+  let acc = 0;
+  const parts = [
     { key: "surge", label: "급등 채널", count: surge, color: PIE_COLORS.surge },
     { key: "rest", label: "확산 중", count: channels - surge, color: PIE_COLORS.rest },
   ]
     .filter((s) => s.count > 0)
     .map((s) => {
       const pct = (s.count / channels) * 100;
-      const mid = ((start + pct / 2) / 100) * 2 * Math.PI; // 조각 한가운데 각도(12시 기준, 시계 방향)
+      const mid = ((acc + pct / 2) / 100) * 2 * Math.PI; // 조각 한가운데 각도(12시 기준, 시계 방향)
       const dx = Math.sin(mid);
       const dy = -Math.cos(mid);
-      const right = dx >= 0;
-      // 안내선은 칸(BOX) 좌표: 도넛 중심은 칸 한가운데
-      const cx = BOX_W / 2;
-      const cy = BOX_H / 2;
-      const p1 = [cx + dx * (OUTER + 1), cy + dy * (OUTER + 1)];
-      const p2 = [cx + dx * (OUTER + 10), cy + dy * (OUTER + 10)];
-      const p3 = [p2[0] + (right ? 16 : -16), p2[1]];
-      const slice = { ...s, pct, start, right, p1, p2, p3 };
-      start += pct;
-      return slice;
+      // 위(12시 부근) / 아래(6시 부근) / 옆(3시·9시 부근) 중 어디에 이름표를 둘지
+      const zone = dy > 0.75 ? "bottom" : dy < -0.85 ? "top" : "side";
+      const part = { ...s, pct, start: acc, dx, dy, zone, right: dx >= 0 };
+      acc += pct;
+      return part;
     });
+
+  // 2단계: 이름표가 위·아래로 나가는 조각이 있으면 칸을 그만큼 키우고, 그 기준으로 안내선 좌표를 계산한다
+  const topPad = PAD + (parts.some((p) => p.zone === "top") ? EXTRA_TOP : 0);
+  const boxH = topPad + DONUT + PAD + (parts.some((p) => p.zone === "bottom") ? EXTRA_BOTTOM : 0);
+  const cx = BOX_W / 2;
+  const cy = topPad + MID; // 도넛 중심 (칸 좌표)
+  const showPct = parts.length > 1; // 조각이 하나뿐이면 "(100%)"는 빼고 이름과 개수만 보여 준다
+  const slices = parts.map((s) => {
+    // 시작점: 도넛 바깥 테두리에서 1px 안쪽 (색에 딱 붙어서 출발)
+    const p1 = [cx + s.dx * (OUTER - 1), cy + s.dy * (OUTER - 1)];
+    // 꺾이는 점: 옆·위는 바깥 16px, 아래는 이름표가 원과 안 겹치게 22px
+    const gap = s.zone === "bottom" ? 22 : 16;
+    const p2 = [cx + s.dx * (OUTER + gap), cy + s.dy * (OUTER + gap)];
+    const p3 = s.zone === "bottom" ? p2 : [p2[0] + (s.right ? 16 : -16), p2[1]];
+    const lines = [
+      { text: s.label, size: 10.5, weight: 400, fill: "#4b4b4f" },
+      { text: `${s.count}개`, size: 13, weight: 700, fill: "#111111" },
+      ...(showPct ? [{ text: `(${Math.round(s.pct)}%)`, size: 10.5, weight: 400, fill: "#4b4b4f" }] : []),
+    ];
+    // 글자 위치: 옆은 선 끝 높이에 세로 가운데, 위는 선 끝 위쪽으로, 아래는 선 끝 아래쪽으로 쌓는다 (한 줄 14px)
+    const n = lines.length;
+    const baseY = (i) =>
+      s.zone === "side" ? p3[1] + (i - (n - 1) / 2) * 14 + 4 : s.zone === "top" ? p3[1] - 5 - (n - 1 - i) * 14 : p3[1] + 14 + i * 14;
+    const textX = s.zone === "bottom" ? p3[0] : p3[0] + (s.right ? 4 : -4);
+    const anchor = s.zone === "bottom" ? "middle" : s.right ? "start" : "end";
+    return { ...s, p1, p2, p3, lines, baseY, textX, anchor };
+  });
 
   return (
     <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1 pb-2" aria-label="반응 요약">
       <p className="self-start px-2 text-xs font-bold text-ink-3">최근 7일 반응</p>
       {channels > 0 ? (
-        <div className="relative shrink-0" style={{ width: BOX_W, height: BOX_H, maxWidth: "100%" }} role="img" aria-label={`확산 채널 ${channels}개 중 급등 ${surge}개`}>
+        <div className="relative shrink-0" style={{ width: BOX_W, height: boxH, maxWidth: "100%" }} role="img" aria-label={`확산 채널 ${channels}개 중 급등 ${surge}개`}>
           {/* 1층: 정사각형 도넛 (크기 고정) */}
           <svg
             width={DONUT}
             height={DONUT}
             viewBox={`0 0 ${DONUT} ${DONUT}`}
-            className="absolute top-1/2 left-1/2 aspect-square shrink-0 -translate-x-1/2 -translate-y-1/2"
+            className="absolute left-1/2 aspect-square shrink-0 -translate-x-1/2"
+            style={{ top: topPad }}
           >
             {/* 12시 방향(-90도 회전)에서 시작해 시계 방향으로, progress만큼만 그린다 */}
             {slices.map((s) => {
@@ -122,29 +148,26 @@ function SignalChart({ item }) {
           {/* 2층: 안내선 + 이름·개수·비율 (도넛과 따로 겹쳐 둔 오버레이) */}
           <svg
             width={BOX_W}
-            height={BOX_H}
-            viewBox={`0 0 ${BOX_W} ${BOX_H}`}
+            height={boxH}
+            viewBox={`0 0 ${BOX_W} ${boxH}`}
             className="pointer-events-none absolute inset-0"
             aria-hidden="true"
           >
-            {slices.map((s) => {
-              const tx = s.p3[0] + (s.right ? 4 : -4);
-              const anchor = s.right ? "start" : "end";
-              return (
-                <g key={`${s.key}-label`} className={`transition-opacity duration-500 ${progress >= 0.7 ? "opacity-100" : "opacity-0"}`}>
-                  <polyline points={`${s.p1[0]},${s.p1[1]} ${s.p2[0]},${s.p2[1]} ${s.p3[0]},${s.p3[1]}`} fill="none" stroke="#4b4b4f" strokeWidth="1" />
-                  <text x={tx} y={s.p3[1] - 12} textAnchor={anchor} fontSize="10.5" fill="#4b4b4f">
-                    {s.label}
+            {slices.map((s) => (
+              <g key={`${s.key}-label`} className={`transition-opacity duration-500 ${progress >= 0.7 ? "opacity-100" : "opacity-0"}`}>
+                <polyline
+                  points={`${s.p1[0]},${s.p1[1]} ${s.p2[0]},${s.p2[1]} ${s.p3[0]},${s.p3[1]}`}
+                  fill="none"
+                  stroke="#4b4b4f"
+                  strokeWidth="1"
+                />
+                {s.lines.map((line, i) => (
+                  <text key={i} x={s.textX} y={s.baseY(i)} textAnchor={s.anchor} fontSize={line.size} fontWeight={line.weight} fill={line.fill}>
+                    {line.text}
                   </text>
-                  <text x={tx} y={s.p3[1] + 2} textAnchor={anchor} fontSize="13" fontWeight="700" fill="#111111">
-                    {s.count}개
-                  </text>
-                  <text x={tx} y={s.p3[1] + 16} textAnchor={anchor} fontSize="10.5" fill="#4b4b4f">
-                    ({Math.round(s.pct)}%)
-                  </text>
-                </g>
-              );
-            })}
+                ))}
+              </g>
+            ))}
           </svg>
         </div>
       ) : (
