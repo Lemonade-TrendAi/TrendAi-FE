@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
+import { DEFAULT_TINT, PRODUCT_TINTS } from "@/constants/productTints";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 import BookmarkButton from "@/components/common/BookmarkButton";
@@ -15,6 +16,7 @@ const CARD_GAP = 16;
 // 상품 카드: 위에 흰 이미지 타일, 아래에 상품명. 점수/그래프 없이 상품만 보여주고, 누르면 상세 페이지로 간다.
 function ProductCard({ keyword, saved, onToggle }) {
   const image = PRODUCT_IMAGES[keyword.keywordId];
+  const [tintTop, tintBottom] = PRODUCT_TINTS[keyword.keywordId] ?? DEFAULT_TINT; // 상품 색에 맞춘 연한 배경
   return (
     <div style={{ width: CARD_W }} className="relative max-w-[82vw] shrink-0 snap-start">
     <BookmarkButton
@@ -29,7 +31,7 @@ function ProductCard({ keyword, saved, onToggle }) {
       className="group block cursor-pointer"
     >
       <div
-        style={{ background: "linear-gradient(to bottom, #f5f5f5, #e6e6e6)" }}
+        style={{ background: `linear-gradient(to bottom, ${tintTop}, ${tintBottom})` }}
         className="flex h-[300px] items-center justify-center overflow-hidden rounded-3xl bg-surface transition-shadow duration-200 group-hover:shadow-md"
       >
         {image ? (
@@ -147,8 +149,9 @@ export default function ProductsPage() {
       </p>
 
       {/* 카테고리 선택: 회색 알약 안에서 선택된 항목만 검은 알약으로 강조 (세그먼트 컨트롤) */}
-      {groups.length > 0 && (
-        <div className="mt-9 flex justify-start md:mt-12">
+      {/* 같은 줄 오른쪽 끝에 급상승 순위 보기 링크: 상단 메뉴에서 "트렌드"가 빠져서 이 페이지로 가는 통로를 여기에 둔다 */}
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:mt-12">
+        {groups.length > 0 ? (
           <div role="tablist" aria-label="카테고리" className="inline-flex max-w-full overflow-x-auto rounded-full bg-[#e8e8ec] p-1.5">
             {["전체", ...groups.map(([c]) => c)].map((c) => (
               <button
@@ -165,8 +168,16 @@ export default function ProductsPage() {
               </button>
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+        <Link
+          to="/trending"
+          className="inline-flex h-11 items-center rounded-full bg-[#1c1c1e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-black"
+        >
+          급상승 순위 보기
+        </Link>
+      </div>
 
       {listError && <p className="mt-12 text-base text-ink-5">상품 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
 
