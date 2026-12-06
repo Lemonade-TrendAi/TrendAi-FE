@@ -27,7 +27,6 @@ export const JUDGMENT_FILTERS = [
 ];
 
 export const SORT_OPTIONS = [
-  { key: "score", label: "트렌드 지수순" },
   { key: "judgment", label: "판단순(가능→위험→늦음)" },
   { key: "peak", label: "정점까지 남은 일수순" },
 ];

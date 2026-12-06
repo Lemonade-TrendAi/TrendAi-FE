@@ -11,7 +11,6 @@ import DemandTimeline from "@/components/detail/DemandTimeline";
 import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
-import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
@@ -66,16 +65,15 @@ export default function DetailPage() {
     setStatus("loading");
     setError(null);
     const apiId = String(productId);
-    // 재현(replay)과 전략(strategy)은 실패해도 페이지 전체를 에러로 만들지 않는다
+    // 재현(replay)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
       api.getAnalysis(apiId, settings.prepDays, asOf),
       api.getVideos(apiId, asOf),
       api.getReplay(apiId, asOf).catch(() => null),
-      api.getStrategy(apiId, settings.prepDays, asOf).catch(() => null),
     ])
-      .then(([analysis, videos, replay, strategy]) => {
+      .then(([analysis, videos, replay]) => {
         if (!alive) return;
-        setData({ analysis, videos: videos?.videos ?? [], replay, strategy });
+        setData({ analysis, videos: videos?.videos ?? [], replay });
         setStatus("done");
       })
       .catch((e) => {
@@ -165,7 +163,6 @@ export default function DetailPage() {
           <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
         )}
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
-        {!loading && data.strategy && data.strategy.status !== "UNAVAILABLE" && <StrategyAdvice strategy={data.strategy} />}
       </div>
       {/* 리뷰 영상은 이미지로 저장/인쇄 대상에서 제외한다 (리포트 공유용으로는 불필요) */}
       <div className="print:hidden">

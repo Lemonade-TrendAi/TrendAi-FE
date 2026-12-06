@@ -115,15 +115,12 @@ export function peakDate(dataAsOf, used) {
 export const matchesJudgmentFilter = (judgment, filter) =>
   filter === "ALL" || (filter === "OTHER" ? judgment === "UNKNOWN" || judgment === "NOT_ALLOWED" : judgment === filter);
 
-// 정렬: score(트렌드 지수 높은 순) / judgment(가능→위험→판정불가→늦음→쓸 수 없음) / peak(남은 일수 적은 순, 지났거나 null은 맨 뒤)
+// 정렬: judgment(가능→위험→판정불가→늦음→쓸 수 없음) / peak(남은 일수 적은 순, 지났거나 null은 맨 뒤)
 export function sortRows(rows, sortKey) {
   const copy = [...rows];
-  if (sortKey === "judgment") {
-    return copy.sort((a, b) => JUDGMENT_ORDER[normalizeJudgment(a.ev.judgment)] - JUDGMENT_ORDER[normalizeJudgment(b.ev.judgment)]);
-  }
   if (sortKey === "peak") {
     const key = (r) => (r.ev.used === null || r.ev.used < 0 ? Infinity : r.ev.used);
     return copy.sort((a, b) => key(a) - key(b));
   }
-  return copy.sort((a, b) => (b.item.trendScore ?? 0) - (a.item.trendScore ?? 0));
+  return copy.sort((a, b) => JUDGMENT_ORDER[normalizeJudgment(a.ev.judgment)] - JUDGMENT_ORDER[normalizeJudgment(b.ev.judgment)]);
 }

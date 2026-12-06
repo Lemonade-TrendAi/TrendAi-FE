@@ -62,7 +62,7 @@ export default function ResultPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [judgment, setJudgment] = useState("ALL");
-  const [sortKey, setSortKey] = useState("score");
+  const [sortKey, setSortKey] = useState("judgment");
   const [category, setCategory] = useState(ALL_CATEGORY);
   const [modalOpen, setModalOpen] = useState(false);
   const [notice, setNotice] = useState("");

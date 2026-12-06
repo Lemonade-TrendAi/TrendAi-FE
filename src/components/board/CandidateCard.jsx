@@ -1,21 +1,18 @@
 import { Link } from "react-router-dom";
 import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import { peakText, verdictOf } from "@/utils/boardRules";
-import { formatChange } from "@/utils/format";
 
 // 후보 카드 한 장. 카드 전체가 눌리면 상세 분석(/detail/:id)으로 이동하고, ×는 따로 동작한다.
 // serverLineOk: 내 설정이 서버 계산 기준과 같아서 서버가 준 안내 문장(summaryLine)을 그대로 써도 될 때
 export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
   const verdict = verdictOf(ev);
-  const rate = item.scoreChangeRate;
-  const up = (rate ?? 0) >= 0;
 
   // 안내 문장: 서버 문장(summaryLine)은 추천 공급 방식 기준이라, 내 설정이 같을 때만 쓴다. 아니면 판정별 기본 안내를 쓴다
   const serverLine = item.summaryLine?.trim();
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : verdict.note;
 
   return (
-    <article className="relative flex h-[333px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <article className="relative flex h-[271px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative h-6">
         <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
           {item.category}
@@ -32,18 +29,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
 
       <h3 className="mt-[9px] truncate text-2xl leading-[37px] font-bold text-bd-ink">{item.name}</h3>
 
-      <p className="mt-4 text-xs leading-[19px] text-bd-faint">트렌드 지수</p>
-      <div className="-mt-px grid grid-cols-[211px_1fr] items-center">
-        <p className="flex items-baseline gap-2">
-          <span className="text-[30px] leading-[47px] font-bold text-bd-strong">{item.trendScore ?? "-"}</span>
-          <span className="text-xs leading-[19px] text-bd-faint">점</span>
-        </p>
-        {rate != null && (
-          <span className={`text-lg leading-[27px] font-bold ${up ? "text-rise" : "text-fall"}`}>{formatChange(rate)}</span>
-        )}
-      </div>
-
-      <div className="-mt-[3px] flex h-[25px] items-center gap-2">
+      <div className="mt-4 flex h-[25px] items-center gap-2">
         <span className="text-xs leading-[19px] text-bd-faint">예상 정점</span>
         <span className="text-base leading-[25px] font-bold text-bd-text">{peakText(ev.used)}</span>
       </div>
