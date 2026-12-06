@@ -24,9 +24,9 @@
 - AI팀(외부API 수집/계산) → DB → 백엔드(JSON 변환) → 프론트(화면 표시)
 - 백엔드 조회 API 9개 구현 완료, EC2에 Docker로 배포 완료 (`TrendAi-BE` `main` 머지됨)
 - `VITE_USE_MOCK=false`, `VITE_API_BASE_URL=/api` + `vite.config.js` 프록시(`/api` → EC2 서버)로 실서버 연결 중
-- EC2 공인 IP는 서버 재시작 시 바뀔 수 있음 (바뀌면 `vite.config.js`의 proxy target만 수정, 코드는 안 건드림)
+- EC2 공인 IP는 서버 재시작 시 바뀔 수 있음. **바뀌면 두 곳 다 고쳐야 함** — 로컬 개발용 `vite.config.js`의 proxy target, 그리고 **Vercel 배포용 `vercel.json`의 rewrites destination** (하나만 고치면 로컬은 되는데 Vercel 배포 사이트만 안 되는 식으로 헷갈릴 수 있음, 2026-12-06에 실제로 겪음). 둘 다 IP만 바꾸고 코드는 안 건드림
 - **RDS 연결 완료 (2026-12-05, 목표 12/8보다 앞당겨짐).** 실서버가 데이터팀 45개 상품으로 응답 중. `SUPPORTED_KEYWORD_IDS` 하드코딩은 제거했고, `/api/keywords` 응답의 `poolRole`이 `MONITORING`(시즌 모니터링)·`SHOWCASE`(시연 대표)인 것만 지원 상품으로 필터링해서 씀 (현재 22+3=25개). `BACKTEST`(백테스트용 과거 사례)·`NEXT_SEASON`(다음 시즌)·`CONTROL`(정점 고정 대조군)은 연구/검증용이라 화면에 노출 안 함
-- **트렌드 지수(`trendScore`)는 현재 전 상품 `null`.** 점수 공식이 아직 확정 안 돼서 DB 값 자체가 비어 있음 (백엔드 확정되면 자동으로 채워짐, 프론트는 null 방어만 해두면 됨)
+- **트렌드 지수(`trendScore`)는 "나중에 채워질 예정"이 아니라, 아예 안 쓰기로 함 (2026-12-06 BE 확인).** 모델이 주는 건 점수 한 개가 아니라 **56일치 수요 곡선**(q10/q50/q90, ⑬ 타임라인 API)이고, 판정(가능/위험/늦음)도 BE가 그 곡선 + 사용자 입력(prepDays 등)으로 **요청 때마다 계산**하는 거라 트렌드 지수를 거치지 않음. 즉 `trendScore`·`trendScoreHistory`는 앞으로도 계속 `null`일 걸로 보임 → 화면에서 빼는 작업 진행 중
 - CORS는 `http://localhost:5173`만 허용. 다른 주소로 띄우면 백엔드 팀에 알려야 함
 - **주의: 서버의 `jettae-collector`, `jettae-api` 컨테이너는 다른 팀 것과 같이 떠 있음. `docker system prune`, `docker compose down -v`, `systemctl restart docker` 등 전체 영향 주는 명령 금지**
 

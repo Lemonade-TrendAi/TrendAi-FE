@@ -12,6 +12,14 @@ import { formatMonthDay, tickIndices } from "@/utils/format";
 
 // 그래프 안쪽 좌표 (TrendScoreChart와 같은 틀)
 const PLOT = { left: 87, right: 1107, top: 16, bottom: 142 };
+// 선마다 색을 달리해서 한눈에 구분되게 한다 (이 그래프만 흑백이 아닌 색을 쓴다)
+const COLOR = {
+  demand: "#2563eb", // 예상 수요(중앙 곡선): 파랑
+  range: "#8b5cf6", // 낮게·높게 본 범위: 보라
+  go: "#16a34a", // 가능 기준선: 초록
+  risk: "#dc2626", // 위험 기준선: 빨강
+  deadline: "#ea580c", // 도착 마감: 주황
+};
 const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? type;
 
 // 발주 타임라인 (V2 ⑬ /api/analysis/{id}/timeline):
@@ -22,6 +30,7 @@ export default function DemandTimeline({ keywordId, asOf }) {
   const { settings } = useOrderSettings();
   const [data, setData] = useState(null);
   const [state, setState] = useState("loading"); // loading | done | error
+  const [active, setActive] = useState(null); // 범례에서 마우스를 올린 선 (q50 | range | go | risk | deadline) → 그래프에서 강조
 
   useEffect(() => {
     let alive = true;
@@ -73,8 +82,8 @@ export default function DemandTimeline({ keywordId, asOf }) {
       ) : (
         <>
           <DeadlineSummary deadline={deadline} />
-          <CurveChart curve={curve} thresholds={thresholds} goDate={deadline?.goDate} />
-          <Legend hasRange={Array.isArray(curve.q10) || Array.isArray(curve.q90)} />
+          <CurveChart curve={curve} thresholds={thresholds} goDate={deadline?.goDate} active={active} />
+          <Legend hasRange={Array.isArray(curve.q10) || Array.isArray(curve.q90)} hasDeadline={curve.dates.includes(deadline?.goDate)} active={active} onActive={setActive} />
         </>
       )}
 
@@ -134,11 +143,14 @@ function DeadlineSummary({ deadline }) {
 }
 
 // 수요 곡선: 중앙(q50) 굵은 선, 범위(q10·q90) 옅은 점선, 가능/위험 기준선, 도착 마감 세로선
-function CurveChart({ curve, thresholds, goDate }) {
+function CurveChart({ curve, thresholds, goDate, active }) {
   const count = curve.dates.length;
   const all = [...curve.q50, ...(curve.q90 ?? [])].filter((v) => v != null);
   const yMax = Math.min(2, Math.max(1, Math.ceil(Math.max(...all) * 5) / 5));
   const pct = (v) => `${Math.round(v * 100)}%`;
+  // 강조: 범례에서 고른 선은 굵고 또렷하게, 나머지는 흐리게. 아무것도 안 골랐으면 모두 보통
+  const dim = (key) => (active == null || active === key ? 1 : 0.15);
+  const bold = (key, base) => (active === key ? base + 1.5 : base);
   const go = thresholds?.go ?? 0.4;
   const risk = thresholds?.risk ?? 0.2;
 
@@ -150,16 +162,26 @@ function CurveChart({ curve, thresholds, goDate }) {
     grid.push({
       value,
       label: isGo ? `가능 ${pct(value)}` : isRisk ? `위험 ${pct(value)}` : pct(value),
-      color: isGo ? "var(--color-ink-1)" : isRisk ? "var(--color-ink-6)" : "var(--color-divider)",
+      color: isGo ? COLOR.go : isRisk ? COLOR.risk : "var(--color-divider)",
       dash: isGo || isRisk ? "5 4" : undefined,
+      width: isGo ? bold("go", 1.5) : isRisk ? bold("risk", 1.5) : undefined,
+      opacity: isGo ? dim("go") : isRisk ? dim("risk") : active == null ? undefined : 0.6,
     });
   }
   const goIndex = goDate ? curve.dates.indexOf(goDate) : -1;
 
   const series = [];
-  if (Array.isArray(curve.q90)) series.push({ data: curve.q90, color: "var(--color-ink-6)", strokeWidth: 1.5, dash: "4 4", opacity: 0.6 });
-  if (Array.isArray(curve.q10)) series.push({ data: curve.q10, color: "var(--color-ink-6)", strokeWidth: 1.5, dash: "4 4", opacity: 0.6 });
-  series.push({ data: curve.q50, color: "var(--color-primary)", strokeWidth: 2.5, smooth: true, areaOpacity: 0.08 });
+  const rangeOpacity = active === "range" ? 1 : active == null ? 0.75 : 0.15;
+  if (Array.isArray(curve.q90)) series.push({ data: curve.q90, color: COLOR.range, strokeWidth: bold("range", 1.5), dash: "4 4", opacity: rangeOpacity });
+  if (Array.isArray(curve.q10)) series.push({ data: curve.q10, color: COLOR.range, strokeWidth: bold("range", 1.5), dash: "4 4", opacity: rangeOpacity });
+  series.push({
+    data: curve.q50,
+    color: COLOR.demand,
+    strokeWidth: bold("q50", 2.5),
+    smooth: true,
+    areaOpacity: active == null || active === "q50" ? 0.08 : 0.02,
+    opacity: dim("q50"),
+  });
 
   return (
     <div className="mt-3">
@@ -178,9 +200,9 @@ function CurveChart({ curve, thresholds, goDate }) {
       >
         {({ xOf }) =>
           goIndex >= 0 && (
-            <g>
-              <line x1={xOf(goIndex)} x2={xOf(goIndex)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="3 3" style={{ stroke: "var(--color-primary)" }} />
-              <text x={xOf(goIndex)} y={PLOT.top - 5} textAnchor="middle" fontSize="11" fontWeight="700" className="fill-primary">
+            <g opacity={dim("deadline")}>
+              <line x1={xOf(goIndex)} x2={xOf(goIndex)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="3 3" strokeWidth={bold("deadline", 1.5)} style={{ stroke: COLOR.deadline }} />
+              <text x={xOf(goIndex)} y={PLOT.top - 5} textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: COLOR.deadline }}>
                 도착 마감 {formatMonthDay(goDate)}
               </text>
             </g>
@@ -191,10 +213,115 @@ function CurveChart({ curve, thresholds, goDate }) {
   );
 }
 
-function Legend({ hasRange }) {
+// 범례: 그래프에 그려진 선 모양을 그대로 보여주고, 옆에 뜻을 적는다. 오른쪽 "?"에 마우스를 올리면 선마다 자세한 설명이 뜬다.
+function Legend({ hasRange, hasDeadline, active, onActive }) {
+  const items = [
+    {
+      key: "q50",
+      label: "예상 수요",
+      line: { stroke: COLOR.demand, width: 3 },
+      detail: "앞으로 56일 동안 이 상품의 수요가 가장 높았던 때(정점)의 몇 %쯤일지 가장 가능성 높게 예측한 값이에요. 100%면 정점만큼 수요가 있다는 뜻이고, 숫자가 낮을수록 관심이 식었다는 뜻이에요.",
+    },
+    hasRange && {
+      key: "range",
+      label: "낮게·높게 본 범위",
+      line: { stroke: COLOR.range, width: 1.5, dash: "4 3", opacity: 0.9 },
+      detail: "예측은 틀릴 수 있어서, 조심스럽게 본 경우(아래 점선)와 낙관적으로 본 경우(위 점선)를 함께 그려요. 두 점선 사이가 넓을수록 예측이 덜 확실하다는 뜻이에요.",
+    },
+    {
+      key: "go",
+      label: "가능 기준 (40%)",
+      line: { stroke: COLOR.go, width: 1.5, dash: "5 4" },
+      detail: "상품이 도착해서 팔기 시작한 뒤 1~2주 동안의 수요가 정점의 40% 이상이면 \"가능\"으로 봐요. 예상 수요 곡선이 이 선 위에 있는 날짜에 도착하면 팔 수 있어요.",
+    },
+    {
+      key: "risk",
+      label: "위험 기준 (20%)",
+      line: { stroke: COLOR.risk, width: 1.5, dash: "5 4" },
+      detail: "수요가 정점의 20%~40% 사이면 \"위험\", 20%보다 낮으면 \"늦음\"이에요. 위험 구간에 도착해도 팔 수는 있지만, 기다리는 사이 수요가 더 줄어들 수 있어요.",
+    },
+    hasDeadline && {
+      key: "deadline",
+      label: "도착 마감",
+      line: { stroke: COLOR.deadline, width: 1.5, dash: "3 3" },
+      detail: "이 날짜까지 상품이 도착하면 계속 \"가능\" 상태로 팔 수 있어요. 이 날짜를 넘겨 도착하면 수요가 가능 기준 아래로 내려갈 수 있어요. 내 공급처의 실제 배송 기간과 비교해 보세요.",
+    },
+  ].filter(Boolean);
+
   return (
-    <p className="mt-2 text-[11px] leading-[1.5] text-ink-6">
-      굵은 선은 예상 수요, {hasRange ? "점선은 낮게·높게 본 범위, " : ""}가로 점선은 가능(40%)·위험(20%) 기준이에요.
-    </p>
+    <div className="mt-3 flex items-start justify-between gap-3">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {items.map(({ key, label, line }) => (
+          <li
+            key={key}
+            tabIndex={0}
+            onMouseEnter={() => onActive(key)}
+            onMouseLeave={() => onActive(null)}
+            onFocus={() => onActive(key)}
+            onBlur={() => onActive(null)}
+            className={`flex cursor-default items-center gap-2 rounded-md px-1.5 py-0.5 text-xs leading-[1.5] transition-colors outline-none ${
+              active === key ? "bg-surface-soft font-bold text-ink-1" : "text-ink-4"
+            }`}
+          >
+            <svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true" className="shrink-0">
+              <line
+                x1="1"
+                x2="27"
+                y1="4"
+                y2="4"
+                strokeWidth={line.width}
+                strokeLinecap="round"
+                strokeDasharray={line.dash}
+                opacity={line.opacity}
+                style={{ stroke: line.stroke }}
+              />
+            </svg>
+            {label}
+          </li>
+        ))}
+      </ul>
+      <HelpTip items={items} />
+    </div>
+  );
+}
+
+// 동그라미 "?" 아이콘: 마우스를 올리거나 키보드로 포커스하면 선 설명 팝업이 위쪽에 뜬다
+function HelpTip({ items }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative shrink-0" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label="그래프 선 설명 보기"
+        aria-describedby="demand-legend-help"
+        aria-expanded={open}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        className="flex size-6 cursor-help items-center justify-center rounded-full border border-border text-xs leading-none font-bold text-ink-4 transition-colors hover:bg-surface-soft hover:text-ink-1"
+      >
+        ?
+      </button>
+      {open && (
+        <div
+          id="demand-legend-help"
+          role="tooltip"
+          className="absolute right-0 bottom-full z-20 mb-2 w-[min(420px,80vw)] rounded-xl border border-border bg-surface p-4 shadow-lg"
+        >
+          <ul className="flex flex-col gap-3">
+            {items.map(({ key, label, line, detail }) => (
+              <li key={key}>
+                <p className="flex items-center gap-2 text-xs leading-[1.5] font-bold text-ink-2">
+                  <svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true" className="shrink-0">
+                    <line x1="1" x2="27" y1="4" y2="4" strokeWidth={line.width} strokeLinecap="round" strokeDasharray={line.dash} opacity={line.opacity} style={{ stroke: line.stroke }} />
+                  </svg>
+                  {label}
+                </p>
+                <p className="mt-1 text-xs leading-[1.6] text-ink-4">{detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

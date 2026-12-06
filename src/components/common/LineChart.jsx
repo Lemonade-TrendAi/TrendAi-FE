@@ -3,7 +3,7 @@
 //
 //  plot     : 그래프가 그려지는 영역 {left, right, top, bottom}
 //  yMin/yMax: 세로 값 범위 (범위를 벗어난 값은 가장자리에 붙여 그린다)
-//  grid     : 가로 가이드선 [{ value, label?, color, dash?, opacity? }]
+//  grid     : 가로 가이드선 [{ value, label?, color, dash?, opacity?, width? }]
 //  xLabels  : 가로 눈금 글자 [{ index, label }]
 //  series   : 곡선들 [{ data, color, strokeWidth?, smooth?, areaOpacity?, dash?, opacity? }]
 //  children : 함수 ({ xOf, yOf }) => 추가로 그릴 SVG 요소 (점, 글자 등)
@@ -69,7 +69,7 @@ export default function LineChart({
       aria-hidden="true"
       className={`block h-auto max-w-none ${className}`}
     >
-      {grid.map(({ value, label, color, dash, opacity }, gi) => (
+      {grid.map(({ value, label, color, dash, opacity, width: lineWidth }, gi) => (
         <g key={gi}>
           <line
             x1={left}
@@ -77,6 +77,7 @@ export default function LineChart({
             y1={yOf(value)}
             y2={yOf(value)}
             strokeDasharray={dash}
+            strokeWidth={lineWidth}
             opacity={opacity}
             style={{ stroke: color }}
           />
