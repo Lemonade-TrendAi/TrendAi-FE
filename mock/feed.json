@@ -39,6 +39,132 @@
     },
     {
       "rank": 2,
+      "productKey": "온열안대",
+      "name": "온열 안대",
+      "kind": "건강가전",
+      "whyText": "퇴근 후 피로 해소 후기 영상에서 반응이 빠르게 올랐습니다.",
+      "checkText": "USB 충전식은 배터리가 들어 있어 항공 운송이 제한될 수 있습니다.",
+      "textSource": "AI",
+      "channels7d": 2,
+      "surgeChannels7d": 1,
+      "riseX": 1.9,
+      "naverTerm": "온열 안대",
+      "keywordId": 35,
+      "flags": {
+        "battery": true,
+        "liquid": false,
+        "fresh": false,
+        "brandOnly": false
+      },
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "온열 안대 한 달 사용 후기"
+        }
+      ],
+      "related": [
+        {
+          "key": "수면안대",
+          "name": "수면 안대",
+          "naverStatus": "RISING_SEASONAL",
+          "riseX": 1.5,
+          "relation": "COMPANION",
+          "note": "함께 비교해서 찾는 상품입니다."
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "productKey": "수면양말",
+      "name": "수면양말",
+      "kind": "방한용품",
+      "whyText": "겨울 잠옷·수면 루틴 영상에서 같이 소개되며 반응이 올랐습니다.",
+      "checkText": "소재(기모 두께)에 따라 후기가 갈립니다.",
+      "textSource": "AI",
+      "channels7d": 3,
+      "surgeChannels7d": 1,
+      "riseX": 1.6,
+      "naverTerm": "수면양말",
+      "keywordId": 18,
+      "flags": {
+        "battery": false,
+        "liquid": false,
+        "fresh": false,
+        "brandOnly": false
+      },
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "겨울 수면 루틴 추천템"
+        }
+      ],
+      "related": []
+    },
+    {
+      "rank": 4,
+      "productKey": "보온물주머니",
+      "name": "보온 물주머니",
+      "kind": "방한용품",
+      "whyText": "캠핑·자취 난방비 절약 영상에서 언급이 늘었습니다.",
+      "checkText": "뜨거운 물을 담는 제품이라 액체 취급으로 분류될 수 있습니다.",
+      "textSource": "TEMPLATE",
+      "channels7d": 2,
+      "surgeChannels7d": 0,
+      "riseX": null,
+      "naverTerm": "보온 물주머니",
+      "keywordId": 37,
+      "flags": {
+        "battery": false,
+        "liquid": true,
+        "fresh": false,
+        "brandOnly": false
+      },
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "난방비 아끼는 겨울 아이템"
+        }
+      ],
+      "related": [
+        {
+          "key": "보온커버",
+          "name": "물주머니 커버",
+          "naverStatus": "RISING_NEW",
+          "riseX": 2.1,
+          "relation": "PART",
+          "note": "같이 구매하는 소품입니다."
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "productKey": "귀마개",
+      "name": "귀마개",
+      "kind": "방한 패션",
+      "whyText": "한파 예보가 나오면서 출근길 코디 영상에서 반응이 올랐습니다.",
+      "checkText": "디자인 유행을 타서 색상별 재고 확인이 필요합니다.",
+      "textSource": "TEMPLATE",
+      "channels7d": 2,
+      "surgeChannels7d": 1,
+      "riseX": 1.4,
+      "naverTerm": "귀마개",
+      "keywordId": 16,
+      "flags": {
+        "battery": false,
+        "liquid": false,
+        "fresh": false,
+        "brandOnly": false
+      },
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "한파 출근룩 필수템"
+        }
+      ],
+      "related": []
+    },
+    {
+      "rank": 6,
       "productKey": "휴대용온열마사지기",
       "name": "휴대용 온열 마사지기",
       "kind": "건강가전",
@@ -56,7 +182,12 @@
         "fresh": false,
         "brandOnly": false
       },
-      "videos": [],
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "겨울 선물 추천 마사지기"
+        }
+      ],
       "related": []
     }
   ]
