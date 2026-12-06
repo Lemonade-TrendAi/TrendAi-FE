@@ -80,7 +80,7 @@ function SignalChart({ item }) {
     });
 
   return (
-    <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1 py-2" aria-label="반응 요약">
+    <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1 pb-2" aria-label="반응 요약">
       <p className="self-start px-2 text-xs font-bold text-ink-3">최근 7일 반응</p>
       {channels > 0 ? (
         <div className="relative shrink-0" style={{ width: BOX_W, height: BOX_H, maxWidth: "100%" }} role="img" aria-label={`확산 채널 ${channels}개 중 급등 ${surge}개`}>
@@ -226,9 +226,9 @@ export default function FeedCard({ item }) {
       )}
 
       {/* 영상 썸네일(왼쪽) + 최근 7일 반응 원 그래프(오른쪽)를 한 줄로. 영상이 없으면 그래프만 오른쪽에 둔다 */}
-      <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-start">
+      <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-start md:gap-12">
         {videos.length > 0 && (
-          <div className="flex min-w-0 flex-1 flex-wrap gap-4">
+          <div className="flex min-w-0 flex-wrap gap-4">
             {videos.map((v) => (
               <a
                 key={v.videoId}
@@ -248,7 +248,7 @@ export default function FeedCard({ item }) {
             ))}
           </div>
         )}
-        <div className={`w-full shrink-0 self-start md:w-[380px] ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
+        <div className={`w-full shrink-0 self-start -translate-x-[5px] -mt-[55px] md:w-[380px] ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
       </div>
 
       {related.length > 0 && (
