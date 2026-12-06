@@ -29,7 +29,8 @@ export default function WeeklyPage() {
       })
       .catch((e) => {
         if (!alive) return;
-        if (e?.code === "DATA_NOT_READY" || e?.status === 503) setStatus("empty");
+        // 503(데이터 준비 전)과 404(서버가 아직 이 주소를 못 찾음)는 오류 카드가 아니라 "준비 중" 안내로 처리한다
+        if (e?.code === "DATA_NOT_READY" || e?.status === 503 || e?.status === 404) setStatus("empty");
         else {
           setError(e ?? new Error("주간 요약을 불러오지 못했어요."));
           setStatus("error");

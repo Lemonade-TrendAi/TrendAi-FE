@@ -12,6 +12,7 @@ import meta from "@mock/meta.json";
 import feed from "@mock/feed.json";
 import sourcing from "@mock/sourcing.json";
 import weekly from "@mock/weekly.json";
+import timeline from "@mock/timeline.json";
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -95,6 +96,11 @@ export const api = {
   getReplay: (id, asOf) =>
     USE_MOCK ? mock(replay) : request(`/api/analysis/${id}/replay${asOf ? `?asOf=${asOf}` : ""}`),
   getMeta: () => (USE_MOCK ? mock(meta) : request("/api/meta")),
+  // V2 ⑬: 발주 타임라인(56일 수요 곡선 + 도착 마감 + 공급 방식별 도착일). prepDays는 0~30. 곡선이 없으면 200 + curve/deadline이 null
+  getTimeline: (keywordId, prepDays = 3, asOf) =>
+    USE_MOCK
+      ? mock(timeline)
+      : request(`/api/analysis/${keywordId}/timeline?prepDays=${clampPrep(prepDays)}${asOf ? `&asOf=${asOf}` : ""}`),
   // V2: 오늘 뜨는 상품 피드. 피드가 하나도 없으면 503 DATA_NOT_READY, 그날 피드가 비면 200 + items: []
   getFeed: (asOf) => (USE_MOCK ? mock(feed) : request(`/api/feed${asOf ? `?asOf=${asOf}` : ""}`)),
   // V2: 소싱 도우미. keywordId(시즌 상품) 또는 productKey(피드 상품) 중 정확히 하나만 넣는다. 안내가 아직 없으면 503
