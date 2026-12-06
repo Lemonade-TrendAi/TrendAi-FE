@@ -37,32 +37,35 @@ const SLIDES = [
   },
   {
     tag: "발주 판정",
-    title: "지금 발주할지,\n지켜볼지 알려줘요",
-    desc: "트렌드 단계와 리드타임을 함께 계산해서 세 가지 중 하나로 판정해요.",
+    title: "발주해도 되는지\n판정해 드려요",
+    desc: "공급 방식별로 도착할 때쯤의 수요를 예측해서 가능·위험·늦음으로 알려줘요.",
     bg: "linear-gradient(135deg, #2a2a2a, #111111)",
     dark: true,
     visual: (
       <div className="flex flex-col items-start gap-3">
-        <Pill color="#2f9e63">지금 발주</Pill>
-        <Pill color="#e0a21b">지켜보기</Pill>
-        <Pill color="#e5484d">너무 늦음</Pill>
+        <Pill color="#2f9e63">가능</Pill>
+        <Pill color="#e0a21b">위험</Pill>
+        <Pill color="#e5484d">늦음</Pill>
       </div>
     ),
   },
   {
-    tag: "판매 일정",
-    title: "언제 풀고 언제 접을지\n일정표로 보여줘요",
-    desc: "발주 가능한 상품은 입고부터 판매 마무리까지 단계별 일정을 제안해요.",
+    tag: "오늘 뜨는 상품",
+    title: "오늘 뜨는 상품을\n매일 찾아드려요",
+    desc: "유튜브 상품 영상에서 새로 반응이 오른 후보를 순위로 보여주고, 왜 뜨는지 근거도 함께 알려줘요.",
     bg: "linear-gradient(135deg, #ededed, #d6d6d6)",
     dark: false,
     visual: (
       <div className="flex w-full flex-col gap-3">
         {[
-          ["w-[45%]", "ml-0", "#111111"],
-          ["w-[55%]", "ml-[20%]", "#555555"],
-          ["w-[40%]", "ml-[50%]", "#999999"],
-        ].map(([w, ml, c], i) => (
-          <div key={i} className={`h-9 rounded-full ${w} ${ml}`} style={{ background: c }} />
+          ["1", "w-[85%]", "#111111"],
+          ["2", "w-[65%]", "#555555"],
+          ["3", "w-[45%]", "#999999"],
+        ].map(([n, w, c]) => (
+          <div key={n} className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#111111] text-sm font-bold text-white">{n}</span>
+            <div className={`h-9 rounded-full ${w}`} style={{ background: c }} />
+          </div>
         ))}
       </div>
     ),

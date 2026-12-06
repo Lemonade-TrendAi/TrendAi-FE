@@ -13,6 +13,12 @@ const LEGACY_JUDGMENT = { ORDER_NOW: "AVAILABLE", WATCH: "RISKY", TOO_LATE: "LAT
 
 const JUDGMENT_ORDER = { AVAILABLE: 0, RISKY: 1, UNKNOWN: 2, LATE: 3, NOT_ALLOWED: 4 };
 
+// 서버가 앞으로 EARLY 같은 새 판정 값을 추가해도 화면이 깨지지 않게, 모르는 값은 판정 불가(UNKNOWN)로 읽는다
+export const normalizeJudgment = (value) => {
+  const v = LEGACY_JUDGMENT[value] ?? value;
+  return Object.hasOwn(JUDGMENT_ORDER, v) ? v : "UNKNOWN";
+};
+
 // 쓸 수 없는 이유(unavailableReason)별 안내
 const NOT_ALLOWED_NOTE = {
   AIR_BANNED: AIR_BANNED_MESSAGE,
@@ -20,7 +26,7 @@ const NOT_ALLOWED_NOTE = {
   SOURCING_LIMIT: "소싱 조건상 이 공급 방식은 쓸 수 없어요.",
 };
 
-const judgmentOf = (option) => LEGACY_JUDGMENT[option?.judgment] ?? option?.judgment ?? "UNKNOWN";
+const judgmentOf = (option) => normalizeJudgment(option?.judgment);
 
 // 내 발주 설정으로 상품 하나를 읽는다. 서버가 준 공급 방식 3개(supplyOptions) 중 내가 고른 것을 찾는다.
 //  - 준비 기간(prepDays)은 서버가 요청 때 이미 반영했다 (바뀌면 다시 불러온다)
@@ -113,7 +119,7 @@ export const matchesJudgmentFilter = (judgment, filter) =>
 export function sortRows(rows, sortKey) {
   const copy = [...rows];
   if (sortKey === "judgment") {
-    return copy.sort((a, b) => JUDGMENT_ORDER[a.ev.judgment] - JUDGMENT_ORDER[b.ev.judgment]);
+    return copy.sort((a, b) => JUDGMENT_ORDER[normalizeJudgment(a.ev.judgment)] - JUDGMENT_ORDER[normalizeJudgment(b.ev.judgment)]);
   }
   if (sortKey === "peak") {
     const key = (r) => (r.ev.used === null || r.ev.used < 0 ? Infinity : r.ev.used);

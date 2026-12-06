@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BOARD_VERDICT_STYLE, STAGE_CHIP } from "@/constants/board";
+import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import { peakText, verdictOf } from "@/utils/boardRules";
 import { formatChange } from "@/utils/format";
 
@@ -7,7 +7,6 @@ import { formatChange } from "@/utils/format";
 // serverLineOk: 내 설정이 서버 계산 기준과 같아서 서버가 준 안내 문장(summaryLine)을 그대로 써도 될 때
 export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
   const verdict = verdictOf(ev);
-  const stage = STAGE_CHIP[item.stage] ?? { label: item.stage ?? "-", className: "bg-bd-sat-bg text-bd-sat" };
   const rate = item.scoreChangeRate;
   const up = (rate ?? 0) >= 0;
 
@@ -16,7 +15,7 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : verdict.note;
 
   return (
-    <article className="relative flex h-[380px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <article className="relative flex h-[333px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative h-6">
         <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
           {item.category}
@@ -32,15 +31,6 @@ export default function CandidateCard({ item, ev, serverLineOk, onRemove }) {
       </div>
 
       <h3 className="mt-[9px] truncate text-2xl leading-[37px] font-bold text-bd-ink">{item.name}</h3>
-
-      <div className="mt-[11px] flex h-9 items-center justify-between rounded-md bg-bd-field px-3">
-        <span className="text-xs leading-[19px] text-bd-faint">현재 단계</span>
-        <span
-          className={`flex h-6 w-[78px] items-center justify-center rounded-[5px] text-[11px] leading-[17px] font-bold ${stage.className}`}
-        >
-          {stage.label}
-        </span>
-      </div>
 
       <p className="mt-4 text-xs leading-[19px] text-bd-faint">트렌드 지수</p>
       <div className="-mt-px grid grid-cols-[211px_1fr] items-center">

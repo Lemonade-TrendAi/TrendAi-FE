@@ -1,11 +1,9 @@
 import Card from "@/components/common/Card";
 import Skeleton from "@/components/common/Skeleton";
-import Sparkline from "@/components/common/Sparkline";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
-import { formatChange } from "@/utils/format";
 
-// 키워드 이름 + 현재 단계 + 오른쪽 트렌드 지수 박스(최근 7일 그래프)
-// loading: 불러오는 중. 글자(라벨)는 그대로 두고 카테고리/단계/점수 같은 값만 회색 블록으로 비운다.
+// 키워드 이름 + 카테고리 + 상품 이미지
+// loading: 불러오는 중. 카테고리 같은 값만 회색 블록으로 비운다.
 // name: 로딩 중에 알고 있는 상품 이름 (없으면 이름 자리도 회색 블록)
 export default function KeywordHeader({ analysis, loading = false, name: knownName, keywordId }) {
   const image = PRODUCT_IMAGES[keywordId];
@@ -25,20 +23,11 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
             {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
           </div>
         </div>
-
-        <div className="relative flex w-[325px] shrink-0 flex-col justify-center rounded-xl bg-surface-soft px-7 py-[17px]">
-          <p className="text-xs leading-[1.5] text-ink-5">트렌드 지수</p>
-          <Skeleton className="my-[10px] h-10 w-24 rounded-md" />
-          <Skeleton className="mt-[13px] h-3.5 w-[130px] rounded" />
-          <Skeleton className="absolute top-1/2 right-7 h-[27px] w-20 -translate-y-1/2 rounded-md" />
-        </div>
       </Card>
     );
   }
 
-  const { name, category, trendScore, scoreChangeRate, trendScoreHistory } = analysis;
-  const up = (scoreChangeRate ?? 0) >= 0;
-  const scores = (trendScoreHistory?.scores ?? []).slice(-7);
+  const { name, category } = analysis;
 
   return (
     <Card className="flex justify-between p-[23px] overflow-x-auto">
@@ -54,22 +43,6 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
           </div>
           {image && <img src={image} alt="" className="mt-5 h-[160px] w-auto max-w-[360px] object-contain" />}
         </div>
-      </div>
-
-      <div className="relative flex w-[325px] shrink-0 flex-col justify-center rounded-xl bg-surface-soft px-7 py-[17px]">
-        <p className="text-xs leading-[1.5] text-ink-5">트렌드 지수</p>
-        <p className="flex items-baseline gap-2">
-          <span className="text-[40px] leading-[1.5] font-bold text-primary">{trendScore ?? "-"}</span>
-          <span className="text-xl leading-[1.5] text-ink-2">점</span>
-        </p>
-        {scoreChangeRate != null && (
-          <p className={`mt-[9px] text-[13px] leading-[1.5] ${up ? "text-rise" : "text-fall"}`}>
-            {formatChange(scoreChangeRate)} (전일 대비)
-          </p>
-        )}
-        {scores.length >= 2 && scores.every((v) => v != null) && (
-          <Sparkline data={scores} trend={up ? "up" : "down"} height={27} className="absolute top-1/2 right-7 -translate-y-1/2" />
-        )}
       </div>
     </Card>
   );

@@ -9,15 +9,15 @@
 
 ## 화면 구조 (3페이지)
 1. **검색** — 자연어 문장 입력 (예: "배터리 손선풍기를 1688에서 구매하고 싶어")
-2. **결과 (판정 보드)** — 상품 × 공급 방식 그리드 (최대 10개 비교), 판정(ORDER_NOW/WATCH/TOO_LATE)
-3. **상세 분석** — 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
+2. **결과 (판정 보드)** — 상품 × 공급 방식 그리드 (최대 10개 비교), 판정(`AVAILABLE`/`RISKY`/`LATE`/`UNKNOWN`/`NOT_ALLOWED`, 아래 "V2 API" 섹션 참고. 화면 문구는 "가능/위험/늦음/판정 불가/쓸 수 없음")
+3. **상세 분석** — 수요 곡선(⑬ 타임라인), 채널별 신호, 판단 근거 (트렌드 지수는 더 이상 안 씀, 아래 참고)
 
 설정 페이지 없음. 문장에서 추출 안 된 값만 모달로 보완.
 
 ## 핵심 UX
 - AI가 문장에서 추출한 요소를 타입별 칩으로 표시 (클릭하여 변경 가능)
   - 상품(파랑) / 속성(노랑) / 공급처(초록) / 기본값(회색)
-- 판정 3종: ORDER_NOW(초록), WATCH(노랑), TOO_LATE(빨강)
+- 판정 5종(V2): `AVAILABLE`(가능, 초록) / `RISKY`(위험, 노랑) / `LATE`(늦음, 빨강) / `UNKNOWN`(판정 불가, 회색) / `NOT_ALLOWED`(쓸 수 없음, 회색). `confidence`(SURE/UNSURE)에 따라 "가능(확실)"/"가능 — 늦어질 수 있음" 등으로 문구가 더 세분화됨
 - 과거 시점 재현 모드 지원 (`?asOf=YYYY-MM-DD` 쿼리 파라미터)
 
 ## 데이터 흐름 및 연동 환경
@@ -64,9 +64,19 @@
 ### 시연 전 주의사항 (석현 12/6 공지, EC2 PR #12~14 배포 확인)
 - **`#3·#6·#17·#26·#38·#39·#40`번 상품은 데이터가 적어서 판정이 항상 `UNKNOWN`("판정 불가")** — 버그 아님, 정상 동작
 - **시연·테스트에 쓰기 좋은 상품**: `#49`(다이어리), `#35`(온열 안대), `#44`(졸업 풍선), `#48`(산타 코스튬) — 화면이 자연스러움
-- **당분간 피할 상품**: `#43`(바람막이), `#45`(피크닉 매트), `#46`(크리스마스트리), `#47`(크리스마스 전구) — 단계·판정이 반대로 나오는 BE 쪽 버그
+- **당분간 피할 상품**: `#43`(바람막이), `#45`(피크닉 매트), `#46`(크리스마스트리), `#47`(크리스마스 전구) — 단계·판정이 반대로 나오는 BE 쪽 버그. **원인(2026-12-06 BE 확인)**: `stage`는 옛 V1(`judgment_daily`) 계산, `judgment`는 새 V2 수요곡선 계산이라 서로 독립된 모델인데, 이 상품들은 둘의 결론이 안 맞음 (예: `#46/#47`은 `stage: SATURATED`인데 `judgment: AVAILABLE`, `#43/#45`는 `stage: LEADING`인데 `judgment: LATE`). BE가 공지로 수정 요청 올릴 예정 — FE가 고칠 부분 아님, BE 수정 확인 후 재검증만 하면 됨
 - **`#50`(탁상달력)**: 전략(⑦) 날짜가 안 맞는 문제 있음, 병호님 수정 후 사용
 - ⚠️ **FE-BE 불일치 발견**: 위 시연 추천 상품 중 `#43~#50`은 모두 `poolRole`이 `NEXT_SEASON`/`CONTROL`이라, 지금 FE의 `VISIBLE_POOL_ROLES`(`MONITORING`/`SHOWCASE`만 허용) 필터에 걸려서 **`/detail/43` 등으로 들어가면 바로 "미지원 상품" 안내로 리다이렉트됨**. `#35`는 `MONITORING`이라 문제없음. 크리스마스 상품(#46~50)을 실제 화면 시연에 넣으려면 **이 필터를 풀어줄지(어떤 기준으로) 먼저 정해야 함** — 아직 미해결, 사용자 확인 필요
+
+### 판정 근거를 forecast_daily로 통일 (BE 요청, 2026-12-06 — **아직 미배포**, FE는 미리 방어 작업 진행)
+BE가 "한 화면에 V1(옛 규칙)과 V2(수요곡선) 판정 근거가 같이 떠서 서로 모순된다"는 문제를 확인하고(위 `#43~#47` 사례가 그 예시) 아래처럼 고치기로 함. 원칙: **판정·날짜는 forecast_daily(수요곡선)로만 내고, judgment_daily(V1) 쪽 값은 키는 남기되 값만 `null`로 내려줌.**
+- `GET /api/board`: `stage`/`trendScore`/`scoreChangeRate`/`peakDaysLeft` → `null`. `summaryLine`도 V1 `reason`으로 fallback하던 걸 빼고, 판정 불가 땐 고정 문구로 바뀜
+- `GET /api/analysis/{id}`: `stage`/`stageReason`/`trendScore`/`scoreChangeRate`/`scoreComposition`/`trendScoreHistory`/`peakDaysLeft` → `null`. `keyDates.expectedPeakDate`/`recommendedSaleStart` → `null` (`orderDeadline`은 그대로). `judgmentReasons` 3번째 줄도 V1 `reason` fallback 제거
+- `GET /api/analysis/{id}/strategy`: 12/5 팀 합의("AI 판매 전략 빼고 피드→소싱 도우미 순")대로 **항상 `status: UNAVAILABLE`** (엔드포인트는 남음)
+- `GET /api/trending/top6`: `stage` → `null` (증가율 순위 자체는 관측값이라 그대로)
+- `supplyOptions`/`keyDates.orderDeadline`/`⑬ /timeline` 응답은 **이번 변경 대상 아님**, 그대로 유지
+- `dataAsOf` 관련은 열린 PR #15(`fix/data-as-of`)와 겹침. 판정 값에 `EARLY`(아직 시즌 전) 같은 게 나중에 추가될 수 있음 — **모르는 판정 값이 와도 에러 안 나게 방어만 해두면 됨**
+- **FE 할 일(진행 중)**: ①`StageCurveCard`(단계 카드) — `stage` null이면 숨김, ②`TrendScoreChart` — DetailPage에서 완전 제거(컴포넌트 삭제), ③`OrderSummary`의 "예상 정점까지 남은 일수" 칸 — 숨길지 안내 문구 유지할지 레이아웃 시안 필요, ④`StrategyAdvice`(AI 전략 카드) — 항상 UNAVAILABLE이니 빈 상태 안내 대신 카드째 숨김, ⑤`GuidePage.jsx` 트렌드 지수/수요 4단계 설명을 가능/위험/늦음 체계 설명으로 재작성, ⑥`StrategyCarousel.jsx`(홈 캐러셀)의 "지금 발주/지켜보기/너무 늦음" 알약과 "판매 일정" 슬라이드(AI 전략 기능 광고) 교체
 
 ## 프로젝트 구조
 - `mock/` — JSON 샘플 9개 (백엔드 응답 예시, 프론트 개발용)
@@ -114,7 +124,7 @@
 - `SHOWCASE`(시연 대표, 3개): 2 후드 경량패딩 / 6 발열조끼 / 10 퍼 머플러
 - `MONITORING`(시즌 모니터링, 22개): 16~37번 (귀마개·터치장갑·수면양말·핫팩·USB 미니 가습기 등)
 - 나머지 20개(`BACKTEST` 7 / `NEXT_SEASON` 8 / `CONTROL` 5)는 연구·대조군이라 화면 노출 안 함
-- 트렌드 지수는 전부 `null` (공식 미확정). `/trending`(TOP6)은 실서버가 지원 안 하는 상품을 섞어 줘서, BE가 고쳐주기 전까지 `mock/trending-top6.json`(지원 상품 6개로 재구성)을 임시로 고정해서 씀 (`src/api/index.js`의 `getTrendingTop6`)
+- 트렌드 지수는 전부 `null` (안 쓰기로 확정, 위 참고). `/trending`(TOP6)은 실서버가 지원 안 하는 상품을 섞어 줘서, BE가 고쳐주기 전까지 `mock/trending-top6.json`(지원 상품 6개로 재구성)을 임시로 고정해서 씀 (`src/api/index.js`의 `getTrendingTop6`, 2026-12-06 기준 아직 안 고쳐짐)
 
 ## 작업 규칙
 - Figma 링크 → 디자인 분석 → 코드 작성

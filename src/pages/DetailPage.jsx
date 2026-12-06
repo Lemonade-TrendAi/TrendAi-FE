@@ -10,7 +10,6 @@ import OrderSummary from "@/components/detail/OrderSummary";
 import DemandTimeline from "@/components/detail/DemandTimeline";
 import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
-import TrendScoreChart from "@/components/detail/TrendScoreChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import StrategyAdvice from "@/components/detail/StrategyAdvice";
 import ReviewVideos from "@/components/detail/ReviewVideos";
@@ -156,20 +155,17 @@ export default function DetailPage() {
           <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
           <OrderSettingsCard />
         </div>
-        <StageCurveCard stage={analysis?.stage} />
+        {/* 단계(stage)는 옛 판정 값이라 null로 올 수 있다 → 값이 없으면 카드를 아예 숨긴다 */}
+        {analysis?.stage && <StageCurveCard stage={analysis.stage} />}
         <OrderSummary analysis={analysis} loading={loading} />
         <DemandTimeline keywordId={productId} asOf={asOf} />
         <SourcingGuide keywordId={productId} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
-        <TrendScoreChart
-          history={analysis?.trendScoreHistory}
-          composition={analysis?.scoreComposition}
-          loading={loading}
-        />
         {(loading || analysis.judgmentReasons?.length > 0) && (
           <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
         )}
-        <StrategyAdvice strategy={data?.strategy} loading={loading} />
+        {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
+        {!loading && data.strategy && data.strategy.status !== "UNAVAILABLE" && <StrategyAdvice strategy={data.strategy} />}
       </div>
       {/* 리뷰 영상은 이미지로 저장/인쇄 대상에서 제외한다 (리포트 공유용으로는 불필요) */}
       <div className="print:hidden">
