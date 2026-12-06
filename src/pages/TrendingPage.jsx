@@ -19,17 +19,6 @@ const MAX_PAGES = 3;
 const thumbnail = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
 // ── 상품 카드 ─────────────────────────────────────────────
-function ChangeRate({ rate }) {
-  if (rate == null) return null; // 서버가 아직 변화율을 못 구했을 때(null)는 숨긴다
-  const up = rate >= 0;
-  return (
-    <span className={`ml-auto text-[13px] leading-5 font-bold ${up ? "text-rise" : "text-fall"}`}>
-      {up ? "↗ +" : "↘ "}
-      {rate}%
-    </span>
-  );
-}
-
 // 상품 이미지 영역: 대표 유튜브 영상 썸네일(16:9). 영상이 없으면 연한 회색 박스 + 카테고리 아이콘
 function ProductImage({ item }) {
   if (item.videoId) {
@@ -63,11 +52,6 @@ function ProductCard({ item, saved, onToggle }) {
       <div>
         <ProductImage item={item} />
         <RankBadge rank={item.rank} delta={item.rankDelta} />
-        {item.scoreChangeRate != null && (
-          <div className="mt-3 flex items-center">
-            <ChangeRate rate={item.scoreChangeRate} />
-          </div>
-        )}
         <div className="mt-3 flex items-center justify-between gap-2">
           <h3 className="text-lg leading-[27px] font-bold text-ink-1">{item.name}</h3>
           {/* 카드 전체를 덮는 상세 링크(after) 위에 올려서 아이콘만 따로 눌린다 */}

@@ -15,8 +15,3 @@ export function formatViews(count) {
   if (count >= 10000) return `${(count / 10000).toFixed(1)}만회`;
   return `${count.toLocaleString("ko-KR")}회`;
 }
-
-// 등락 표시용: 24.8 → "↗ +24.8%", -8.2 → "↘ -8.2%"
-export function formatChange(rate) {
-  return `${rate >= 0 ? "↗ +" : "↘ "}${rate}%`;
-}
