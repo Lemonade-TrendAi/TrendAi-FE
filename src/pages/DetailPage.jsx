@@ -5,9 +5,10 @@ import ErrorStateCard from "@/components/ErrorStateCard";
 import ExportControls from "@/components/detail/ExportControls";
 import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSettingsCard from "@/components/detail/OrderSettingsCard";
-import StageCurveCard from "@/components/detail/StageCurveCard";
 import OrderSummary from "@/components/detail/OrderSummary";
 import DemandTimeline from "@/components/detail/DemandTimeline";
+import SupplyCompare from "@/components/detail/SupplyCompare";
+import VerdictBanner from "@/components/detail/VerdictBanner";
 import SourcingGuide from "@/components/detail/SourcingGuide";
 import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
@@ -15,6 +16,7 @@ import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useOrderSettings } from "@/contexts/OrderSettingsContext";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useSupportedKeywords from "@/hooks/useSupportedKeywords";
+import useTimeline from "@/hooks/useTimeline";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
@@ -34,6 +36,8 @@ export default function DetailPage() {
   const { list: supportedList, error: listError } = useSupportedKeywords();
   const supported = supportedList ? supportedList.some((k) => k.keywordId === productId) : false;
   const supportedKnown = supportedList !== null || listError !== null;
+  // 발주 타임라인: 결론 배너·공급 방식 비교·수요 곡선이 같이 쓴다 (지원 상품일 때만 불러온다)
+  const timeline = useTimeline(supported ? productId : null, settings.prepDays, asOf);
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
@@ -126,6 +130,7 @@ export default function DetailPage() {
   // 데이터가 오기 전에는 같은 자리에 회색 블록(스켈레톤)을 그린다. 제목/라벨 같은 글자는 그대로 보인다.
   const loading = !data;
   const analysis = data?.analysis;
+  const showReasons = loading || analysis.judgmentReasons?.length > 0;
 
   return (
     <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
@@ -148,20 +153,22 @@ export default function DetailPage() {
       )}
 
       <div ref={exportRef} className="flex flex-col gap-4">
+        <VerdictBanner analysis={analysis} timeline={timeline} loading={loading} />
         {/* 왼쪽: 상품 이름 카드, 오른쪽: 공급 방식·판매 준비 기간 카드 (좁은 화면에서는 위아래로) */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} />
           <OrderSettingsCard />
         </div>
-        {/* 단계(stage)는 옛 판정 값이라 null로 올 수 있다 → 값이 없으면 카드를 아예 숨긴다 */}
-        {analysis?.stage && <StageCurveCard stage={analysis.stage} />}
+        {/* 단계(stage)는 옛 판정(V1) 값이라 지금 판정(V2, 곡선)과 다른 모델이라 모순될 수 있어 아예 안 보여준다 */}
         <OrderSummary analysis={analysis} loading={loading} />
-        <DemandTimeline keywordId={productId} asOf={asOf} />
-        <SourcingGuide keywordId={productId} />
+        <SupplyCompare analysis={analysis} timeline={timeline} />
+        <DemandTimeline timeline={timeline} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
-        {(loading || analysis.judgmentReasons?.length > 0) && (
-          <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />
-        )}
+        {/* 소싱 도우미와 판단 근거는 나란히 (판단 근거가 없으면 소싱 도우미가 전체 폭) */}
+        <div className={`grid grid-cols-1 items-start gap-4 ${showReasons ? "lg:grid-cols-2" : ""}`}>
+          <SourcingGuide keywordId={productId} />
+          {showReasons && <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />}
+        </div>
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
       </div>
       {/* 리뷰 영상은 이미지로 저장/인쇄 대상에서 제외한다 (리포트 공유용으로는 불필요) */}

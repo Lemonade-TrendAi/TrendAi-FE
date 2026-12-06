@@ -1,13 +1,8 @@
-import { useEffect, useState } from "react";
-import { api } from "@/api";
+import { useState } from "react";
 import Card from "@/components/common/Card";
 import LineChart from "@/components/common/LineChart";
 import SectionTitle from "@/components/common/SectionTitle";
 import Skeleton, { ChartSkeleton } from "@/components/common/Skeleton";
-import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
-import { VERDICT_STYLE } from "@/constants/ui";
-import { useOrderSettings } from "@/contexts/OrderSettingsContext";
-import { verdictOf } from "@/utils/boardRules";
 import { formatMonthDay, tickIndices } from "@/utils/format";
 
 // 그래프 안쪽 좌표 (TrendScoreChart와 같은 틀)
@@ -20,33 +15,13 @@ const COLOR = {
   risk: "#dc2626", // 위험 기준선: 빨강
   deadline: "#ea580c", // 도착 마감: 주황
 };
-const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? type;
-
-// 발주 타임라인 (V2 ⑬ /api/analysis/{id}/timeline):
-//  앞으로 56일 수요 곡선(정점 대비) + 도착 마감("언제까지 도착하면 팔 수 있나") + 공급 방식별 도착일·판정.
+// 발주 타임라인 (V2 ⑬ /api/analysis/{id}/timeline): 앞으로 56일 수요 곡선(정점 대비) + 도착 마감("언제까지 도착하면 팔 수 있나").
+//  공급 방식별 도착일·판정은 SupplyCompare 카드가 보여 준다. 응답은 useTimeline이 한 번 불러와 같이 쓴다.
 //  곡선을 못 만드는 상품(judgeable false)은 그래프 대신 안내 문구만 보여 준다.
 //  준비 기간은 서버가 판정에 반영하므로 바뀌면 다시 불러온다. 실패해도 상세 페이지 전체는 막지 않는다.
-export default function DemandTimeline({ keywordId, asOf }) {
-  const { settings } = useOrderSettings();
-  const [data, setData] = useState(null);
-  const [state, setState] = useState("loading"); // loading | done | error
+export default function DemandTimeline({ timeline }) {
+  const { data, state } = timeline; // state: loading | done | error (useTimeline)
   const [active, setActive] = useState(null); // 범례에서 마우스를 올린 선 (q50 | range | go | risk | deadline) → 그래프에서 강조
-
-  useEffect(() => {
-    let alive = true;
-    setState("loading");
-    api
-      .getTimeline(keywordId, settings.prepDays, asOf)
-      .then((d) => {
-        if (!alive) return;
-        setData(d);
-        setState("done");
-      })
-      .catch(() => alive && setState("error"));
-    return () => {
-      alive = false;
-    };
-  }, [keywordId, settings.prepDays, asOf]);
 
   const title = (
     <SectionTitle title="발주 타임라인" description="앞으로 56일 수요 곡선과, 언제까지 도착해야 팔 수 있는지 보여줘요." />
@@ -70,7 +45,7 @@ export default function DemandTimeline({ keywordId, asOf }) {
     );
   }
 
-  const { curve, deadline, thresholds, options = [] } = data;
+  const { curve, deadline, thresholds } = data;
   const showCurve = data.judgeable && curve?.dates?.length > 0 && curve?.q50?.length > 0;
 
   return (
@@ -85,34 +60,6 @@ export default function DemandTimeline({ keywordId, asOf }) {
           <CurveChart curve={curve} thresholds={thresholds} goDate={deadline?.goDate} active={active} />
           <Legend hasRange={Array.isArray(curve.q10) || Array.isArray(curve.q90)} hasDeadline={curve.dates.includes(deadline?.goDate)} active={active} onActive={setActive} />
         </>
-      )}
-
-      {options.length > 0 && (
-        <table className="mt-5 w-full border-t border-divider text-left text-sm">
-          <thead>
-            <tr className="text-xs text-ink-5">
-              <th className="py-2.5 pr-3 font-normal">공급 방식</th>
-              <th className="py-2.5 pr-3 font-normal">오늘 주문하면 판매 시작</th>
-              <th className="py-2.5 font-normal">판정</th>
-            </tr>
-          </thead>
-          <tbody>
-            {options.map((o) => {
-              const verdict = verdictOf(o);
-              const style = VERDICT_STYLE[o.judgment] ?? VERDICT_STYLE.UNKNOWN;
-              return (
-                <tr key={o.supplyType} className="border-t border-divider">
-                  <td className="py-3 pr-3 font-bold text-ink-2">{labelOf(o.supplyType)}</td>
-                  <td className="py-3 pr-3 text-ink-3">{o.arrivalDate ? formatMonthDay(o.arrivalDate) : "-"}</td>
-                  <td className="py-3">
-                    <span className={`inline-block rounded-md px-2.5 py-1 text-[13px] font-bold ${style.boxClassName}`}>{verdict.label}</span>
-                    {o.judgment === "NOT_ALLOWED" && <span className="ml-2 text-xs text-ink-5">{verdict.note}</span>}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       )}
     </Card>
   );
