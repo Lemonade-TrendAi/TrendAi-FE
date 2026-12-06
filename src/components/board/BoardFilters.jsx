@@ -10,7 +10,6 @@ export default function BoardFilters({
   categories,
   category,
   onCategory,
-  showSort = true,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -52,52 +51,50 @@ export default function BoardFilters({
           })}
         </div>
 
-        {showSort && (
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-haspopup="listbox"
-              aria-expanded={menuOpen}
-              className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-surface p-2.5 text-left whitespace-nowrap"
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="listbox"
+            aria-expanded={menuOpen}
+            className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-surface p-2.5 text-left whitespace-nowrap"
+          >
+            <span className="text-[13px] leading-5 font-medium text-bd-sub">{sortLabel}</span>
+            <svg
+              viewBox="0 0 16 16"
+              className={`size-4 shrink-0 text-bd-faint transition-transform ${menuOpen ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
             >
-              <span className="text-[13px] leading-5 font-medium text-bd-sub">{sortLabel}</span>
-              <svg
-                viewBox="0 0 16 16"
-                className={`size-4 shrink-0 text-bd-faint transition-transform ${menuOpen ? "rotate-180" : ""}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
-              </svg>
-            </button>
-            {menuOpen && (
-              <ul
-                role="listbox"
-                className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-[10px] border border-bd-line bg-surface px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
-              >
-                {SORT_OPTIONS.map(({ key, label }) => (
-                  <li key={key} role="option" aria-selected={key === sortKey}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSort(key);
-                        setMenuOpen(false);
-                      }}
-                      className={`h-11 w-full cursor-pointer rounded-md px-3 text-left text-[13px] leading-5 font-medium text-bd-sub hover:bg-bd-field ${
-                        key === sortKey ? "bg-bd-field font-bold" : ""
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
+            </svg>
+          </button>
+          {menuOpen && (
+            <ul
+              role="listbox"
+              className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-[10px] border border-bd-line bg-surface px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
+            >
+              {SORT_OPTIONS.map(({ key, label }) => (
+                <li key={key} role="option" aria-selected={key === sortKey}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSort(key);
+                      setMenuOpen(false);
+                    }}
+                    className={`h-11 w-full cursor-pointer rounded-md px-3 text-left text-[13px] leading-5 font-medium text-bd-sub hover:bg-bd-field ${
+                      key === sortKey ? "bg-bd-field font-bold" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
