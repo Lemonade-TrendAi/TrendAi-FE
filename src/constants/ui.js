@@ -34,11 +34,14 @@ export const SUPPLY_COLOR = {
   SEA: { bar: "bg-supply-sea", text: "text-supply-sea" },
 };
 
-// 상세 분석의 "발주 판단" 박스 색: 곡선 판정 5가지. 글자(라벨/안내)는 boardRules의 verdictOf가 정한다.
+// 상세 분석의 "발주 판단" 박스 색: 곡선 판정 5가지. 이용 가이드·관심상품 카드(BOARD_VERDICT_STYLE)와 같은 색을 쓴다.
+// 글자(라벨/안내)는 boardRules의 verdictOf가 정한다.
+const OK = { boxClassName: "bg-bd-ok-bg text-bd-ok", noteClassName: "text-bd-ok" };
+const OTHER = { boxClassName: "bg-bd-sat-bg text-bd-sat", noteClassName: "text-bd-sat" };
 export const VERDICT_STYLE = {
-  AVAILABLE: { boxClassName: "bg-tint text-primary", noteClassName: "text-primary" },
-  RISKY: { boxClassName: "bg-warn-soft text-warn", noteClassName: "text-warn" },
-  LATE: { boxClassName: "bg-danger-soft text-danger", noteClassName: "text-danger" },
-  UNKNOWN: { boxClassName: "bg-tag text-ink-4", noteClassName: "text-ink-4" },
-  NOT_ALLOWED: { boxClassName: "bg-tag text-ink-4", noteClassName: "text-ink-4" },
+  AVAILABLE: OK,
+  RISKY: { boxClassName: "bg-bd-watch-bg text-bd-watch", noteClassName: "text-bd-watch" },
+  LATE: { boxClassName: "bg-bd-late-bg text-bd-late", noteClassName: "text-bd-late" },
+  UNKNOWN: OTHER,
+  NOT_ALLOWED: OTHER,
 };
