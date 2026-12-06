@@ -6,6 +6,8 @@ import SectionTitle from "@/components/common/SectionTitle";
 import Skeleton from "@/components/common/Skeleton";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import SourcingGuide from "@/components/detail/SourcingGuide";
+import RiskSummary from "@/components/feed/RiskSummary";
+import useSourcing from "@/hooks/useSourcing";
 import { FLAG_LABEL, RELATION_LABEL, STATUS_LABEL, SignalChart } from "@/components/feed/FeedCard";
 import { formatMonthDay } from "@/utils/format";
 import feedMock from "@mock/feed.json";
@@ -15,6 +17,7 @@ import feedMock from "@mock/feed.json";
 // 피드 응답(왜 뜨는지, 확인할 점, 영상, 연관 상품)과 소싱 도우미(productKey로 조회)를 보여 준다.
 export default function FeedDetailPage() {
   const { productKey } = useParams();
+  const sourcing = useSourcing({ productKey }); // 리스크 요약과 소싱 도우미가 같이 쓴다
   const [data, setData] = useState(null); // { dataAsOf, item }
   const [status, setStatus] = useState("loading"); // loading | done | notfound | error
   const [error, setError] = useState(null);
@@ -138,6 +141,8 @@ export default function FeedDetailPage() {
         </div>
       </Card>
 
+      <RiskSummary flags={item.flags} sourcing={sourcing} />
+
       {/* 판정은 분석 번호가 있어야 서버가 계산해 준다 */}
       <div className="rounded-xl bg-surface-soft px-5 py-4">
         <p className="text-sm font-bold text-ink-2">발주 판정은 아직 지원하지 않아요</p>
@@ -165,7 +170,7 @@ export default function FeedDetailPage() {
         </Card>
       )}
 
-      <SourcingGuide productKey={item.productKey} />
+      <SourcingGuide productKey={item.productKey} sourcing={sourcing} />
 
       {related.length > 0 && (
         <Card className="px-[23px] pt-[23px] pb-6">
