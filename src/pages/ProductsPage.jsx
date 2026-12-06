@@ -172,7 +172,7 @@ export default function ProductsPage() {
           <span />
         )}
         <Link
-          to="/feed"
+          to="/trending"
           className="inline-flex h-11 items-center rounded-full bg-[#1c1c1e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-black"
         >
           급상승 순위 보기
