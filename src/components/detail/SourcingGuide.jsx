@@ -66,74 +66,106 @@ export default function SourcingGuide({ keywordId }) {
         )}
       </div>
 
-      <dl className="mt-4 flex flex-col gap-4 text-sm leading-[1.6]">
-        <div>
-          <dt className="text-xs text-ink-5">쓸 수 있는 공급 방식</dt>
-          <dd className="mt-1 flex flex-wrap gap-1.5">
-            {(data.allowedModes ?? []).map((m) => (
-              <span key={m} className="rounded-md bg-tag px-2.5 py-1 text-[13px] font-bold text-ink-2">
-                {labelOf(m)}
-              </span>
-            ))}
-            {data.delayCheck && <span className="px-1 py-1 text-[13px] text-warn">판매 시작 +α일, 확인 필요</span>}
-          </dd>
+      <div className="mt-4 flex flex-col gap-3">
+        {/* 핵심 요약: 한 줄 이유 + 참고 사항 */}
+        {(data.reason || notes.length > 0) && (
+          <Block title="요약" tone="highlight">
+            {data.reason && <p className="text-sm leading-[1.6] font-bold text-ink-1">{data.reason}</p>}
+            {notes.length > 0 && (
+              <ul className={`flex flex-col gap-1 text-[13px] leading-[1.6] text-ink-3 ${data.reason ? "mt-2" : ""}`}>
+                {notes.map((n) => (
+                  <li key={n} className="flex gap-2">
+                    <span className="mt-[9px] size-1 shrink-0 rounded-full bg-ink-5" />
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Block>
+        )}
+
+        {/* 공급 방식 + 제약을 나란히 */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Block title="쓸 수 있는 공급 방식">
+            <div className="flex flex-wrap gap-1.5">
+              {(data.allowedModes ?? []).map((m) => (
+                <span key={m} className="rounded-md bg-ink-1 px-2.5 py-1 text-[13px] font-bold text-white">
+                  {labelOf(m)}
+                </span>
+              ))}
+            </div>
+            {data.delayCheck && <p className="mt-2 text-xs leading-[1.5] text-warn">판매 시작이 +α일 늦어질 수 있어요 · 확인 필요</p>}
+          </Block>
+
+          <Block title="공급 제약">
+            {constraints.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {constraints.map((c) => (
+                  <span
+                    key={c.code}
+                    className={`rounded-md px-2.5 py-1 text-[13px] font-bold ${
+                      c.confirmed ? "bg-tag text-ink-2" : "border border-warn bg-warn-soft text-warn"
+                    }`}
+                  >
+                    {c.label}
+                    {!c.confirmed && " · 확인 필요"}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[13px] text-ink-5">알려진 제약이 없어요.</p>
+            )}
+          </Block>
         </div>
 
-        {constraints.length > 0 && (
-          <div>
-            <dt className="text-xs text-ink-5">공급 제약</dt>
-            <dd className="mt-1 flex flex-wrap gap-1.5">
-              {constraints.map((c) => (
-                <span
-                  key={c.code}
-                  className={`rounded-md px-2.5 py-1 text-[13px] font-bold ${
-                    c.confirmed ? "bg-ink-1 text-white" : "border border-warn bg-warn-soft text-warn"
-                  }`}
-                >
-                  {c.label}
-                  {!c.confirmed && " · 확인 필요"}
-                </span>
-              ))}
-            </dd>
-          </div>
-        )}
-
-        {data.reason && <p className="text-ink-2">{data.reason}</p>}
-
-        {notes.length > 0 && (
-          <ul className="list-disc pl-5 text-ink-3">
-            {notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        )}
-
         {(en.length > 0 || zh.length > 0) && (
-          <div>
-            <dt className="text-xs text-ink-5">해외 검색어</dt>
-            <dd className="mt-1 flex flex-wrap gap-1.5">
-              {[...en, ...zh].map((term) => (
-                <span key={term} className="rounded-md border border-border px-2.5 py-1 text-[13px] text-ink-2">
-                  {term}
-                </span>
-              ))}
-            </dd>
-          </div>
+          <Block title="해외 검색어">
+            <div className="flex flex-col gap-2">
+              {en.length > 0 && <TermRow label="영어" terms={en} />}
+              {zh.length > 0 && <TermRow label="중국어" terms={zh} />}
+            </div>
+          </Block>
         )}
 
         {checklist.length > 0 && (
-          <div>
-            <dt className="text-xs text-ink-5">공급처에 확인할 것</dt>
-            <dd className="mt-1">
-              <ul className="list-disc pl-5 text-ink-2">
-                {checklist.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
+          <Block title="공급처에 확인할 것">
+            <ul className="flex flex-col gap-2">
+              {checklist.map((c) => (
+                <li key={c} className="flex items-start gap-2.5 text-[13px] leading-[1.6] text-ink-2">
+                  <span className="mt-[3px] size-4 shrink-0 rounded border border-ink-6 bg-surface" aria-hidden="true" />
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </Block>
         )}
-      </dl>
+      </div>
     </Card>
+  );
+}
+
+// 소싱 도우미 안의 한 칸: 작은 제목 + 내용. tone="highlight"면 조금 진한 회색 바탕으로 눈에 띄게 한다.
+function Block({ title, tone, children }) {
+  return (
+    <section className={`rounded-xl px-4 py-3.5 ${tone === "highlight" ? "bg-tint" : "bg-surface-soft"}`}>
+      <h3 className="mb-2 text-xs font-bold text-ink-4">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+// 검색어 한 줄: 언어 라벨 + 검색어 칩들
+function TermRow({ label, terms }) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="mt-1 w-[44px] shrink-0 text-[11px] text-ink-5">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {terms.map((term) => (
+          <span key={term} className="rounded-md border border-border bg-surface px-2.5 py-1 text-[13px] text-ink-2">
+            {term}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

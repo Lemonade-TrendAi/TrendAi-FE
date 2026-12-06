@@ -151,11 +151,9 @@ export default function DetailPage() {
         <SupplyCompare analysis={analysis} timeline={timeline} />
         <DemandTimeline timeline={timeline} />
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
-        {/* 소싱 도우미와 판단 근거는 나란히 (판단 근거가 없으면 소싱 도우미가 전체 폭) */}
-        <div className={`grid grid-cols-1 items-start gap-4 ${showReasons ? "lg:grid-cols-2" : ""}`}>
-          <SourcingGuide keywordId={productId} />
-          {showReasons && <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />}
-        </div>
+        {/* 판단 근거 요약(짧음)을 위에, 소싱 도우미(긴 카드)를 아래에 전체 폭으로 쌓는다. 나란히 두면 짧은 카드 아래가 비어 보인다 */}
+        {showReasons && <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />}
+        <SourcingGuide keywordId={productId} />
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
       </div>
       <ReviewVideos videos={data?.videos} loading={loading} />
