@@ -1,5 +1,4 @@
 import Card from "@/components/common/Card";
-import PageHeader from "@/components/common/PageHeader";
 import SectionTitle from "@/components/common/SectionTitle";
 import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import { verdictOf } from "@/utils/boardRules";
@@ -20,9 +19,7 @@ const VERDICTS = [
 export default function GuidePage() {
   return (
     <>
-      <PageHeader pageName="이용 가이드" hideSummary />
-
-      <div className="mt-14">
+      <div>
         <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">제때 이용 가이드</h1>
         <p className="mt-[5px] text-[13px] leading-5 text-ink-5">발주 판정을 읽는 법을 정리했어요.</p>
       </div>
