@@ -8,13 +8,12 @@ import useCandidateSave from "@/hooks/useCandidateSave";
 import Skeleton from "@/components/common/Skeleton";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
+import { growthOf, rankByGrowth } from "@/utils/trendRank";
 
-// 한 페이지에 9개씩(3x3), 최대 3페이지(27칸). 앞쪽 6개는 아래 TOP_IDS(고정)이고 나머지는 노출 대상 상품을 id 순으로 채운다.
+// 한 페이지에 9개씩(3x3), 최대 3페이지(27칸). 노출 대상 상품을 급상승 순위(최근 증가 비율 평균, utils/trendRank.js)대로 채운다.
 // 데이터를 못 불러오거나 상품이 모자라면 그 칸은 "준비 중" 자리 카드로 보여준다.
 const PAGE_SIZE = 9;
 const MAX_PAGES = 3;
-// 핫팩 · 발열조끼 · USB 미니 가습기 · 후드 경량패딩 · 퍼 머플러 · 무드등
-const TOP_IDS = [21, 6, 26, 2, 10, 29];
 
 // 유튜브 썸네일 주소 (영상 id만 있으면 된다)
 const thumbnail = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
@@ -43,11 +42,27 @@ function ProductImage({ item }) {
   );
 }
 
+// 순위 + 어제 대비 단계 변화: "1  ▲ +2" / "4  ▼ -1" / "6  -"(그대로). 어제 기록이 없으면 순위만 보여준다.
+function RankBadge({ rank, delta }) {
+  if (rank == null) return null;
+  let change = null;
+  if (delta > 0) change = <span className="text-[13px] font-bold text-rise">▲ +{delta}</span>;
+  else if (delta < 0) change = <span className="text-[13px] font-bold text-fall">▼ {delta}</span>;
+  else if (delta === 0) change = <span className="text-[13px] text-ink-6">-</span>;
+  return (
+    <div className="mt-3 flex items-baseline gap-2.5">
+      <span className="text-2xl leading-none font-bold text-ink-1">{rank}</span>
+      {change}
+    </div>
+  );
+}
+
 function ProductCard({ item, saved, onToggle }) {
   return (
     <article className="relative flex h-auto cursor-pointer flex-col justify-between rounded-xl bg-surface px-5 pt-5 pb-[17px] drop-shadow-[0px_1px_1.5px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div>
         <ProductImage item={item} />
+        <RankBadge rank={item.rank} delta={item.rankDelta} />
         {item.scoreChangeRate != null && (
           <div className="mt-3 flex items-center">
             <ChangeRate rate={item.scoreChangeRate} />
@@ -152,6 +167,7 @@ export default function TrendingPage() {
   const [ids, setIds] = useState(null); // 전체 칸에 들어갈 상품 id (최대 27개)
   const [, bump] = useState(0); // 캐시가 채워지면 다시 그리기 위한 신호
   const cache = useRef(new Map()); // 상품 id → 카드 데이터 (한 번 불러온 페이지는 다시 안 부른다)
+  const rankInfo = useRef(new Map()); // 상품 id → { rank, delta } (급상승 순위와 어제 대비 변화)
   const [status, setStatus] = useState("loading");
   const [reloadKey, setReloadKey] = useState(0); // "다시 시도"를 누르면 올라가서 다시 불러온다
   const [asOfText, setAsOfText] = useState(null); // "12.05 23:04 기준" (마지막 데이터 갱신 시각)
@@ -172,19 +188,28 @@ export default function TrendingPage() {
     };
   }, []);
 
-  // 전체 상품 id 정하기: 고정 6개 + 노출 대상 상품을 id 순으로. 목록을 못 받으면 고정 6개만 쓴다.
+  // 전체 상품 id 정하기: 노출 대상 상품 전부의 분석(신호 그래프)을 받아 급상승 순위를 매긴다.
+  // 일부 상품의 분석이 실패해도 나머지로 순위를 만들고, 실패한 상품은 순위 없이 맨 뒤에 둔다.
   useEffect(() => {
     let alive = true;
     loadSupportedKeywords()
-      .then((list) => {
-        const rest = list.map((k) => k.keywordId).filter((id) => !TOP_IDS.includes(id));
-        if (alive) setIds([...TOP_IDS, ...rest].slice(0, PAGE_SIZE * MAX_PAGES));
+      .then(async (list) => {
+        const all = list.map((k) => k.keywordId).slice(0, PAGE_SIZE * MAX_PAGES);
+        const results = await Promise.allSettled(all.map((id) => api.getAnalysis(id, 3)));
+        const rows = all.map((id, n) => ({
+          id,
+          ...(results[n].status === "fulfilled" ? growthOf(results[n].value) : { today: null, prev: null }),
+        }));
+        const { order, info } = rankByGrowth(rows);
+        if (!alive) return;
+        rankInfo.current = info;
+        setIds(order);
       })
-      .catch(() => alive && setIds(TOP_IDS));
+      .catch(() => alive && setStatus("error"));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const pageIds = ids ? ids.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : [];
 
@@ -205,7 +230,10 @@ export default function TrendingPage() {
         missing.forEach((id, n) => {
           const item = byId.get(id);
           // 데이터가 없는 상품은 null로 기억해 두고 자리 카드로 보여준다
-          cache.current.set(id, item ? { ...item, videoId: videos[n]?.videos?.[0]?.videoId ?? null } : null);
+          cache.current.set(
+            id,
+            item ? { ...item, videoId: videos[n]?.videos?.[0]?.videoId ?? null, rank: rankInfo.current.get(id)?.rank ?? null, rankDelta: rankInfo.current.get(id)?.delta ?? null } : null,
+          );
         });
         bump((v) => v + 1);
         setStatus("done");

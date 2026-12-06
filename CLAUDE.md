@@ -32,30 +32,41 @@
 
 ## 데이터팀 변경 사항 (2026-12-05, TrendAi-Data 저장소·진행 현황 문서 기준)
 - **방향 전환**: 고정 키워드 풀 + 주간 갱신 → 매일 유튜브 상품 영상에서 후보 발견 + NAVER로 확인. 시즌 상품 45개는 시연·시즌 판정용으로 계속 수집
-- **판정 모델 교체**: 기존 판정(작년 곡선 맞추기)이 LightGBM 수요 곡선(p10/p50/p90, 56일) 기반으로 교체됨 → **BE가 V2 API로 구현해서 `main`에 머지 완료.** FE가 반영하고 같이 배포하기 전까지는 아래 "1. 발주 판정 규칙(V1, 현재 적용 중)"이 유효하고, 배포되면 "V2 판정 규칙"으로 교체 (아래 "V2 API" 섹션 참고)
+- **판정 모델 교체 완료 (2026-12-06 EC2 배포됨, PR #12~14)**: 판정이 더 이상 FE/옛 규칙 계산이 아니라, **서버가 LightGBM 수요 곡선(q10/q50/q90, 56일)으로 요청 시점에 직접 계산**해서 `AVAILABLE/RISKY/LATE/UNKNOWN/NOT_ALLOWED`를 내려줌 (아래 "V2 API" 섹션 참고). 더 이상 "V1 규칙 유지 중"이 아니라 **지금 실서버가 이 값을 바로 줌**
 - **단계 이름**: DB는 PRECEDE/SPREAD/CONVERT/SATURATE, API가 LEADING/SPREADING/CONVERTING/SATURATED로 변환 (프론트는 기존 이름 그대로)
-- **새 AI 기능**: ①오늘 뜨는 상품 피드, ⑤소싱 도우미, ⑨주간 요약 API가 BE `main`에 머지 완료 (아래 "V2 API" 섹션). ④연관 소싱은 피드 응답에 포함. ②말로 묻는 초기 검색은 아직 처리 위치 팀 결정 대기
+- **새 AI 기능**: ⑩오늘 뜨는 상품 피드, ⑪소싱 도우미, ⑫주간 요약, ⑬발주 타임라인 API가 BE `main`에 머지 + **EC2 배포 완료** (아래 "V2 API" 섹션). `/api/feed`는 **아직 쌓인 데이터가 없어서 503** (영환님께 언제부터 쌓이는지 확인 중, 에러 아님). ④연관 소싱은 피드 응답에 포함. ②말로 묻는 초기 검색은 아직 처리 위치 팀 결정 대기
 - **과거 재현(`?asOf`) 시연**: "2023년까지 데이터로 학습" 같은 표시 권고. 시연 장면은 두바이 초콜릿 2024 + 크리스마스 상품
 - **일정**: 12/7 중간발표, 12/8~10 DB 연결·리허설, 12/14 최종 제출, 12/15 발표
 
-## V2 API (BE `main` 머지 완료, FE 준비되면 같이 배포 — 2026-12-05 기준 아직 미배포)
-자세한 응답 모양은 BE 저장소 `docs/api-v2-notes.md` 참고. FE 작업 끝나면 BE(민규)에게 알려서 같이 배포.
+## V2 API (BE `main` 머지 + **EC2 배포 완료, 2026-12-06, PR #12·#13·#14**)
+자세한 응답 모양은 BE 저장소 `docs/api-v2-notes.md` 참고. FE 쪼에서 `getFeed`/`getSourcing`/`getWeekly`는 이미 반영됨(`src/api/index.js`). **⑬ 발주 타임라인(`/api/analysis/{id}/timeline`)은 아직 FE 미반영** — 상세 화면 그래프용 신규 API라 별도 작업 필요.
 
-### 새 API 3개
-- **`GET /api/feed`** — 홈 화면 "오늘 뜨는 상품" 피드. 상품마다 근거 문장·확산 채널 수·NAVER 상승 배수·대표 영상·연관 상품 포함. `flags`(배터리 등)는 영상에서 AI가 추출한 값이라 확정 아님 → 화면엔 **"확인 필요"**로 표시
-- **`GET /api/sourcing?keywordId=`** (피드 상품은 `?productKey=`) — 판정 화면 공급 방식 옆에 둘 소싱 도우미. `constraints[].confirmed`가 `false`면 **"확인 필요"**로 표시
-- **`GET /api/weekly`** — 주간 요약. 첫 요약은 일요일 배치 뒤에 생겨서 그 전엔 `503`이 정상 (에러 아님, 빈 상태 UI로 처리)
+### 새 API
+- **`GET /api/feed`** (⑩) — 홈 화면 "오늘 뜨는 상품" 피드. **아직 쌓인 데이터가 없어서 지금은 항상 503**(정상, 에러 아님). `flags`(배터리 등)는 영상에서 AI가 추출한 값이라 확정 아님 → 화면엔 **"확인 필요"**로 표시
+- **`GET /api/sourcing?keywordId=`** (⑪, 피드 상품은 `?productKey=`) — 판정 화면 공급 방식 옆에 둘 소싱 도우미. `constraints[].confirmed`가 `false`면 **"확인 필요"**로 표시
+- **`GET /api/weekly`** (⑫) — 주간 요약. 첫 요약은 일요일 배치 뒤에 생겨서 그 전엔 `503`이 정상 (에러 아님, 빈 상태 UI로 처리)
+- **`GET /api/analysis/{keywordId}/timeline?prepDays=&asOf=`** (⑬, **FE 미반영**) — 상세 화면 그래프용. 앞으로 56일 수요 곡선(`curve.q10/q50/q90`, 정점 대비 값)과 기준선(`thresholds.go`=0.4, `thresholds.risk`=0.2), 도착 마감(`deadline.goDate/goDays`, `riskDate/riskDays`, `goDaysSure`), 공급 방식별 판매 시작일(`options[].arrivalDate`)·판정구간(`windowStart~windowEnd`)·판정/신뢰도. 곡선 없으면 `200`+`curve`/`deadline` null(`curveStatus`/`judgeable`로 구분), `prepDays` 범위 밖 `400`, 없는 키워드 `404`
 
-### 보드·상세 판정 체계 변경 (V1 → V2, 배포되면 아래로 전면 교체)
-- `supplyOptions[].judgment` 값: `ORDER_NOW/WATCH/TOO_LATE` → **`AVAILABLE`(가능) / `RISKY`(위험) / `LATE`(늦음) / `UNKNOWN`(판정 불가) / `NOT_ALLOWED`(못 쓰는 방식, `available: false`)**
-- `confidence`(`SURE`/`UNSURE`) 신규 추가. 화면 문구:
+### 보드·상세 판정 체계 — **이미 실서버가 이 값을 직접 반환 중** (서버가 매 요청마다 수요 곡선으로 계산, FE는 계산 안 함)
+- `supplyOptions[].judgment` 값: `AVAILABLE`(가능) / `RISKY`(위험) / `LATE`(늦음) / `UNKNOWN`(판정 불가) / `NOT_ALLOWED`(못 쓰는 방식, `available: false`) — `src/utils/boardRules.js`가 혹시 남아있는 구버전 값(`ORDER_NOW`/`WATCH`/`TOO_LATE`)도 호환 매핑으로 받아줌(`LEGACY_JUDGMENT`)
+- `confidence`(`SURE`/`UNSURE`, `AVAILABLE`·`LATE`에만) 화면 문구:
   - `AVAILABLE`+`SURE` → "가능(확실)"
   - `AVAILABLE`+`UNSURE` → "가능 — 늦어질 수 있음"
   - `LATE`+`SURE` → "늦음(확실)"
   - `LATE`+`UNSURE` → "늦음 — 아직 가능성 있음"
   - `RISKY`·`UNKNOWN`이면 `confidence`는 `null` (위 문구 매핑 안 씀)
 - **`marginDays`는 이제 항상 `null`.** "N일 여유" 같은 숫자는 화면에서 더 이상 못 씀 — 위 판정+확신도 문구로만 설명
-- `keyDates.orderDeadline` 의미 변경: "추천 공급 방식으로 이 날짜까지 발주하면 계속 `AVAILABLE` 상태 유지"인 마지막 날
+- `unavailableReason`: `AIR_BANNED`(항공 불가) / `DOMESTIC_ONLY`(국내 도매만 가능) / `SOURCING_LIMIT`(소싱 조건상 제한) — `src/utils/boardRules.js`의 `NOT_ALLOWED_NOTE`에 3개 다 반영됨
+- `keyDates.orderDeadline` 의미: "추천 공급 방식(`bestOption`)으로 이 날짜까지 발주하면 계속 `AVAILABLE` 상태 유지"인 마지막 날, 기준일부터 최대 30일. `bestOption` 없으면 `null`
+- `asOf` 없으면 기준일은 오늘(KST). 예측이 7일보다 오래되면(배치 멈춤) `UNKNOWN`
+- **`stage`/`trendScore`/`scoreChangeRate`/`peakDaysLeft`는 V1(`judgment_daily`) 값이라, 그 표가 없는 상품(승격 상품 등)은 이 4개만 `null`이고 곡선 판정(`judgment`/`confidence`)은 그대로 나옴** — 이미 null 방어는 되어 있음(`trendScore ?? "-"` 등)
+
+### 시연 전 주의사항 (석현 12/6 공지, EC2 PR #12~14 배포 확인)
+- **`#3·#6·#17·#26·#38·#39·#40`번 상품은 데이터가 적어서 판정이 항상 `UNKNOWN`("판정 불가")** — 버그 아님, 정상 동작
+- **시연·테스트에 쓰기 좋은 상품**: `#49`(다이어리), `#35`(온열 안대), `#44`(졸업 풍선), `#48`(산타 코스튬) — 화면이 자연스러움
+- **당분간 피할 상품**: `#43`(바람막이), `#45`(피크닉 매트), `#46`(크리스마스트리), `#47`(크리스마스 전구) — 단계·판정이 반대로 나오는 BE 쪽 버그
+- **`#50`(탁상달력)**: 전략(⑦) 날짜가 안 맞는 문제 있음, 병호님 수정 후 사용
+- ⚠️ **FE-BE 불일치 발견**: 위 시연 추천 상품 중 `#43~#50`은 모두 `poolRole`이 `NEXT_SEASON`/`CONTROL`이라, 지금 FE의 `VISIBLE_POOL_ROLES`(`MONITORING`/`SHOWCASE`만 허용) 필터에 걸려서 **`/detail/43` 등으로 들어가면 바로 "미지원 상품" 안내로 리다이렉트됨**. `#35`는 `MONITORING`이라 문제없음. 크리스마스 상품(#46~50)을 실제 화면 시연에 넣으려면 **이 필터를 풀어줄지(어떤 기준으로) 먼저 정해야 함** — 아직 미해결, 사용자 확인 필요
 
 ## 프로젝트 구조
 - `mock/` — JSON 샘플 9개 (백엔드 응답 예시, 프론트 개발용)
@@ -63,11 +74,11 @@
 - `docs/json-data-map.md` — 화면별 JSON 매핑표
 - `docs/api-notes.md` — 백엔드 B 확정 규칙 및 변경사항
 
-## 비즈니스 로직 및 API 확정 규칙 (`api-notes.md` 최신 반영)
+## 비즈니스 로직 및 API 확정 규칙
 
-> 아래 1~5번은 **V1(현재 실서버에 적용 중인) 규칙**이다. V2 API 배포되면 "V2 API" 섹션 내용으로 교체.
+> ⚠️ 아래 1~2번은 **V1 시절 규칙이라 지금은 쓰지 않음** (실서버가 2026-12-06부터 곡선 판정을 직접 내려줘서, FE가 마진/판정을 계산하지 않음). 기록용으로만 남겨둠 — 실제 동작 기준은 위 "V2 API" 섹션.
 
-### 1. 발주 판정 규칙 (V1, 발표 슬라이드 기준 통일)
+### 1. (폐기됨, 기록용) 발주 판정 규칙 V1
 - **여유일 계산:** `marginDays = peakDaysLeft.used - (리드타임 + prepDays)`
 - **경계값:** 여유일 **`0일`은 부족(`<= 0`)으로 간주**하며 UI에는 `"여유 없음"`으로 표시. `peakDaysLeft.used`가 `null`이면 `marginDays: null`, 판정은 `WATCH`.
 - **단계(`stage`)별 판정:**
@@ -76,21 +87,22 @@
   - `CONVERTING` (구매전환): `marginDays > 0` → `ORDER_NOW`, 아니면 `TOO_LATE`
   - `SATURATED` (포화): 항상 `TOO_LATE`
 
-### 2. 공급 방식 및 직접 입력(CUSTOM) 리드타임 계산
+### 2. 공급 방식 및 직접 입력(CUSTOM) 리드타임
 - **고정 리드타임:** 국내(`DOMESTIC`) 4일 / 항공(`AIR`) 10일 / 해운(`SEA`) 21일 (`prepDays`: 0~30일)
-- **추천 우선순위(`bestOption`):** `DOMESTIC` → `SEA` → `AIR`
-- **직접 입력(CUSTOM) 리드타임:** 백엔드는 고정 3종만 계산하므로, 셀러가 배송 리드타임을 직접 숫자로 타이핑한 경우 API 재호출 없이 응답의 `peakDaysLeft.used`를 사용해 **프론트엔드에서 직접 여유일과 판정을 연산**하여 즉시 반영.
+- **추천 우선순위(`bestOption`):** 쓸 수 있고 `AVAILABLE`인 것 중 국내 → 해운 → 항공 순 가장 저렴
+- **직접 입력(CUSTOM) 리드타임:** 서버는 고정 3종만 판정해줘서, CUSTOM은 `judgment: "UNKNOWN"`(`customUnsupported: true`)으로 처리 — V1 때처럼 FE가 직접 마진을 계산해서 판정을 내릴 수 없음 (곡선 판정은 서버만 할 수 있음)
 
-### 3. 액체·배터리 항공 불가 통합 처리
-- 실서버는 배터리·액체 사유를 구분하지 않고 **`unavailableReason: "AIR_BANNED"` 하나만** 내려줌 (코드도 이 값 하나만 체크하도록 수정 완료):
-  - 해당 화면에서 일시적으로 공급 방식을 **해운(`SEA`)으로 자동 전환**하여 계산 (`localStorage` 기본 설정은 유지)
-  - **`"액체/배터리류는 항공 운송이 불가합니다."`** 단일 경고 팝업 또는 경고 텍스트 표시
+### 3. 항공 불가(`NOT_ALLOWED`) 사유
+- `unavailableReason` 3가지: **`AIR_BANNED`**(배터리·액체 구분 없이 하나로 내려옴) / **`DOMESTIC_ONLY`**(국내 도매만 가능) / **`SOURCING_LIMIT`**(소싱 조건 제한) — `boardRules.js`의 `NOT_ALLOWED_NOTE`에 문구 반영됨
+- `AIR_BANNED`일 때는 해당 화면에서 일시적으로 공급 방식을 **해운(`SEA`)으로 자동 전환**하여 계산 (`localStorage` 기본 설정은 유지), **`"액체/배터리류는 항공 운송이 불가합니다."`** 경고 표시
 
 ### 4. AI 전략 API (`⑦ /api/analysis/{id}/strategy`) 응답 처리
-- 판정이 `WATCH` 또는 `TOO_LATE`처럼 발주 가능한 공급 방식이 없을 때는 날짜 없이 안내 문장만 내려옴:
+- 보드·상세와 같은 곡선 판정을 쓰므로, 추천 방식·발주 마감일이 보드·상세와 항상 같음 (PR #13)
+- 발주 가능한 공급 방식이 없을 때는 날짜 없이 안내 문장만 내려옴:
   - `orderAdvice.supplyType`은 **`null`**, 판매 일정표(`salePlan`)는 **빈 배열 `[]`**로 응답.
   - 이 경우 날짜/판매 단계 표를 렌더링하지 않고 안내 문장만 안전하게 출력.
 - AI 전략 `status: UNAVAILABLE`이나 영상 목록 `[]`은 에러가 아닌 정상 `200 OK` 응답이므로 빈 상태 안내 UI 표시.
+- `#50`(탁상달력)은 전략 날짜가 안 맞는 BE 버그 있음, 병호님 수정 전까지 시연에서 피할 것
 
 ### 5. 그래프·`null` 방어 및 에러 규격
 - **그래프 기준선 완전 제거:** mock 데이터 존재 여부와 무관하게 트렌드 지수 그래프에 70점/50점 가로 기준선(점선)을 아예 그리지 않음.
