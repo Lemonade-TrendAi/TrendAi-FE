@@ -17,6 +17,23 @@ export default function FeedPage() {
   const [status, setStatus] = useState("loading"); // loading | done | empty | error
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [batchAt, setBatchAt] = useState(null); // 마지막 배치 완료 시각 { date: "2026-12-06", time: "19:04" } (못 받으면 null)
+
+  // 마지막 배치 완료 시각(/api/meta의 lastBatchAt)에서 날짜와 시각을 뽑는다.
+  // 서버가 한국 시간("2026-12-06T19:04:56+09:00")으로 주므로 글자를 그대로 잘라 쓴다 (브라우저 시간대 영향 없음).
+  useEffect(() => {
+    let alive = true;
+    api
+      .getMeta()
+      .then((meta) => {
+        const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(meta?.lastBatchAt ?? "");
+        if (alive && m) setBatchAt({ date: m[1], time: m[2] });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -62,7 +79,13 @@ export default function FeedPage() {
           <p className="mt-3 text-[13px] leading-5 text-ink-5">유튜브 상품 영상에서 새로 반응이 오른 후보예요. 공급 제약은 확정이 아니라 확인이 필요해요.</p>
         </div>
         <div className="flex items-center gap-4">
-          {data?.dataAsOf && <p className="text-sm leading-5 text-ink-5">{formatMonthDay(data.dataAsOf)} 기준</p>}
+          {data?.dataAsOf && (
+            <p className="text-sm leading-5 text-ink-5">
+              {formatMonthDay(data.dataAsOf)}
+              {/* 시각은 배치 날짜가 피드 기준일과 같을 때만 붙인다 (다른 날 시각이 섞여 보이지 않게) */}
+              {batchAt?.date === data.dataAsOf && ` ${batchAt.time}`} 기준
+            </p>
+          )}
           <Link to="/weekly" className="text-sm font-bold text-primary hover:underline">
             주간 요약 보기 →
           </Link>
