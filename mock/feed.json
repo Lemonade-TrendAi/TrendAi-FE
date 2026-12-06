@@ -3,21 +3,38 @@
   "items": [
     {
       "rank": 1,
-      "productKey": "가정용피자오븐",
-      "name": "가정용 피자오븐",
-      "kind": "주방가전",
-      "whyText": "홈베이킹 리뷰 영상에서 반응이 크게 올랐습니다.",
-      "checkText": "특정 브랜드 위주로 오르고 있습니다.",
+      "productKey": "핫팩",
+      "name": "핫팩",
+      "kind": "방한용품",
+      "whyText": "한파 소식이 이어지면서 사용 후기 영상 반응이 크게 올랐습니다.",
+      "checkText": "대량 구매 시 유통기한을 확인해야 합니다.",
       "textSource": "AI",
       "channels7d": 3,
       "surgeChannels7d": 2,
-      "riseX": 6.7,
-      "naverTerm": "가정용 피자오븐",
-      "keywordId": null,
-      "flags": { "battery": false, "liquid": false, "fresh": false, "brandOnly": true },
-      "videos": [{ "videoId": "dQw4w9WgXcQ", "title": "피자오븐 리뷰" }],
+      "riseX": 2.4,
+      "naverTerm": "핫팩",
+      "keywordId": 21,
+      "flags": {
+        "battery": false,
+        "liquid": false,
+        "fresh": false,
+        "brandOnly": false
+      },
+      "videos": [
+        {
+          "videoId": "dQw4w9WgXcQ",
+          "title": "핫팩 비교 리뷰"
+        }
+      ],
       "related": [
-        { "key": "피자필", "name": "피자 필", "naverStatus": "RISING_NEW", "riseX": 3.2, "relation": "TOOL", "note": "피자를 넣고 꺼낼 때 쓰는 도구입니다." }
+        {
+          "key": "발핫팩",
+          "name": "발 핫팩",
+          "naverStatus": "RISING_SEASONAL",
+          "riseX": 1.8,
+          "relation": "COMPANION",
+          "note": "함께 찾는 사람이 많은 방한 소품입니다."
+        }
       ]
     },
     {
@@ -33,7 +50,12 @@
       "riseX": null,
       "naverTerm": "온열 마사지기",
       "keywordId": null,
-      "flags": { "battery": true, "liquid": false, "fresh": false, "brandOnly": false },
+      "flags": {
+        "battery": true,
+        "liquid": false,
+        "fresh": false,
+        "brandOnly": false
+      },
       "videos": [],
       "related": []
     }
