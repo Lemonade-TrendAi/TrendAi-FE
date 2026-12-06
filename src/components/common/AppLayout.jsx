@@ -18,7 +18,7 @@ export default function AppLayout({ footerVariant = "brand" }) {
     <div className="min-h-screen bg-bg font-sans text-ink-1">
       <TopNav />
 
-      <div className="flex min-h-screen flex-col px-8 pt-24 pb-6 print:pt-0">
+      <div className="flex min-h-screen flex-col px-8 pt-24 pb-6">
         {/* 페이지 코드가 터져도 상단 내비게이션은 남기고 본문 영역에만 오류 카드를 보여준다 */}
         <ErrorBoundary>
           <Outlet />

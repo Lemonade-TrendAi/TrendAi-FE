@@ -14,7 +14,7 @@ export default function TopNav() {
   const { pathname } = useLocation();
 
   return (
-    <header className="fixed top-0 left-0 z-40 flex h-16 w-full items-center border-b border-border bg-surface px-8 print:hidden">
+    <header className="fixed top-0 left-0 z-40 flex h-16 w-full items-center border-b border-border bg-surface px-8">
       <div className="mx-auto flex w-full max-w-[1024px] items-center justify-center gap-10">
         <Link
           to="/"

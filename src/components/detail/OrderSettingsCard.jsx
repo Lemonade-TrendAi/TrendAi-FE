@@ -33,7 +33,7 @@ export default function OrderSettingsCard({ className = "" }) {
       <button
         type="button"
         onClick={openModal}
-        className="h-10 w-full cursor-pointer rounded-lg bg-primary text-sm font-bold text-white transition-colors hover:brightness-90 print:hidden"
+        className="h-10 w-full cursor-pointer rounded-lg bg-primary text-sm font-bold text-white transition-colors hover:brightness-90"
       >
         설정 변경
       </button>

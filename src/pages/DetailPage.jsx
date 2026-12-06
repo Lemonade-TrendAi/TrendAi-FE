@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import ErrorStateCard from "@/components/ErrorStateCard";
-import ExportControls from "@/components/detail/ExportControls";
 import KeywordHeader from "@/components/detail/KeywordHeader";
 import OrderSettingsCard from "@/components/detail/OrderSettingsCard";
 import OrderSummary from "@/components/detail/OrderSummary";
@@ -27,7 +26,6 @@ export default function DetailPage() {
   const asOf = searchParams.get("asOf");
   const { addHistory, setCurrentKeyword } = useSearchHistory();
   const { settings } = useOrderSettings();
-  const exportRef = useRef(null); // 리포트 내보내기(이미지 저장)가 캡처할 영역
 
   // 분석 데이터가 있는 지원 상품(1~6)만 상세를 보여준다. 숫자가 아니거나("abc", "1.5") 목록에 없으면(7~15, 999) 막는다.
   // 분석 API에는 주소 글자 그대로("01")가 아니라 정리한 숫자 id를 넘긴다.
@@ -135,15 +133,9 @@ export default function DetailPage() {
   return (
     <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
       {asOf && (
-        <p className="inline-block self-start rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary print:hidden">
+        <p className="inline-block self-start rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
           재현 모드 · {asOf} 기준
         </p>
-      )}
-
-      {!loading && (
-        <div className="flex justify-end">
-          <ExportControls targetRef={exportRef} fileName={name ?? knownName ?? "분석결과"} />
-        </div>
       )}
 
       {loading && (
@@ -152,7 +144,7 @@ export default function DetailPage() {
         </p>
       )}
 
-      <div ref={exportRef} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <VerdictBanner analysis={analysis} timeline={timeline} loading={loading} />
         {/* 왼쪽: 상품 이름 카드, 오른쪽: 공급 방식·판매 준비 기간 카드 (좁은 화면에서는 위아래로) */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -171,10 +163,7 @@ export default function DetailPage() {
         </div>
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
       </div>
-      {/* 리뷰 영상은 이미지로 저장/인쇄 대상에서 제외한다 (리포트 공유용으로는 불필요) */}
-      <div className="print:hidden">
-        <ReviewVideos videos={data?.videos} loading={loading} />
-      </div>
+      <ReviewVideos videos={data?.videos} loading={loading} />
     </div>
   );
 }
