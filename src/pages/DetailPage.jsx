@@ -15,6 +15,7 @@ import useProductSettings from "@/hooks/useProductSettings";
 import useSupportedKeywords from "@/hooks/useSupportedKeywords";
 import useTimeline from "@/hooks/useTimeline";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
+import { AIR_BANNED_MESSAGE } from "@/utils/boardRules";
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 export default function DetailPage() {
@@ -33,8 +34,7 @@ export default function DetailPage() {
   const supported = supportedList ? supportedList.some((k) => k.keywordId === productId) : false;
   const supportedKnown = supportedList !== null || listError !== null;
   // 발주 타임라인: 결론 배너·공급 방식 비교·수요 곡선이 같이 쓴다 (지원 상품일 때만 불러온다)
-  const settings = getFor(productId); // 이 상품의 공급 방식·판매 준비 기간 (관심상품 카드와 같은 값)
-  const timeline = useTimeline(supported ? productId : null, settings.prepDays, asOf);
+  const saved = getFor(productId); // 이 상품의 공급 방식·판매 준비 기간 (관심상품 카드와 같은 값)
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState(null); // 불러오기에 실패하면 에러 객체(retryable 등)가 들어간다
@@ -68,7 +68,7 @@ export default function DetailPage() {
     const apiId = String(productId);
     // 재현(replay)은 실패해도 페이지 전체를 에러로 만들지 않는다
     Promise.all([
-      api.getAnalysis(apiId, settings.prepDays, asOf),
+      api.getAnalysis(apiId, saved.prepDays, asOf),
       api.getVideos(apiId, asOf),
       api.getReplay(apiId, asOf).catch(() => null),
     ])
@@ -85,7 +85,7 @@ export default function DetailPage() {
     return () => {
       alive = false;
     };
-  }, [supported, productId, reloadKey, settings.prepDays, asOf]);
+  }, [supported, productId, reloadKey, saved.prepDays, asOf]);
 
   // 분석 데이터가 오기 전(로딩 화면)에 보여줄 상품 이름: 지원 상품의 키워드 목록(검색에서 이미 불러와 기억해 둔 것)에서 찾는다
   const [knownName, setKnownName] = useState(null);
@@ -109,6 +109,14 @@ export default function DetailPage() {
     setCurrentKeyword(name);
     return () => setCurrentKeyword(null);
   }, [name, addHistory, setCurrentKeyword]);
+
+  // 배터리·액체류는 항공 운송이 불가해서 공급 방식 항공을 못 고르게 막는다 (서버가 공급 방식에 AIR_BANNED로 알려준다).
+  // 저장된 설정이 항공이어도 이 화면에서만 해운으로 읽고, 저장값은 그대로 둔다 (관심상품 보드와 같은 방식)
+  const airBanned =
+    data?.analysis?.isBattery === true ||
+    (data?.analysis?.supplyOptions ?? []).some((o) => o.supplyType === "AIR" && String(o.unavailableReason ?? "").includes("AIR_BANNED"));
+  const settings = airBanned && saved.supplyType === "AIR" ? { ...saved, supplyType: "SEA" } : saved;
+  const timeline = useTimeline(supported ? productId : null, settings.prepDays, asOf);
 
   // 지원하지 않는 상품은 위 효과가 안내 화면으로 보내는 동안 아무것도 그리지 않는다 (엉뚱한 상품 화면이 번쩍이지 않게)
   if (!supported) return null;
@@ -147,7 +155,7 @@ export default function DetailPage() {
         {/* 왼쪽: 상품 카드(판정 결론 포함), 오른쪽: 발주 조건 카드 (좁은 화면에서는 위아래로) */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} timeline={timeline} settings={settings} />
-          <OrderSettingsCard settings={settings} onChange={(patch) => update(productId, patch)} />
+          <OrderSettingsCard settings={settings} airBanned={airBanned} airBannedMessage={AIR_BANNED_MESSAGE} onChange={(patch) => update(productId, patch)} />
         </div>
         <SupplyCompare analysis={analysis} timeline={timeline} settings={settings} />
         <DemandTimeline timeline={timeline} />

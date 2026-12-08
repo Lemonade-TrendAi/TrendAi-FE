@@ -10,7 +10,7 @@ import { PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
 const selectClass =
   "mt-1 h-10 w-full cursor-pointer rounded-lg border border-border bg-surface px-3 text-sm font-bold text-ink-1";
 
-export default function OrderSettingsCard({ settings, onChange, className = "" }) {
+export default function OrderSettingsCard({ settings, onChange, airBanned = false, airBannedMessage, className = "" }) {
   return (
     <Card className={`flex flex-col justify-between gap-5 p-[23px] ${className}`}>
       <div>
@@ -24,12 +24,13 @@ export default function OrderSettingsCard({ settings, onChange, className = "" }
                 {SUPPLY_CHOICES.map((type) => {
                   const o = SUPPLY_OPTIONS.find((x) => x.type === type);
                   return (
-                    <option key={type} value={type}>
-                      {o.label} ({o.days}일)
+                    <option key={type} value={type} disabled={airBanned && type === "AIR"}>
+                      {o.label} ({o.days}일){airBanned && type === "AIR" ? " · 선택 불가" : ""}
                     </option>
                   );
                 })}
               </select>
+              {airBanned && <span className="mt-1.5 block text-xs leading-[1.5] text-danger">{airBannedMessage}</span>}
             </span>
           </label>
           <label className="flex items-start gap-3">
