@@ -14,7 +14,7 @@ export default function OrderSettingsCard({ settings, onChange, airBanned = fals
   return (
     <Card className={`flex flex-col justify-between gap-5 p-[23px] ${className}`}>
       <div>
-        <p className="text-xs leading-[1.5] text-ink-5">발주 조건 (이 상품만)</p>
+        <p className="text-xs leading-[1.5] text-ink-5">발주 조건</p>
         <div className="mt-4 flex flex-col gap-4">
           <label className="flex items-start gap-3">
             <img src={packageIcon} alt="" className="mt-0.5 size-[18px] shrink-0" />
