@@ -6,17 +6,29 @@ import { ChartSkeleton } from "@/components/common/Skeleton";
 import Toggle from "@/components/common/Toggle";
 import { formatMonthDay, tickIndices } from "@/utils/format";
 
+// 크림 시세 차트처럼: 기간 탭 + 최근 값/변화 요약 + 면 없는 꺾은선 + 오른쪽 세로축
+const RANGES = [
+  { key: 7, label: "1주" },
+  { key: 14, label: "2주" },
+  { key: 0, label: "전체" },
+];
+const UP = "text-danger"; // 오른 값은 빨강, 내린 값은 파랑 (한국 시세 표시 관례)
+const DOWN = "text-[#2563eb]";
+const lastValue = (arr) => [...arr].reverse().find((v) => v != null) ?? null;
+const firstValue = (arr) => arr.find((v) => v != null) ?? null;
+
 // Figma 카드 안쪽 좌표 기준 (SVG는 카드 y=120부터 시작)
-const PLOT = { left: 87, right: 1107, top: 24, bottom: 200 };
+const PLOT = { left: 24, right: 1090, top: 24, bottom: 200 };
 const CHANNELS = [
   { key: "youtube", label: "유튜브 리뷰 영상", color: "var(--color-channel-youtube)" },
   { key: "search", label: "네이버 검색량", color: "var(--color-channel-search)" },
   { key: "shopping", label: "네이버 쇼핑 클릭", color: "var(--color-channel-shopping)" },
 ];
+// 가로 가이드선은 지우고(투명), 평소선(1.0)은 점선, 맨 아래(0.5)는 실선 축으로 둔다. 글자는 오른쪽에 붙는다
 const GRID = [2.5, 2, 1.5, 1, 0.5].map((value) => ({
   value,
   label: value.toFixed(1),
-  color: value === 1 ? "var(--color-grid-dash)" : "var(--color-track)",
+  color: value === 1 ? "var(--color-grid-dash)" : value === 0.5 ? "var(--color-border)" : "transparent",
   dash: value === 1 ? "2 2" : undefined,
 }));
 
@@ -26,7 +38,10 @@ const GRID = [2.5, 2, 1.5, 1, 0.5].map((value) => ({
 // loading: 불러오는 중. 제목/설명/범례/안내 글자는 그대로 두고 그래프만 로딩 그림(Figma)으로 비운다. 재현 모드 토글은 숨긴다.
 export default function ChannelSignalChart({ signals, replay, loading = false }) {
   const [showLastYear, setShowLastYear] = useState(false);
-  const count = signals?.dates?.length ?? 0;
+  const [range, setRange] = useState(0); // 0 = 전체
+  const total = signals?.dates?.length ?? 0;
+  const count = range && range < total ? range : total; // 보여줄 최근 일수
+  const tail = (arr) => arr.slice(arr.length - count);
 
   if (loading) {
     return (
@@ -64,12 +79,22 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     );
   }
 
-  const series = CHANNELS.filter(({ key }) => signals[key]?.length === count).map(({ key, color }) => ({
-    data: signals[key],
+  const shown = CHANNELS.filter(({ key }) => signals[key]?.length === total);
+  const series = shown.map(({ key, color }) => ({
+    data: tail(signals[key]),
     color,
-    smooth: true,
-    areaOpacity: 0.1,
+    strokeWidth: 1.6,
   }));
+  const dates = tail(signals.dates);
+  const xStep = count > 21 ? 4 : count > 10 ? 2 : 1;
+  // 채널별 요약: 가장 최근 값과, 고른 기간 처음 대비 변화율
+  const summary = shown.map(({ key, label, color }) => {
+    const part = tail(signals[key]);
+    const last = lastValue(part);
+    const first = firstValue(part);
+    const change = last != null && first ? ((last - first) / first) * 100 : null;
+    return { key, label, color, last, change };
+  });
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
       <div className="flex items-start justify-between">
@@ -83,11 +108,22 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
         </div>
       </div>
 
-      <ul className="mt-4 flex flex-wrap items-center gap-x-[52px] gap-y-1 text-xs leading-[1.5] text-ink-4">
-        {CHANNELS.map(({ key, label, color }) => (
-          <li key={key} className="flex items-center gap-[7px]">
-            <span className="size-2 rounded-full" style={{ background: color }} />
-            {label}
+      {/* 채널별 최근 값 + 기간 대비 변화 (크림의 "최근 시세 ▲3,000원(+2.4%)" 줄) */}
+      <ul className="mt-5 flex flex-wrap items-start gap-x-10 gap-y-3">
+        {summary.map(({ key, label, color, last, change }) => (
+          <li key={key}>
+            <p className="flex items-center gap-[7px] text-xs leading-[1.5] text-ink-4">
+              <span className="size-2 rounded-full" style={{ background: color }} />
+              {label}
+            </p>
+            <p className="mt-0.5 text-lg leading-[1.4] font-bold text-ink-1">
+              {last != null ? `${last.toFixed(2)}배` : <span className="text-sm font-normal text-ink-5">데이터 없음</span>}
+              {change != null && (
+                <span className={`ml-1.5 text-sm font-bold ${change >= 0 ? UP : DOWN}`}>
+                  {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
+                </span>
+              )}
+            </p>
           </li>
         ))}
         {showLastYear && (
@@ -101,6 +137,24 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
         )}
       </ul>
 
+      {/* 기간 탭 */}
+      <div role="tablist" aria-label="그래프 기간" className="mt-5 flex max-w-[360px] rounded-xl bg-[#f4f4f4] p-1">
+        {RANGES.filter((r) => r.key === 0 || r.key < total).map((r) => (
+          <button
+            key={r.key}
+            type="button"
+            role="tab"
+            aria-selected={range === r.key}
+            onClick={() => setRange(r.key)}
+            className={`h-8 flex-1 cursor-pointer rounded-lg text-sm transition-colors ${
+              range === r.key ? "bg-surface font-bold text-ink-1 shadow-sm" : "text-ink-4 hover:text-ink-2"
+            }`}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
       <LineChart
         className="-mx-[23px] mt-[13px] w-[calc(100%+46px)]"
         height={240}
@@ -109,24 +163,16 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
         yMax={2.5}
         pointCount={count}
         grid={GRID}
-        xLabels={tickIndices(count).map((index) => ({ index, label: formatMonthDay(signals.dates[index]) }))}
+        yLabelSide="right"
+        xLabels={tickIndices(count, xStep).map((index) => ({ index, label: formatMonthDay(dates[index]) }))}
         xLabelOffset={22}
         series={series}
       >
         {({ yOf }) => (
           <>
-            <text
-              transform="rotate(-90 26 109.5)"
-              x="26"
-              y="109.5"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize="12"
-              className="fill-ink-5"
-            >
-              증가 비율 (배)
-            </text>
-            <text x="1014" y={yOf(1) + 11.5} dominantBaseline="central" fontSize="10" className="fill-ink-6">
+            {/* 오른쪽 세로축 */}
+            <line x1={PLOT.right} x2={PLOT.right} y1={PLOT.top} y2={PLOT.bottom} style={{ stroke: "var(--color-border)" }} />
+            <text x="1008" y={yOf(1) + 11.5} dominantBaseline="central" fontSize="10" className="fill-ink-6">
               1.0 = 평소
             </text>
           </>

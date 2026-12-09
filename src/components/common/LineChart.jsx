@@ -52,6 +52,7 @@ export default function LineChart({
   xLabels = [],
   xLabelOffset = 20,
   yLabelX = 66,
+  yLabelSide = "left", // "right"면 눈금 글자를 그래프 오른쪽(right + 12)에 왼쪽 정렬로 그린다
   series = [],
   className = "",
   children,
@@ -82,7 +83,7 @@ export default function LineChart({
             style={{ stroke: color }}
           />
           {label !== undefined && (
-            <text x={yLabelX} y={yOf(value)} textAnchor="end" dominantBaseline="central" fontSize="11" className="fill-ink-5">
+            <text x={yLabelSide === "right" ? right + 12 : yLabelX} y={yOf(value)} textAnchor={yLabelSide === "right" ? "start" : "end"} dominantBaseline="central" fontSize="11" className="fill-ink-5">
               {label}
             </text>
           )}

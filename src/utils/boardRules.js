@@ -93,24 +93,6 @@ export function verdictOf({ judgment, confidence, unavailableReason, customUnsup
   }
 }
 
-// 예상 정점: "12일 뒤" / "오늘" / "2일 전 지남" / "-"
-export function peakText(used) {
-  if (used === null) return "-";
-  if (used > 0) return `${used}일 뒤`;
-  if (used === 0) return "오늘";
-  return `${-used}일 전 지남`;
-}
-
-// 예상 정점일(ISO 날짜 문자열). used가 null이면 null (아직 정점 미정)
-// 문자열을 직접 분해해서 로컬 날짜로만 계산 (new Date(isoString)으로 바로 파싱하면 UTC로 해석되는데
-// getDate()/setDate()는 로컬 시간대 기준이라 타임존에 따라 하루 어긋날 수 있어서 이렇게 피한다)
-export function peakDate(dataAsOf, used) {
-  if (used === null || !dataAsOf) return null;
-  const [y, m, d] = dataAsOf.split("-").map(Number);
-  const date = new Date(y, m - 1, d + used);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
 // 필터: "기타"는 판정 불가 + 쓸 수 없음
 export const matchesJudgmentFilter = (judgment, filter) =>
   filter === "ALL" || (filter === "OTHER" ? judgment === "UNKNOWN" || judgment === "NOT_ALLOWED" : judgment === filter);
