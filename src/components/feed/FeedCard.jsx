@@ -31,7 +31,7 @@ const W = 30; // 도넛 두께
 const R = MID - W / 2 - 2; // 도넛 선 중심 반지름
 const OUTER = R + W / 2;
 
-export function SignalChart({ item }) {
+export function SignalChart({ item, showRise = true }) {
   const [ref, shown] = useReveal(0.3); // 화면에 보일 때 한 번 true가 된다 (모션 줄이기 설정이면 바로 true)
   // 진행률 0 → 1: 화면에 보이는 순간부터 1.2초 동안 ease-out으로 올라간다. 도넛은 미리 그려 두되 progress 0일 땐 비어 있다.
   const [progress, setProgress] = useState(0);
@@ -67,7 +67,8 @@ export function SignalChart({ item }) {
     .filter((s) => s.count > 0)
     .map((s) => {
       const pct = (s.count / channels) * 100;
-      const mid = ((acc + pct / 2) / 100) * 2 * Math.PI; // 조각 한가운데 각도(12시 기준, 시계 방향)
+      // 조각 한가운데 각도(12시 기준, 시계 방향). 조각이 하나(100%)뿐이면 이름표를 원 오른쪽(3시)에 둔다
+      const mid = pct >= 100 ? Math.PI / 2 : ((acc + pct / 2) / 100) * 2 * Math.PI;
       const dx = Math.sin(mid);
       const dy = -Math.cos(mid);
       // 위(12시 부근) / 아래(6시 부근) / 옆(3시·9시 부근) 중 어디에 이름표를 둘지
@@ -78,8 +79,10 @@ export function SignalChart({ item }) {
     });
 
   // 2단계: 이름표가 위·아래로 나가는 조각이 있으면 칸을 그만큼 키우고, 그 기준으로 안내선 좌표를 계산한다
-  const topPad = PAD + (parts.some((p) => p.zone === "top") ? EXTRA_TOP : 0);
-  const boxH = topPad + DONUT + PAD + (parts.some((p) => p.zone === "bottom") ? EXTRA_BOTTOM : 0);
+  //    위·아래 여백은 항상 똑같이 맞춘다 (둘 중 더 필요한 쪽에 맞춰서 양쪽 같은 크기로) → 도넛이 칸 세로 한가운데에 온다
+  const extra = Math.max(parts.some((p) => p.zone === "top") ? EXTRA_TOP : 0, parts.some((p) => p.zone === "bottom") ? EXTRA_BOTTOM : 0);
+  const topPad = PAD + extra;
+  const boxH = topPad + DONUT + PAD + extra;
   const cx = BOX_W / 2;
   const cy = topPad + MID; // 도넛 중심 (칸 좌표)
   const showPct = parts.length > 1; // 조각이 하나뿐이면 "(100%)"는 빼고 이름과 개수만 보여 준다
@@ -105,8 +108,7 @@ export function SignalChart({ item }) {
   });
 
   return (
-    <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1 pb-2" aria-label="반응 요약">
-      <p className="self-start px-2 text-xs font-bold text-ink-3">최근 7일 반응</p>
+    <aside ref={ref} className="flex w-full flex-col items-center gap-2 px-1" aria-label="반응 요약">
       {channels > 0 ? (
         <div className="relative shrink-0" style={{ width: BOX_W, height: boxH, maxWidth: "100%" }} role="img" aria-label={`확산 채널 ${channels}개 중 급등 ${surge}개`}>
           {/* 1층: 정사각형 도넛 (크기 고정) */}
@@ -173,7 +175,7 @@ export function SignalChart({ item }) {
       ) : (
         <p className="py-8 text-sm text-ink-5">확산 채널 정보가 아직 없어요.</p>
       )}
-      {rise != null && (
+      {showRise && rise != null && (
         <p className="flex items-center gap-1.5 text-xs text-ink-5">
           <span className="size-2 rounded-full" style={{ background: "#16a34a" }} />
           쇼핑 클릭 증가 <span className="font-bold text-ink-2">{rise}배</span>
@@ -203,11 +205,10 @@ function useRisingVideos(item) {
 
 // 오늘 뜨는 상품 카드 한 장. 피드 상품은 keywordId가 없어서(V3 이후 추가 예정) 있을 때만 상세 분석 링크를 보여 준다.
 export default function FeedCard({ item }) {
-  const flags = Object.entries(item.flags ?? {}).filter(([, on]) => on);
   const videos = useRisingVideos(item);
   const related = item.related ?? [];
 
-  const chart = <SignalChart item={item} />;
+  const chart = <SignalChart item={item} showRise={false} />;
 
   return (
     <Card className="p-[23px]">
@@ -220,7 +221,6 @@ export default function FeedCard({ item }) {
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl leading-[1.4] font-bold text-ink-1">{item.name}</h2>
             {item.kind && <span className="rounded-md bg-tag px-2 py-0.5 text-xs text-ink-4">{item.kind}</span>}
-            {item.textSource === "AI" && <span className="rounded-md bg-tag px-2 py-0.5 text-[11px] font-bold text-ink-4">AI 작성</span>}
           </div>
         </div>
         {/* 시즌 상품(keywordId 있음)은 판정이 있는 상세로, 그 밖의 피드 상품은 피드 상품 상세로 */}
@@ -234,48 +234,41 @@ export default function FeedCard({ item }) {
         )}
       </div>
 
-      {item.whyText && <p className="mt-4 text-sm leading-[1.6] text-ink-2">{item.whyText}</p>}
-      {item.checkText && (
-        <p className="mt-1.5 text-sm leading-[1.6] text-ink-4">
-          <span className="font-bold text-ink-3">확인할 점 · </span>
-          {item.checkText}
-        </p>
-      )}
-
-      {flags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {flags.map(([key]) => (
-            <span key={key} className="rounded-md border border-warn bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn">
-              {FLAG_LABEL[key] ?? key} · 확인 필요
-            </span>
-          ))}
-        </div>
-      )}
+      {item.whyText && <p className="mt-4 text-sm leading-[1.6] text-ink-2 lg:max-w-[calc(100%-650px)]">{item.whyText}</p>}
 
       {/* 영상 썸네일(왼쪽) + 최근 7일 반응 원 그래프(오른쪽)를 한 줄로. 영상이 없으면 그래프만 오른쪽에 둔다 */}
       <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-start md:gap-12">
         {videos.length > 0 && (
-          <div className="flex min-w-0 flex-wrap gap-4">
+          <div className="flex min-w-0 flex-wrap gap-4 lg:max-w-[calc(100%-650px)]">
             {videos.map((v) => (
               <a
                 key={v.videoId}
                 href={`https://www.youtube.com/watch?v=${v.videoId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full sm:w-[240px]"
+                className="group block w-full transition-transform duration-200 hover:-translate-y-1 sm:w-[240px]"
               >
-                <img
-                  src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-video w-full rounded-lg bg-track object-cover"
-                />
-                <span className="mt-1.5 block truncate text-[13px] text-ink-4">{v.title ?? "영상 보기"}</span>
+                <div className="relative overflow-hidden rounded-lg bg-track shadow-none transition-shadow duration-200 group-hover:shadow-lg">
+                  <img
+                    src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {/* 마우스를 올리면 어두워지면서 재생 아이콘이 나타남 */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover:bg-black/30">
+                    <span className="flex h-12 w-12 scale-75 items-center justify-center rounded-full bg-white/90 text-lg text-black opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
+                      ▶
+                    </span>
+                  </div>
+                </div>
+                <span className="mt-1.5 block truncate text-[13px] text-ink-4 transition-colors group-hover:text-ink-1">{v.title ?? "영상 보기"}</span>
               </a>
             ))}
           </div>
         )}
-        <div className={`w-full shrink-0 self-start -translate-x-[5px] -mt-[55px] md:w-[380px] ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
+        {/* 큰 화면에서는 카드 오른쪽에 세로 가운데로 놓는다 → 도넛 위·아래 빈칸이 같다 */}
+        <div className={`w-full shrink-0 self-start md:w-[380px] lg:absolute lg:inset-y-0 lg:right-[246px] lg:flex lg:items-center lg:self-stretch ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
       </div>
 
       {related.length > 0 && (

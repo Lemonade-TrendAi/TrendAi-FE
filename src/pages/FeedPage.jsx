@@ -11,12 +11,14 @@ import { formatMonthDay } from "@/utils/format";
 // 피드가 아직 없으면(503 DATA_NOT_READY)는 오류가 아니라 "준비 중" 안내, 오늘 피드가 비면 "없어요" 안내를 보여 준다.
 // 실서버 피드가 아직 없을 때(준비 중) 화면 모양을 보여 주기 위한 예시 목록. 실제 데이터가 아니다.
 const SAMPLE_ITEMS = feedMock.items;
+const PAGE_SIZE = 10;
 
 export default function FeedPage() {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | done | empty | error
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [page, setPage] = useState(1); // 현재 페이지 (10개씩)
   const [batchAt, setBatchAt] = useState(null); // 마지막 배치 완료 시각 { date: "2026-12-06", time: "19:04" } (못 받으면 null)
 
   // 마지막 배치 완료 시각(/api/meta의 lastBatchAt)에서 날짜와 시각을 뽑는다.
@@ -70,13 +72,21 @@ export default function FeedPage() {
   }
 
   const items = data?.items ?? [];
+  // 10개씩 끊어서 페이지로 나눈다
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const goToPage = (p) => {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘 뜨는 상품</h1>
-          <p className="mt-3 text-[13px] leading-5 text-ink-5">유튜브 상품 영상에서 새로 반응이 오른 후보예요. 공급 제약은 확정이 아니라 확인이 필요해요.</p>
+          <p className="mt-3 text-[13px] leading-5 text-ink-5">유튜브 상품 영상에서 새로 반응이 오른 후보예요.</p>
         </div>
         <div className="flex items-center gap-4">
           {data?.dataAsOf && (
@@ -105,8 +115,42 @@ export default function FeedPage() {
           </div>
         )}
 
-        {status === "done" && items.map((item) => <FeedCard key={item.productKey} item={item} />)}
+        {status === "done" && pageItems.map((item) => <FeedCard key={item.productKey} item={item} />)}
       </div>
+
+      {status === "done" && totalPages > 1 && (
+        <nav className="mt-8 flex items-center justify-center gap-2" aria-label="페이지 이동">
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="rounded-lg px-3 py-2 text-sm font-bold text-ink-3 hover:bg-tag disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            ← 이전
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => goToPage(p)}
+              aria-current={p === currentPage ? "page" : undefined}
+              className={`h-9 min-w-9 rounded-lg px-2 text-sm font-bold ${
+                p === currentPage ? "bg-black text-white" : "text-ink-3 hover:bg-tag"
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className="rounded-lg px-3 py-2 text-sm font-bold text-ink-3 hover:bg-tag disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            다음 →
+          </button>
+        </nav>
+      )}
     </>
   );
 }
