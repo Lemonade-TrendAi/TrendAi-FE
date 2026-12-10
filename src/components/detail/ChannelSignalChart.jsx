@@ -49,7 +49,7 @@ function LineSignalChart({ values, dates, color }) {
   const lastValue = values[lastIndex];
   return (
     <LineChart
-      className="mt-[8px] w-full"
+      className="mt-3 w-full"
       width={CHART_W}
       height={240}
       plot={PLOT}
@@ -137,22 +137,24 @@ function ChannelPanel({ label, color, values, dates }) {
   const first = firstValue(part);
   const change = last != null && first ? ((last - first) / first) * 100 : null;
   return (
-    <section className="min-w-0 border-t border-border pt-5 lg:border-t-0 lg:pt-0">
-      <p className="flex items-center gap-[7px] text-xs leading-[1.5] text-ink-4">
-        <span className="size-2 rounded-full" style={{ background: color }} />
-        {label}
-      </p>
-      <p className="mt-0.5 text-lg leading-[1.4] font-bold text-ink-1">
-        {last != null ? `${last.toFixed(2)}배` : <span className="text-sm font-normal text-ink-5">데이터 없음</span>}
-        {change != null && (
-          <span className={`ml-1.5 text-sm font-bold ${change >= 0 ? UP : DOWN}`}>
-            {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
-          </span>
-        )}
-      </p>
-      {last != null && (
-        <>
-          <div role="tablist" aria-label={`${label} 그래프 기간`} className="mt-3 flex max-w-[200px] rounded-xl bg-[#f4f4f4] p-1">
+    <section className="min-w-0 rounded-2xl bg-surface-soft p-5 ring-1 ring-border/60">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-[13px] leading-[1.5] font-semibold text-ink-3">
+            <span className="size-2.5 rounded-full" style={{ background: color }} />
+            {label}
+          </p>
+          <p className="mt-1.5 text-[28px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1 tabular-nums">
+            {last != null ? `${last.toFixed(2)}배` : <span className="text-sm font-normal tracking-normal text-ink-5">데이터 없음</span>}
+          </p>
+          {change != null && (
+            <span className={`mt-1.5 inline-flex items-center rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold ring-1 ring-border ${change >= 0 ? UP : DOWN}`}>
+              {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
+            </span>
+          )}
+        </div>
+        {last != null && (
+          <div role="tablist" aria-label={`${label} 그래프 기간`} className="flex shrink-0 rounded-full bg-surface p-0.5 ring-1 ring-border">
             {RANGES.filter((r) => r.key === 0 || r.key < total).map((r) => (
               <button
                 key={r.key}
@@ -160,14 +162,18 @@ function ChannelPanel({ label, color, values, dates }) {
                 role="tab"
                 aria-selected={range === r.key}
                 onClick={() => setRange(r.key)}
-                className={`h-8 flex-1 cursor-pointer rounded-lg text-sm transition-colors ${
-                  range === r.key ? "bg-surface font-bold text-ink-1 shadow-sm" : "text-ink-4 hover:text-ink-2"
+                className={`h-7 cursor-pointer rounded-full px-3 text-xs transition-colors ${
+                  range === r.key ? "bg-ink-1 font-bold text-white" : "text-ink-4 hover:text-ink-2"
                 }`}
               >
                 {r.label}
               </button>
             ))}
           </div>
+        )}
+      </div>
+      {last != null && (
+        <>
           <LineSignalChart values={part} dates={partDates} color={color} />
         </>
       )}
@@ -186,6 +192,7 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     return (
       <Card className="px-[23px] pt-[23px] pb-6" aria-busy="true">
         <SectionTitle
+          titleClassName="text-2xl leading-8"
           title="채널별 시차 신호 추이"
           description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
         />
@@ -210,6 +217,7 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     return (
       <Card className="px-[23px] pt-[23px] pb-6">
         <SectionTitle
+          titleClassName="text-2xl leading-8"
           title="채널별 시차 신호 추이"
           description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
         />
@@ -223,6 +231,7 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     <Card className="px-[23px] pt-[23px] pb-6">
       <div className="flex items-start justify-between">
         <SectionTitle
+          titleClassName="text-2xl leading-8"
           title="채널별 시차 신호 추이"
           description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
         />
@@ -237,7 +246,7 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
       </div>
 
       {/* 채널마다 칸을 따로 둔다 (기간 탭도 채널별) */}
-      <div className="mt-7 grid gap-x-8 gap-y-8 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
       {shown.map(({ key, label, color }) => (
         <ChannelPanel key={key} label={label} color={color} values={signals[key]} dates={signals.dates} />
       ))}
