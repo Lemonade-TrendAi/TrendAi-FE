@@ -23,13 +23,46 @@ export const RELATION_LABEL = { INGREDIENT: "재료", PART: "부품", TOOL: "도
 const PIE_COLORS = { surge: "#ea580c", rest: "#2563eb" };
 const BOX_W = 380; // 차트 칸 크기(px). 도넛과 오버레이가 같은 칸을 쓴다
 const PAD = 10; // 도넛 위·아래 기본 여백(px)
-const EXTRA_TOP = 44; // 12시 부근 이름표가 있을 때 위에 더 확보하는 여백
-const EXTRA_BOTTOM = 56; // 6시 부근 이름표(100% 단일 항목 등)가 있을 때 아래에 더 확보하는 여백
+const EXTRA_TOP = 68; // 12시 부근 이름표(안내선 16 + 글자 3줄 42 + 여유)가 있을 때 위에 더 확보하는 여백
+const EXTRA_BOTTOM = 68; // 6시 부근 이름표(안내선 22 + 글자 3줄 42 + 여유)가 있을 때 아래에 더 확보하는 여백
 const DONUT = 190; // 도넛 SVG 한 변(px, 정사각형)
 const MID = DONUT / 2;
 const W = 30; // 도넛 두께
 const R = MID - W / 2 - 2; // 도넛 선 중심 반지름
 const OUTER = R + W / 2;
+
+// 조각: 12시 방향부터 시계 방향으로 (급등 → 그 밖). 개수가 0인 조각은 뺀다
+// 각 조각의 한가운데 각도와, 이름표가 놓일 방향(zone: 위 top / 아래 bottom / 옆 side)을 구한다
+function buildParts(channels, surge) {
+  let acc = 0;
+  return [
+    { key: "surge", label: "급등 채널", count: surge, color: PIE_COLORS.surge },
+    { key: "rest", label: "확산 중", count: channels - surge, color: PIE_COLORS.rest },
+  ]
+    .filter((s) => s.count > 0)
+    .map((s) => {
+      const pct = (s.count / channels) * 100;
+      // 조각 한가운데 각도(12시 기준, 시계 방향). 조각이 하나(100%)뿐이면 이름표를 원 오른쪽(3시)에 둔다
+      const mid = pct >= 100 ? Math.PI / 2 : ((acc + pct / 2) / 100) * 2 * Math.PI;
+      const dx = Math.sin(mid);
+      const dy = -Math.cos(mid);
+      const zone = dy > 0.75 ? "bottom" : dy < -0.85 ? "top" : "side";
+      const part = { ...s, pct, start: acc, dx, dy, zone, right: dx >= 0 };
+      acc += pct;
+      return part;
+    });
+}
+
+// 위·아래 이름표 때문에 더 필요한 여백: 위·아래 똑같이 맞춰서 도넛이 칸 세로 한가운데에 오게 한다
+const extraOf = (parts) => Math.max(parts.some((p) => p.zone === "top") ? EXTRA_TOP : 0, parts.some((p) => p.zone === "bottom") ? EXTRA_BOTTOM : 0);
+
+// 차트 칸의 전체 높이(px). 카드가 이보다 낮으면 위·아래 글자가 카드 밖으로 넘어가서, 카드 쪽에서 이 높이만큼 확보한다. 차트가 없으면 0
+export function signalBoxHeight(item) {
+  const channels = item.channels7d ?? 0;
+  if (channels <= 0) return 0;
+  const surge = Math.min(item.surgeChannels7d ?? 0, channels);
+  return PAD * 2 + DONUT + extraOf(buildParts(channels, surge)) * 2;
+}
 
 export function SignalChart({ item, showRise = true }) {
   const [ref, shown] = useReveal(0.3); // 화면에 보일 때 한 번 true가 된다 (모션 줄이기 설정이면 바로 true)
@@ -57,30 +90,11 @@ export function SignalChart({ item, showRise = true }) {
   const surge = Math.min(item.surgeChannels7d ?? 0, channels);
   const rise = item.riseX;
 
-  // 조각: 12시 방향부터 시계 방향으로 (급등 → 그 밖). 개수가 0인 조각은 뺀다
-  // 1단계: 각 조각의 한가운데 각도와, 이름표가 놓일 방향(zone)을 구한다
-  let acc = 0;
-  const parts = [
-    { key: "surge", label: "급등 채널", count: surge, color: PIE_COLORS.surge },
-    { key: "rest", label: "확산 중", count: channels - surge, color: PIE_COLORS.rest },
-  ]
-    .filter((s) => s.count > 0)
-    .map((s) => {
-      const pct = (s.count / channels) * 100;
-      // 조각 한가운데 각도(12시 기준, 시계 방향). 조각이 하나(100%)뿐이면 이름표를 원 오른쪽(3시)에 둔다
-      const mid = pct >= 100 ? Math.PI / 2 : ((acc + pct / 2) / 100) * 2 * Math.PI;
-      const dx = Math.sin(mid);
-      const dy = -Math.cos(mid);
-      // 위(12시 부근) / 아래(6시 부근) / 옆(3시·9시 부근) 중 어디에 이름표를 둘지
-      const zone = dy > 0.75 ? "bottom" : dy < -0.85 ? "top" : "side";
-      const part = { ...s, pct, start: acc, dx, dy, zone, right: dx >= 0 };
-      acc += pct;
-      return part;
-    });
+  const parts = buildParts(channels, surge);
 
   // 2단계: 이름표가 위·아래로 나가는 조각이 있으면 칸을 그만큼 키우고, 그 기준으로 안내선 좌표를 계산한다
   //    위·아래 여백은 항상 똑같이 맞춘다 (둘 중 더 필요한 쪽에 맞춰서 양쪽 같은 크기로) → 도넛이 칸 세로 한가운데에 온다
-  const extra = Math.max(parts.some((p) => p.zone === "top") ? EXTRA_TOP : 0, parts.some((p) => p.zone === "bottom") ? EXTRA_BOTTOM : 0);
+  const extra = extraOf(parts);
   const topPad = PAD + extra;
   const boxH = topPad + DONUT + PAD + extra;
   const cx = BOX_W / 2;
@@ -212,6 +226,9 @@ export default function FeedCard({ item }) {
 
   return (
     <Card className="rounded-2xl! p-[23px] transition-shadow duration-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)]">
+      {/* 윗부분(순위·이름·설명·영상·원 그래프). 원 그래프는 이 칸 안에서만 세로 가운데에 놓는다 → 아래 "연관 상품" 구분선과 겹치지 않고,
+          칸 높이를 그래프 높이 이상으로 확보해서 위·아래 글자가 카드 밖으로 넘어가지 않는다 */}
+      <div className="relative lg:min-h-(--chart-h)" style={{ "--chart-h": `${signalBoxHeight(item)}px` }}>
       {/* 맨 윗줄: 순위 + 이름 + 태그, 오른쪽 끝에 "분석 보기" */}
       <div className="flex items-start gap-4">
         <span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums ${item.rank <= 3 ? "bg-ink-1 text-white shadow-md" : "bg-surface-soft text-ink-3 ring-1 ring-border"}`}>
@@ -268,7 +285,8 @@ export default function FeedCard({ item }) {
           </div>
         )}
         {/* 큰 화면에서는 카드 오른쪽에 세로 가운데로 놓는다 → 도넛 위·아래 빈칸이 같다 */}
-        <div className={`w-full shrink-0 self-start md:w-[380px] lg:absolute lg:inset-y-0 lg:right-[246px] lg:flex lg:items-center lg:self-stretch ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
+        <div className={`w-full shrink-0 self-start md:w-[380px] lg:absolute lg:inset-y-0 lg:right-[223px] lg:flex lg:items-center lg:self-stretch ${videos.length === 0 ? "md:ml-auto" : ""}`}>{chart}</div>
+      </div>
       </div>
 
       {related.length > 0 && (
