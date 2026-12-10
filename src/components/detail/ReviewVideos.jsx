@@ -11,13 +11,13 @@ function VideoCard({ video }) {
   const [thumbFailed, setThumbFailed] = useState(false);
 
   return (
-    <article className="overflow-hidden rounded-[10px] bg-surface-soft">
+    <article className="group overflow-hidden rounded-2xl bg-surface ring-1 ring-border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.12)]">
       <a
         href={`https://www.youtube.com/watch?v=${video.videoId}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${video.title} 영상 보기`}
-        className="relative block aspect-video bg-track"
+        className="relative block aspect-video overflow-hidden bg-track"
       >
         {thumbFailed ? (
           // 썸네일을 못 불러왔을 때 (예: mock의 가짜 videoId)
@@ -28,34 +28,43 @@ function VideoCard({ video }) {
             alt=""
             loading="lazy"
             onError={() => setThumbFailed(true)}
-            className="size-full object-cover"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
-        <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-xl bg-primary text-[11px] leading-[1.5] font-bold text-white">
-          {video.rank}
+        {/* 마우스를 올리면 재생 버튼이 뜬다 */}
+        <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/25">
+          <span className="flex size-12 scale-75 items-center justify-center rounded-full bg-white/95 pl-0.5 text-lg text-ink-1 opacity-0 shadow-lg transition-all duration-300 group-hover:scale-100 group-hover:opacity-100" aria-hidden="true">
+            ▶
+          </span>
+        </span>
+        <span className="absolute top-3 left-3 flex h-7 min-w-7 items-center justify-center rounded-full bg-ink-1 px-2.5 text-[13px] leading-none font-bold text-white shadow-md">
+          {video.rank}위
         </span>
       </a>
 
       <div className="p-5">
-        <h3 className="truncate text-[15px] leading-[1.4] font-bold text-ink-1">{video.title}</h3>
+        <h3 className="line-clamp-2 min-h-[2.8em] text-base leading-[1.4] font-bold text-ink-1">{video.title}</h3>
         {video.channelName && (
           <a
             href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.channelName)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-block text-[13px] leading-[1.5] text-primary hover:underline"
+            className="mt-2 inline-block text-sm leading-[1.5] font-medium text-primary hover:underline"
           >
             {video.channelName}
           </a>
         )}
-        <p className="mt-1.5 text-xs leading-[1.5] text-ink-5">
-          {video.uploadDaysAgo != null && `업로드 ${video.uploadDaysAgo}일차 · `}조회수 {formatViews(video.viewCount)}
-        </p>
-        {video.growthLabel === "FAST" && (
-          <span className="mt-2.5 inline-block rounded-xl bg-warn-soft px-2.5 py-[3px] text-[11px] leading-[1.5] text-warn">
-            🔥 빠른 성장
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-divider pt-3">
+          <span className="text-sm leading-[1.5] text-ink-4">
+            조회수 <b className="font-bold text-ink-1 tabular-nums">{formatViews(video.viewCount)}</b>
           </span>
-        )}
+          {video.uploadDaysAgo != null && (
+            <span className="rounded-full bg-surface-soft px-2.5 py-0.5 text-xs leading-[1.5] text-ink-4 ring-1 ring-border/60">업로드 {video.uploadDaysAgo}일차</span>
+          )}
+          {video.growthLabel === "FAST" && (
+            <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs leading-[1.5] font-bold text-warn">🔥 빠른 성장</span>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -67,23 +76,18 @@ export default function ReviewVideos({ videos, loading = false }) {
   if (loading) {
     return (
       <Card className="px-[23px] pt-[23px] pb-6" aria-busy="true">
-        <SectionTitle title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
-        <div className="mt-[15px] grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+        <SectionTitle titleClassName="text-2xl leading-8" title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <article key={i} className="overflow-hidden rounded-[10px] bg-surface-soft">
+            <article key={i} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-border">
               <Skeleton className="aspect-video w-full" />
               <div className="p-5">
-                <div className="flex h-[21px] items-center">
-                  <Skeleton className="h-3.5 w-[81%] rounded" />
+                <Skeleton className="h-4 w-[88%] rounded" />
+                <Skeleton className="mt-2 h-4 w-[60%] rounded" />
+                <Skeleton className="mt-3.5 h-3.5 w-[40%] rounded" tone="dark" />
+                <div className="mt-3 border-t border-divider pt-3">
+                  <Skeleton className="h-4 w-[55%] rounded" tone="dark" />
                 </div>
-                <div className="mt-3 flex h-[19.5px] items-center">
-                  <Skeleton className="h-3 w-[54%] rounded" tone="dark" />
-                </div>
-                <div className="mt-1.5 flex h-[18px] items-center">
-                  <Skeleton className="h-3 w-[63%] rounded" tone="dark" />
-                </div>
-                {/* 가장 빠르게 큰 영상(첫 카드)에는 "빠른 성장" 뱃지가 붙는 경우가 많아 그 자리도 미리 비워 둔다 */}
-                {i === 0 && <Skeleton className="mt-2.5 h-6 w-[77px] rounded-xl" />}
               </div>
             </article>
           ))}
@@ -94,9 +98,9 @@ export default function ReviewVideos({ videos, loading = false }) {
 
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
-      <SectionTitle title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
+      <SectionTitle titleClassName="text-2xl leading-8" title="▶ 조회 속도가 빠른 신규 리뷰 영상 TOP 3" />
       {videos?.length ? (
-        <div className="mt-[15px] grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-3">
           {videos.map((video) => (
             <VideoCard key={video.videoId} video={video} />
           ))}
