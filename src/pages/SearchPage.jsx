@@ -10,7 +10,19 @@ import useReveal from "@/hooks/useReveal";
 const PLACEHOLDER = "예: 배터리 손선풍기를 1688에서 구매하고 싶어";
 
 // 눌러서 바로 채워 볼 수 있는 예시 문장
-const EXAMPLES = ["핫팩 지금 발주해도 될까?", "USB 미니 가습기를 해운으로 구매하고 싶어", "수면양말 항공으로 들여오고 싶어"];
+// tag: 어떤 식으로 물어볼 수 있는지 보여 주는 작은 분류 이름
+const EXAMPLES = [
+  { tag: "발주 시점", text: "핫팩 지금 발주해도 될까?" },
+  { tag: "해운으로", text: "USB 미니 가습기를 해운으로 구매하고 싶어" },
+  { tag: "항공으로", text: "수면양말 항공으로 들여오고 싶어" },
+];
+
+// 이용 순서 3단계 (노션·리니어 같은 서비스 첫 화면의 "이렇게 쓰세요" 줄)
+const STEPS = [
+  { title: "문장으로 질문", desc: "상품과 공급 방식을 편하게 적어요" },
+  { title: "수요 곡선 분석", desc: "앞으로 56일의 수요를 예측해요" },
+  { title: "발주 판정 확인", desc: "가능·위험·늦음과 마감일을 알려요" },
+];
 
 // 글자를 한 글자씩 타자 치듯 나타내는 제목. 자리는 처음부터 잡아 두고(투명), 글자만 순서대로 보이게 해서 화면이 흔들리지 않는다.
 // 글자마다 간격을 조금씩 달리해(30~60ms) 기계처럼 딱딱하지 않게 하고, 글자는 살짝 떠오르며 부드럽게 나타난다.
@@ -77,10 +89,15 @@ export default function SearchPage() {
   return (
     <section
       ref={ref}
-      className={`mx-auto max-w-[800px] pt-16 pb-24 text-center transition-all duration-700 ease-out md:pt-24 ${
+      className={`relative mx-auto max-w-[800px] pt-14 pb-24 text-center transition-all duration-700 ease-out md:pt-20 ${
         shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
       }`}
     >
+      {/* 뒤에 은은하게 퍼지는 빛 (퍼플렉시티·노션 첫 화면처럼 검색창 쪽으로 시선을 모은다) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.95),rgba(255,255,255,0)_70%)]"
+      />
       <TypedTitle
         text="어떤 상품이 궁금하신가요?"
         className="text-[22px] leading-[1.2] font-bold tracking-[-0.02em] whitespace-nowrap text-ink-1 sm:text-[32px] md:text-[44px]"
@@ -114,25 +131,50 @@ export default function SearchPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-wrap justify-center gap-2.5">
-        {EXAMPLES.map((text) => (
-          <button
-            key={text}
-            type="button"
-            onClick={() => setQuery(text)}
-            className="cursor-pointer rounded-full bg-surface px-5 py-2.5 text-[15px] text-ink-2 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-border transition-all hover:-translate-y-0.5 hover:text-ink-1 hover:shadow-[0_6px_16px_rgba(0,0,0,0.1)]"
-          >
-            #{text}
-          </button>
-        ))}
+      {/* 이렇게 물어보세요: 누르면 검색창에 문장이 채워진다 */}
+      <div className="mt-12">
+        <p className="text-sm font-bold tracking-[0.04em] text-ink-5">이렇게 물어보세요</p>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {EXAMPLES.map(({ tag, text }) => (
+            <button
+              key={text}
+              type="button"
+              onClick={() => setQuery(text)}
+              className="group flex cursor-pointer flex-col items-start rounded-2xl bg-surface p-5 text-left shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(0,0,0,0.1)]"
+            >
+              <span className="rounded-full bg-surface-soft px-2.5 py-1 text-[11px] leading-none font-bold text-ink-4 ring-1 ring-border">{tag}</span>
+              <span className="mt-3 text-[15px] leading-[1.55] font-medium text-ink-1">{text}</span>
+              <span className="mt-4 text-sm font-bold text-ink-5 transition-all duration-300 group-hover:translate-x-1 group-hover:text-ink-1">입력해 보기 →</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <p className="mt-12 text-base text-ink-5">
-        찾는 상품이 막막하다면{" "}
-        <Link to="/products" className="font-bold text-primary hover:underline">
-          시즌 상품 둘러보기 ›
-        </Link>
-      </p>
+      {/* 이용 순서 */}
+      <ol className="mt-14 grid grid-cols-1 gap-6 text-left sm:grid-cols-3">
+        {STEPS.map(({ title, desc }, i) => (
+          <li key={title} className="flex items-start gap-3.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-1 text-sm font-bold text-white tabular-nums">{i + 1}</span>
+            <div>
+              <p className="text-base leading-6 font-bold text-ink-1">{title}</p>
+              <p className="mt-0.5 text-sm leading-[1.55] text-ink-4">{desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {/* 검색어가 막막할 때 둘러볼 곳 */}
+      <div className="mt-14 rounded-3xl bg-surface p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border sm:p-7">
+        <p className="text-base font-bold text-ink-1">찾는 상품이 막막하다면</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <Link to="/products" className="inline-flex h-11 items-center rounded-full bg-[#1c1c1e] px-5 text-[15px] font-bold text-white transition-transform hover:-translate-y-0.5">
+            시즌 상품 둘러보기 ›
+          </Link>
+          <Link to="/trending" className="inline-flex h-11 items-center rounded-full bg-surface-soft px-5 text-[15px] font-bold text-ink-2 ring-1 ring-border transition-all hover:-translate-y-0.5 hover:text-ink-1">
+            오늘의 급상승 트렌드 ›
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

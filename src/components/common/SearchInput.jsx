@@ -52,7 +52,7 @@ export default function SearchInput({ value, onChange, onSubmit, placeholder, cl
         }}
         className={
           large
-            ? "flex h-[68px] items-center gap-4 rounded-full bg-surface pr-2 pl-7 shadow-[0_2px_20px_rgba(0,0,0,0.06)] transition-shadow focus-within:shadow-[0_4px_30px_rgba(0,0,0,0.12)]"
+            ? "flex h-[68px] items-center gap-4 rounded-full bg-surface pr-2 pl-7 shadow-[0_2px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/5 transition-all duration-300 hover:shadow-[0_6px_30px_rgba(0,0,0,0.12)] focus-within:shadow-[0_8px_40px_rgba(0,0,0,0.16)] focus-within:ring-2 focus-within:ring-ink-1"
             : "flex h-[52px] items-center gap-3 rounded-[28px] border border-border bg-surface pr-[5px] pl-[19px]"
         }
       >
