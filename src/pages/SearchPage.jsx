@@ -120,7 +120,7 @@ export default function SearchPage() {
             key={text}
             type="button"
             onClick={() => setQuery(text)}
-            className="cursor-pointer rounded-full bg-[#e8e8ed] px-5 py-2.5 text-[15px] text-ink-2 transition-colors hover:bg-[#dcdce1]"
+            className="cursor-pointer rounded-full bg-surface px-5 py-2.5 text-[15px] text-ink-2 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-border transition-all hover:-translate-y-0.5 hover:text-ink-1 hover:shadow-[0_6px_16px_rgba(0,0,0,0.1)]"
           >
             #{text}
           </button>
