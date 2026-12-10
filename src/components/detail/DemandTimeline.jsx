@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Card from "@/components/common/Card";
 import LineChart from "@/components/common/LineChart";
 import SectionTitle from "@/components/common/SectionTitle";
@@ -23,7 +23,7 @@ export default function DemandTimeline({ timeline }) {
   const [active, setActive] = useState(null); // 범례에서 마우스를 올린 선 (q50 | go | risk | deadline) → 그래프에서 강조
 
   const title = (
-    <SectionTitle title="발주 타임라인" description="앞으로 56일 수요 곡선과, 언제까지 도착해야 팔 수 있는지 보여줘요." />
+    <SectionTitle titleClassName="text-2xl leading-8" title="발주 타임라인" description="앞으로 56일 수요 곡선과, 언제까지 도착해야 팔 수 있는지 보여줘요." />
   );
 
   if (state === "loading") {
@@ -156,8 +156,9 @@ function CurveChart({ curve, axis, goDate, active }) {
   return (
     <div className="mt-3">
       <p className="text-xs leading-[1.5] text-ink-5">예상 수요 (정점 대비) · 값이 몰린 구간만 확대해서 보여줘요</p>
+      <RevealOnScroll className="-mx-[23px] -mt-1.5">
       <LineChart
-        className="-mx-[23px] -mt-1.5 w-[calc(100%+46px)]"
+        className="w-full"
         height={170}
         plot={PLOT}
         yMin={yMin}
@@ -185,6 +186,45 @@ function CurveChart({ curve, axis, goDate, active }) {
           </>
         )}
       </LineChart>
+      </RevealOnScroll>
+    </div>
+  );
+}
+
+// 화면에 보이기 시작하면 왼쪽에서 오른쪽으로 서서히 펼쳐지며 나타난다 (모션 줄이기 설정이면 바로 보여 줌)
+function RevealOnScroll({ className = "", children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    // 바깥 칸(ref)은 가리지 않고 화면에 들어왔는지만 감시하고, 안쪽 칸만 왼쪽부터 열어 준다
+    <div ref={ref} className={className}>
+      <div
+        style={{
+          clipPath: shown ? "inset(-20px -20px -20px -20px)" : "inset(-20px 100% -20px -20px)",
+          transition: "clip-path 1.6s cubic-bezier(0.22, 0.61, 0.36, 1)",
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
