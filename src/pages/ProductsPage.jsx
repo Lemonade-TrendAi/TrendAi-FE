@@ -152,7 +152,7 @@ export default function ProductsPage() {
       {/* 같은 줄 오른쪽 끝에 오늘 뜨는 상품 보기 링크: 상단 메뉴에서 "트렌드"가 빠져서 이 페이지로 가는 통로를 여기에 둔다 */}
       <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:mt-12">
         {groups.length > 0 ? (
-          <div role="tablist" aria-label="카테고리" className="inline-flex max-w-full overflow-x-auto rounded-full bg-[#e8e8ec] p-1.5">
+          <div role="tablist" aria-label="카테고리" className="inline-flex max-w-full overflow-x-auto rounded-full bg-surface p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-border">
             {["전체", ...groups.map(([c]) => c)].map((c) => (
               <button
                 key={c}
