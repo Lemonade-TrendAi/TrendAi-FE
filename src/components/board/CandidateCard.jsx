@@ -60,6 +60,7 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
               </option>
             );
           })}
+          {settings.supplyType === "CUSTOM" && <option value="CUSTOM">직접 입력 ({settings.customDays}일)</option>}
         </select>
         <select
           value={settings.prepDays}

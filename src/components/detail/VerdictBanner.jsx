@@ -22,11 +22,12 @@ export default function VerdictBanner({ analysis, timeline, settings, loading = 
     );
   }
 
-  const ev = evaluateItem(analysis, settings);
+  const deadline = timeline?.data?.judgeable ? timeline.data.deadline : null;
+  const ev = evaluateItem(analysis, settings, deadline);
   const verdict = verdictOf(ev);
   const style = VERDICT_STYLE[ev.judgment] ?? VERDICT_STYLE.UNKNOWN;
   const goDate = timeline?.data?.judgeable ? timeline.data.deadline?.goDate : null;
-  const supply = ev.supplyType === "CUSTOM" ? "직접 입력" : labelOf(ev.supplyType);
+  const supply = ev.supplyType === "CUSTOM" ? `직접 입력 (${ev.leadDays}일)` : labelOf(ev.supplyType);
 
   return (
     <div className={`flex flex-col gap-3 ${bare ? "items-start" : "md:flex-row md:items-center md:gap-5"} ${wrapClass}`}>

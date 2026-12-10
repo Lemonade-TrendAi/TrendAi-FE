@@ -1,14 +1,46 @@
+import { useEffect, useState } from "react";
 import Card from "@/components/common/Card";
 import packageIcon from "@/assets/icons/package.svg";
 import timerIcon from "@/assets/icons/timer.svg";
 import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
-import { PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
+import { MAX_CUSTOM_DAYS, PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
 
 // 상세 페이지 오른쪽 카드: 이 상품의 발주 조건(공급 방식, 판매 준비 기간)을 바로 고른다.
 // 고른 값은 이 상품에만 저장되고, 관심상품 카드의 선택과 같은 값이다.
 // 왼쪽 상품 카드(KeywordHeader)와 같은 줄에 놓이고, 높이는 옆 카드에 맞춰 늘어난다.
+//  - 공급 방식: 드롭다운. "직접 입력"을 고르면 그 아래 빈칸에 걸리는 일수만 쓴다 (칸 오른쪽에 "일"만 붙는다).
 const selectClass =
   "mt-1 h-10 w-full cursor-pointer rounded-lg border border-border bg-surface px-3 text-sm font-bold text-ink-1";
+const toDays = (raw) => Math.min(MAX_CUSTOM_DAYS, Math.max(0, Math.floor(Number(raw)) || 0));
+
+// 오른쪽에 "일"이 붙은 숫자 입력칸 (쓰는 대로 저장)
+function DaysInput({ value, onCommit, ariaLabel }) {
+  const toText = (n) => (n > 0 ? String(n) : "");
+  const [text, setText] = useState(toText(value));
+  // 밖에서 값이 바뀌면(다른 상품으로 이동 등) 칸 글자도 맞춘다. 내가 쓰는 중인 값과 같으면 그대로 둔다
+  useEffect(() => {
+    setText((prev) => (toDays(prev) === value ? prev : toText(value)));
+  }, [value]);
+
+  return (
+    <span className="relative mt-2 block">
+      <input
+        type="number"
+        min={0}
+        max={MAX_CUSTOM_DAYS}
+        inputMode="numeric"
+        value={text}
+        aria-label={ariaLabel}
+        onChange={(e) => {
+          setText(e.target.value);
+          onCommit(toDays(e.target.value));
+        }}
+        className="h-10 w-full rounded-lg border border-border bg-surface pr-9 pl-3 text-sm font-bold text-ink-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+      <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-ink-4">일</span>
+    </span>
+  );
+}
 
 export default function OrderSettingsCard({ settings, onChange, airBanned = false, airBannedMessage, className = "" }) {
   return (
@@ -29,7 +61,11 @@ export default function OrderSettingsCard({ settings, onChange, airBanned = fals
                     </option>
                   );
                 })}
+                <option value="CUSTOM">직접 입력</option>
               </select>
+              {settings.supplyType === "CUSTOM" && (
+                <DaysInput value={settings.customDays} onCommit={(n) => onChange({ customDays: n })} ariaLabel="직접 입력 걸리는 일수" />
+              )}
               {airBanned && <span className="mt-1.5 block text-xs leading-[1.5] text-danger">{airBannedMessage}</span>}
             </span>
           </label>

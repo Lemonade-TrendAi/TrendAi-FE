@@ -10,7 +10,6 @@ const PLOT = { left: 87, right: 1107, top: 16, bottom: 142 };
 // 선마다 색을 달리해서 한눈에 구분되게 한다 (이 그래프만 흑백이 아닌 색을 쓴다)
 const COLOR = {
   demand: "#2563eb", // 예상 수요(중앙 곡선): 파랑
-  range: "#8b5cf6", // 낮게·높게 본 범위: 보라
   go: "#16a34a", // 가능 기준선: 초록
   risk: "#dc2626", // 위험 기준선: 빨강
   deadline: "#ea580c", // 도착 마감: 주황
@@ -21,7 +20,7 @@ const COLOR = {
 //  준비 기간은 서버가 판정에 반영하므로 바뀌면 다시 불러온다. 실패해도 상세 페이지 전체는 막지 않는다.
 export default function DemandTimeline({ timeline }) {
   const { data, state } = timeline; // state: loading | done | error (useTimeline)
-  const [active, setActive] = useState(null); // 범례에서 마우스를 올린 선 (q50 | range | go | risk | deadline) → 그래프에서 강조
+  const [active, setActive] = useState(null); // 범례에서 마우스를 올린 선 (q50 | go | risk | deadline) → 그래프에서 강조
 
   const title = (
     <SectionTitle title="발주 타임라인" description="앞으로 56일 수요 곡선과, 언제까지 도착해야 팔 수 있는지 보여줘요." />
@@ -47,6 +46,7 @@ export default function DemandTimeline({ timeline }) {
 
   const { curve, deadline, thresholds } = data;
   const showCurve = data.judgeable && curve?.dates?.length > 0 && curve?.q50?.length > 0;
+  const axis = showCurve ? getAxis(curve, thresholds) : null;
 
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
@@ -57,8 +57,8 @@ export default function DemandTimeline({ timeline }) {
       ) : (
         <>
           <DeadlineSummary deadline={deadline} />
-          <CurveChart curve={curve} thresholds={thresholds} goDate={deadline?.goDate} active={active} />
-          <Legend hasRange={Array.isArray(curve.q10) || Array.isArray(curve.q90)} hasDeadline={curve.dates.includes(deadline?.goDate)} active={active} onActive={setActive} />
+          <CurveChart curve={curve} axis={axis} goDate={deadline?.goDate} active={active} />
+          <Legend hasGo={axis.hasGo} hasRisk={axis.hasRisk} hasDeadline={curve.dates.includes(deadline?.goDate)} active={active} onActive={setActive} />
         </>
       )}
     </Card>
@@ -89,55 +89,78 @@ function DeadlineSummary({ deadline }) {
   );
 }
 
-// 수요 곡선: 중앙(q50) 굵은 선, 범위(q10·q90) 옅은 점선, 가능/위험 기준선, 도착 마감 세로선
-function CurveChart({ curve, thresholds, goDate, active }) {
+// 세로축 범위: 0~100%를 다 보여주지 않고, 예상 수요 값이 몰려 있는 구간만 확대해서 변화가 크게 보이게 한다.
+//  - 값의 최저~최고에 위·아래 여유를 조금 두고, 눈금은 보기 좋은 간격(2·5·10·20%)으로 맞춘다.
+//  - 가능(40%)·위험(20%) 기준선은 값 구간 근처(8%p 이내)에 있을 때만 범위에 포함하고, 멀리 있으면 그리지 않는다.
+const NEAR = 0.08;
+function getAxis(curve, thresholds) {
+  const vals = curve.q50.filter((v) => v != null);
+  const dMin = Math.min(...vals);
+  const dMax = Math.max(...vals);
+  const go = thresholds?.go ?? 0.4;
+  const risk = thresholds?.risk ?? 0.2;
+  const near = (t) => t >= dMin - NEAR && t <= dMax + NEAR;
+  const hasGo = near(go);
+  const hasRisk = near(risk);
+  let lo = Math.min(dMin, ...(hasGo ? [go] : []), ...(hasRisk ? [risk] : []));
+  let hi = Math.max(dMax, ...(hasGo ? [go] : []), ...(hasRisk ? [risk] : []));
+  const span = Math.max(hi - lo, 0.06);
+  lo -= span * 0.12;
+  hi += span * 0.12;
+  const rough = (hi - lo) / 4;
+  const step = [0.02, 0.05, 0.1, 0.2, 0.25].find((v) => v >= rough) ?? 0.5;
+  const yMin = Math.max(0, Math.floor(lo / step + 1e-9) * step);
+  const yMax = Math.min(2, Math.max(yMin + step * 2, Math.ceil(hi / step - 1e-9) * step));
+  const ticks = [];
+  for (let v = yMin; v <= yMax + 1e-9; v += step) ticks.push(Math.round(v * 1000) / 1000);
+  return { yMin, yMax, ticks, go, risk, hasGo, hasRisk };
+}
+
+// 수요 곡선: 중앙(q50) 꺾은선, 가능/위험 기준선, 도착 마감 세로선 (낮게·높게 본 범위 q10·q90은 그리지 않는다)
+function CurveChart({ curve, axis, goDate, active }) {
   const count = curve.dates.length;
-  const all = [...curve.q50, ...(curve.q90 ?? [])].filter((v) => v != null);
-  const yMax = Math.min(2, Math.max(1, Math.ceil(Math.max(...all) * 5) / 5));
+  const { yMin, yMax, ticks, go, risk } = axis;
   const pct = (v) => `${Math.round(v * 100)}%`;
   // 강조: 범례에서 고른 선은 굵고 또렷하게, 나머지는 흐리게. 아무것도 안 골랐으면 모두 보통
   const dim = (key) => (active == null || active === key ? 1 : 0.15);
   const bold = (key, base) => (active === key ? base + 1.5 : base);
-  const go = thresholds?.go ?? 0.4;
-  const risk = thresholds?.risk ?? 0.2;
+  const eq = (a, b) => Math.abs(a - b) < 1e-6;
 
-  const grid = [];
-  for (let v = 0; v <= yMax + 1e-9; v += 0.2) {
-    const value = Math.round(v * 10) / 10;
-    const isGo = Math.abs(value - go) < 1e-9;
-    const isRisk = Math.abs(value - risk) < 1e-9;
-    grid.push({
+  // 눈금 + (범위 안에 있는) 가능/위험 기준선. 기준선이 눈금과 안 겹치면 따로 하나 더 넣는다
+  const values = [...ticks];
+  if (axis.hasGo && !values.some((v) => eq(v, go))) values.push(go);
+  if (axis.hasRisk && !values.some((v) => eq(v, risk))) values.push(risk);
+  const grid = values.map((value) => {
+    const isGo = axis.hasGo && eq(value, go);
+    const isRisk = axis.hasRisk && eq(value, risk);
+    return {
       value,
       label: isGo ? `가능 ${pct(value)}` : isRisk ? `위험 ${pct(value)}` : pct(value),
       color: isGo ? COLOR.go : isRisk ? COLOR.risk : "var(--color-divider)",
       dash: isGo || isRisk ? "5 4" : undefined,
       width: isGo ? bold("go", 1.5) : isRisk ? bold("risk", 1.5) : undefined,
       opacity: isGo ? dim("go") : isRisk ? dim("risk") : active == null ? undefined : 0.6,
-    });
-  }
+    };
+  });
   const goIndex = goDate ? curve.dates.indexOf(goDate) : -1;
 
   const series = [];
-  const rangeOpacity = active === "range" ? 1 : active == null ? 0.75 : 0.15;
-  if (Array.isArray(curve.q90)) series.push({ data: curve.q90, color: COLOR.range, strokeWidth: bold("range", 1.5), dash: "4 4", opacity: rangeOpacity });
-  if (Array.isArray(curve.q10)) series.push({ data: curve.q10, color: COLOR.range, strokeWidth: bold("range", 1.5), dash: "4 4", opacity: rangeOpacity });
+  // 예상 수요: 곡선으로 부드럽게 잇지 않고 점과 점을 직선으로 잇는 꺾은선 (면 채우기 없음)
   series.push({
     data: curve.q50,
     color: COLOR.demand,
     strokeWidth: bold("q50", 2.5),
-    smooth: true,
-    areaOpacity: active == null || active === "q50" ? 0.08 : 0.02,
     opacity: dim("q50"),
   });
 
   return (
     <div className="mt-3">
-      <p className="text-xs leading-[1.5] text-ink-5">예상 수요 (정점 대비)</p>
+      <p className="text-xs leading-[1.5] text-ink-5">예상 수요 (정점 대비) · 값이 몰린 구간만 확대해서 보여줘요</p>
       <LineChart
         className="-mx-[23px] -mt-1.5 w-[calc(100%+46px)]"
         height={170}
         plot={PLOT}
-        yMin={0}
+        yMin={yMin}
         yMax={yMax}
         pointCount={count}
         grid={grid}
@@ -145,23 +168,29 @@ function CurveChart({ curve, thresholds, goDate, active }) {
         xLabelOffset={17}
         series={series}
       >
-        {({ xOf }) =>
-          goIndex >= 0 && (
-            <g opacity={dim("deadline")}>
-              <line x1={xOf(goIndex)} x2={xOf(goIndex)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="3 3" strokeWidth={bold("deadline", 1.5)} style={{ stroke: COLOR.deadline }} />
-              <text x={xOf(goIndex)} y={PLOT.top - 5} textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: COLOR.deadline }}>
-                도착 마감 {formatMonthDay(goDate)}
-              </text>
-            </g>
-          )
-        }
+        {({ xOf }) => (
+          <>
+            {/* 하루마다 세로 점선 (날짜 글자는 7일마다만 적는다) */}
+            {curve.dates.map((_, i) => (
+              <line key={i} x1={xOf(i)} x2={xOf(i)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="1.5 3" strokeWidth="1" opacity="0.7" style={{ stroke: "var(--color-border)" }} />
+            ))}
+            {goIndex >= 0 && (
+              <g opacity={dim("deadline")}>
+                <line x1={xOf(goIndex)} x2={xOf(goIndex)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="3 3" strokeWidth={bold("deadline", 1.5)} style={{ stroke: COLOR.deadline }} />
+                <text x={xOf(goIndex)} y={PLOT.top - 5} textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: COLOR.deadline }}>
+                  도착 마감 {formatMonthDay(goDate)}
+                </text>
+              </g>
+            )}
+          </>
+        )}
       </LineChart>
     </div>
   );
 }
 
 // 범례: 그래프에 그려진 선 모양을 그대로 보여주고, 옆에 뜻을 적는다. 오른쪽 "?"에 마우스를 올리면 선마다 자세한 설명이 뜬다.
-function Legend({ hasRange, hasDeadline, active, onActive }) {
+function Legend({ hasGo, hasRisk, hasDeadline, active, onActive }) {
   const items = [
     {
       key: "q50",
@@ -169,19 +198,13 @@ function Legend({ hasRange, hasDeadline, active, onActive }) {
       line: { stroke: COLOR.demand, width: 3 },
       detail: "앞으로 56일 동안 이 상품의 수요가 가장 높았던 때(정점)의 몇 %쯤일지 가장 가능성 높게 예측한 값이에요. 100%면 정점만큼 수요가 있다는 뜻이고, 숫자가 낮을수록 관심이 식었다는 뜻이에요.",
     },
-    hasRange && {
-      key: "range",
-      label: "낮게·높게 본 범위",
-      line: { stroke: COLOR.range, width: 1.5, dash: "4 3", opacity: 0.9 },
-      detail: "예측은 틀릴 수 있어서, 조심스럽게 본 경우(아래 점선)와 낙관적으로 본 경우(위 점선)를 함께 그려요. 두 점선 사이가 넓을수록 예측이 덜 확실하다는 뜻이에요.",
-    },
-    {
+    hasGo && {
       key: "go",
       label: "가능 기준 (40%)",
       line: { stroke: COLOR.go, width: 1.5, dash: "5 4" },
       detail: "상품이 도착해서 팔기 시작한 뒤 1~2주 동안의 수요가 정점의 40% 이상이면 \"가능\"으로 봐요. 예상 수요 곡선이 이 선 위에 있는 날짜에 도착하면 팔 수 있어요.",
     },
-    {
+    hasRisk && {
       key: "risk",
       label: "위험 기준 (20%)",
       line: { stroke: COLOR.risk, width: 1.5, dash: "5 4" },

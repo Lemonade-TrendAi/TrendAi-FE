@@ -28,25 +28,40 @@ const NOT_ALLOWED_NOTE = {
 
 const judgmentOf = (option) => normalizeJudgment(option?.judgment);
 
+// 직접 입력한 걸리는 일수(days)를 타임라인의 도착 마감과 견준다 (서버 판정 기준과 같은 마감: 가능 goDays, 위험 riskDays, 확실 goDaysSure).
+//  - days 이내면 가능, 위험 마감 이내면 위험, 그보다 늦으면 늦음. 일수를 안 썼거나(0) 마감 정보가 없으면 null(판정 불가)
+function customJudgment(days, deadline) {
+  if (!(days > 0) || !deadline) return null;
+  const { goDays, riskDays, goDaysSure } = deadline;
+  if (goDays == null && riskDays == null) return null;
+  if (goDays != null && days <= goDays) {
+    return { judgment: "AVAILABLE", confidence: goDaysSure != null && days <= goDaysSure ? "SURE" : "UNSURE" };
+  }
+  if (riskDays != null && days <= riskDays) return { judgment: "RISKY", confidence: null };
+  return { judgment: "LATE", confidence: null };
+}
+
 // 내 발주 설정으로 상품 하나를 읽는다. 서버가 준 공급 방식 3개(supplyOptions) 중 내가 고른 것을 찾는다.
 //  - 준비 기간(prepDays)은 서버가 요청 때 이미 반영했다 (바뀌면 다시 불러온다)
 //  - 설정이 항공인데 항공 불가 상품이면 이 화면에서만 해운 기준으로 읽는다 (저장된 설정은 그대로)
-//  - 직접 입력(CUSTOM)은 서버가 곡선 판정을 주지 않아서 판정 불가(UNKNOWN)로 둔다
-export function evaluateItem(item, settings) {
+//  - 직접 입력(CUSTOM)은 서버가 공급 방식별 판정을 주지 않는다. 상세 페이지처럼 타임라인의 도착 마감(deadline)을 넘겨 주면
+//    "내가 쓴 일수"와 마감 일수를 비교해서 판정하고, 못 넘겨 주면(보드 등) 판정 불가(UNKNOWN)로 둔다
+export function evaluateItem(item, settings, deadline = null) {
   const options = item.supplyOptions ?? [];
   const find = (type) => options.find((o) => o.supplyType === type);
   const used = item.peakDaysLeft?.used ?? null;
 
   if (settings.supplyType === "CUSTOM") {
+    const derived = customJudgment(settings.customDays, deadline);
     return {
       supplyType: "CUSTOM",
       leadDays: settings.customDays,
       used,
-      judgment: "UNKNOWN",
-      confidence: null,
+      judgment: derived?.judgment ?? "UNKNOWN",
+      confidence: derived?.confidence ?? null,
       unavailableReason: null,
       switchedToSea: false,
-      customUnsupported: true,
+      customUnsupported: derived == null,
     };
   }
 
@@ -87,7 +102,7 @@ export function verdictOf({ judgment, confidence, unavailableReason, customUnsup
       return {
         label: "판정 불가",
         note: customUnsupported
-          ? "직접 입력한 소요 기간은 판정을 지원하지 않아요. 공급 방식을 골라 주세요"
+          ? "직접 입력한 일수로는 판정할 수 없어요. 걸리는 일수를 입력하거나 공급 방식을 골라 주세요"
           : "예측 데이터가 부족해서 판정할 수 없어요",
       };
   }

@@ -4,6 +4,13 @@ import { VERDICT_STYLE } from "@/constants/ui";
 import { evaluateItem, verdictOf } from "@/utils/boardRules";
 import { formatMonthDay } from "@/utils/format";
 
+// 날짜(YYYY-MM-DD)에 일수를 더한다 (시간대 영향 없게 UTC로 계산)
+function addDays(dateStr, days) {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? type;
 
 // 판매 구간(windowStart~windowEnd) 동안의 예상 수요(q50) 평균 = "정점 대비 몇 %" 시기에 파는지.
@@ -33,14 +40,19 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
   const options = timeline.data?.options ?? [];
   if (timeline.state !== "done" || options.length === 0) return null;
 
-  const selected = analysis ? evaluateItem(analysis, settings).supplyType : settings.supplyType;
+  const deadline = timeline.data.judgeable ? timeline.data.deadline : null;
+  const customEv = settings.supplyType === "CUSTOM" && analysis ? evaluateItem(analysis, settings, deadline) : null;
+  const selected = analysis ? evaluateItem(analysis, settings, deadline).supplyType : settings.supplyType;
+  // 직접 입력 카드: 기준일(곡선 첫 날 = 오늘)에 내가 쓴 일수를 더해 도착일로 보여 준다
+  const baseDate = timeline.data.curve?.dates?.[0];
+  const customArrival = customEv && customEv.leadDays > 0 && baseDate ? addDays(baseDate, customEv.leadDays) : null;
   const best = analysis?.bestOption ?? null;
   // 곡선을 못 믿을 때(curveStatus가 OK가 아니거나 판정 불가)는 수요 숫자를 숨기고 기존 판정만 보여 준다
   const showDemand = timeline.data.curveStatus === "OK" && timeline.data.judgeable === true;
 
   return (
     <div className="flex flex-col gap-3">
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div className={`grid grid-cols-1 gap-4 ${customEv ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
       {options.map((o) => {
         const verdict = verdictOf(o);
         const style = VERDICT_STYLE[o.judgment] ?? VERDICT_STYLE.UNKNOWN;
@@ -77,6 +89,20 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
           </div>
         );
       })}
+      {customEv && (
+        <div className="flex flex-col rounded-xl border-2 border-ink-1 bg-surface px-[23px] py-5">
+          <div className="flex items-center gap-2">
+            <p className="text-base font-bold text-ink-1">직접 입력 ({customEv.leadDays}일)</p>
+            <span className="ml-auto text-[11px] text-ink-5">내 설정</span>
+          </div>
+          <p className="mt-3 text-xs text-ink-5">오늘 주문하면 도착</p>
+          <p className="mt-0.5 text-2xl leading-[1.4] font-bold text-ink-1">{customArrival ? formatMonthDay(customArrival) : "-"}</p>
+          <span className={`mt-3 inline-block w-fit rounded-md px-2.5 py-1 text-[13px] font-bold ${(VERDICT_STYLE[customEv.judgment] ?? VERDICT_STYLE.UNKNOWN).boxClassName}`}>
+            {verdictOf(customEv).label}
+          </span>
+          <p className="mt-2 text-xs leading-[1.5] text-ink-5">{verdictOf(customEv).note}</p>
+        </div>
+      )}
     </div>
     <p className="text-xs leading-[1.6] text-ink-5">
       도착해서 팔기 시작할 때의 수요를 기준으로 판정해요. 수요는 오르내릴 수 있어서, 더 빨리 도착해도 수요가 낮은 시기에 걸리면 판정이 나쁠 수 있어요.
