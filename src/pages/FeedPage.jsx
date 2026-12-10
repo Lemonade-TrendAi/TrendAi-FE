@@ -83,35 +83,45 @@ export default function FeedPage() {
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘 뜨는 상품</h1>
-          <p className="mt-3 text-[13px] leading-5 text-ink-5">유튜브 상품 영상에서 새로 반응이 오른 후보예요.</p>
+          <p className="mt-3 text-base leading-6 text-ink-4">유튜브 상품 영상에서 새로 반응이 오른 후보예요.</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           {data?.dataAsOf && (
-            <p className="text-sm leading-5 text-ink-5">
-              {formatMonthDay(data.dataAsOf)}
-              {/* 시각은 배치 날짜가 피드 기준일과 같을 때만 붙인다 (다른 날 시각이 섞여 보이지 않게) */}
-              {batchAt?.date === data.dataAsOf && ` ${batchAt.time}`} 기준
+            <p className="flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm leading-5 text-ink-4 ring-1 ring-border">
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#16a34a] opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-[#16a34a]" />
+              </span>
+              <span className="tabular-nums">
+                {formatMonthDay(data.dataAsOf)}
+                {/* 시각은 배치 날짜가 피드 기준일과 같을 때만 붙인다 (다른 날 시각이 섞여 보이지 않게) */}
+                {batchAt?.date === data.dataAsOf && ` ${batchAt.time}`} 기준
+              </span>
             </p>
           )}
-          <Link to="/weekly" className="text-sm font-bold text-primary hover:underline">
+          <Link
+            to="/weekly"
+            className="inline-flex items-center rounded-full bg-ink-1 px-4 py-2 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
+          >
             주간 요약 보기 →
           </Link>
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-8 flex flex-col gap-5">
         {status === "loading" &&
-          [0, 1, 2].map((i) => <Skeleton key={i} className="h-[200px] w-full rounded-xl" />)}
+          [0, 1, 2].map((i) => <Skeleton key={i} className="h-[200px] w-full rounded-2xl" />)}
 
         {status === "empty" && SAMPLE_ITEMS.map((item) => <FeedCard key={item.productKey} item={item} />)}
 
         {status === "done" && items.length === 0 && (
-          <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl bg-surface-soft px-6 text-center">
-            <p className="text-xl font-bold text-ink-1">오늘은 새로 뜬 상품이 없어요</p>
-            <p className="text-sm text-ink-5">내일 다시 확인해 주세요.</p>
+          <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-soft px-6 text-center ring-1 ring-border/60">
+            <span className="flex size-16 items-center justify-center rounded-full bg-surface text-3xl shadow-sm ring-1 ring-border" aria-hidden="true">🔍</span>
+            <p className="mt-2 text-2xl font-bold text-ink-1">오늘은 새로 뜬 상품이 없어요</p>
+            <p className="text-base text-ink-4">내일 다시 확인해 주세요.</p>
           </div>
         )}
 
@@ -124,7 +134,7 @@ export default function FeedPage() {
             type="button"
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
-            className="rounded-lg px-3 py-2 text-sm font-bold text-ink-3 hover:bg-tag disabled:opacity-30 disabled:hover:bg-transparent"
+            className="rounded-full px-4 py-2 text-sm font-bold text-ink-3 transition-colors hover:bg-surface disabled:opacity-30 disabled:hover:bg-transparent"
           >
             ← 이전
           </button>
@@ -134,8 +144,8 @@ export default function FeedPage() {
               type="button"
               onClick={() => goToPage(p)}
               aria-current={p === currentPage ? "page" : undefined}
-              className={`h-9 min-w-9 rounded-lg px-2 text-sm font-bold ${
-                p === currentPage ? "bg-black text-white" : "text-ink-3 hover:bg-tag"
+              className={`h-10 min-w-10 rounded-full px-2 text-sm font-bold transition-colors ${
+                p === currentPage ? "bg-ink-1 text-white shadow-md" : "text-ink-3 hover:bg-surface"
               }`}
             >
               {p}
@@ -145,7 +155,7 @@ export default function FeedPage() {
             type="button"
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="rounded-lg px-3 py-2 text-sm font-bold text-ink-3 hover:bg-tag disabled:opacity-30 disabled:hover:bg-transparent"
+            className="rounded-full px-4 py-2 text-sm font-bold text-ink-3 transition-colors hover:bg-surface disabled:opacity-30 disabled:hover:bg-transparent"
           >
             다음 →
           </button>

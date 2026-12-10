@@ -211,30 +211,30 @@ export default function FeedCard({ item }) {
   const chart = <SignalChart item={item} showRise={false} />;
 
   return (
-    <Card className="p-[23px]">
+    <Card className="rounded-2xl! p-[23px] transition-shadow duration-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)]">
       {/* 맨 윗줄: 순위 + 이름 + 태그, 오른쪽 끝에 "분석 보기" */}
       <div className="flex items-start gap-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-white">
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums ${item.rank <= 3 ? "bg-ink-1 text-white shadow-md" : "bg-surface-soft text-ink-3 ring-1 ring-border"}`}>
           {item.rank}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl leading-[1.4] font-bold text-ink-1">{item.name}</h2>
-            {item.kind && <span className="rounded-md bg-tag px-2 py-0.5 text-xs text-ink-4">{item.kind}</span>}
+            <h2 className="text-2xl leading-[1.35] font-bold tracking-[-0.01em] text-ink-1">{item.name}</h2>
+            {item.kind && <span className="rounded-full bg-surface-soft px-3 py-1 text-xs font-medium text-ink-4 ring-1 ring-border">{item.kind}</span>}
           </div>
         </div>
         {/* 시즌 상품(keywordId 있음)은 판정이 있는 상세로, 그 밖의 피드 상품은 피드 상품 상세로 */}
         {(item.keywordId != null || item.productKey) && (
           <Link
             to={item.keywordId != null ? `/detail/${item.keywordId}` : `/feed/${encodeURIComponent(item.productKey)}`}
-            className="inline-flex h-10 shrink-0 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white transition-colors hover:brightness-90"
+            className="inline-flex h-10 shrink-0 items-center rounded-full bg-ink-1 px-5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
           >
             분석 보기 →
           </Link>
         )}
       </div>
 
-      {item.whyText && <p className="mt-4 text-sm leading-[1.6] text-ink-2 lg:max-w-[calc(100%-650px)]">{item.whyText}</p>}
+      {item.whyText && <p className="mt-4 border-l-[3px] border-ink-6 pl-4 text-[15px] leading-[1.7] break-keep text-ink-2 lg:max-w-[calc(100%-650px)]">{item.whyText}</p>}
 
       {/* 영상 썸네일(왼쪽) + 최근 7일 반응 원 그래프(오른쪽)를 한 줄로. 영상이 없으면 그래프만 오른쪽에 둔다 */}
       <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-start md:gap-12">
@@ -248,7 +248,7 @@ export default function FeedCard({ item }) {
                 rel="noopener noreferrer"
                 className="group block w-full transition-transform duration-200 hover:-translate-y-1 sm:w-[240px]"
               >
-                <div className="relative overflow-hidden rounded-lg bg-track shadow-none transition-shadow duration-200 group-hover:shadow-lg">
+                <div className="relative overflow-hidden rounded-xl bg-track shadow-none transition-shadow duration-200 group-hover:shadow-lg">
                   <img
                     src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
                     alt=""
@@ -273,7 +273,7 @@ export default function FeedCard({ item }) {
 
       {related.length > 0 && (
         <div className="mt-4 border-t border-divider pt-3">
-          <p className="text-xs font-bold text-ink-3">같이 오르는 연관 상품</p>
+          <p className="text-sm font-bold text-ink-3">같이 오르는 연관 상품</p>
           <ul className="mt-2 flex flex-col gap-1.5">
             {related.map((r) => (
               <li key={r.key} className="text-[13px] leading-[1.5] text-ink-2">
