@@ -49,7 +49,7 @@ function VideoCard({ video }) {
             href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.channelName)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-block text-sm leading-[1.5] font-medium text-primary hover:underline"
+            className="mt-2 inline-block text-sm leading-[1.5] font-medium text-accent hover:underline"
           >
             {video.channelName}
           </a>

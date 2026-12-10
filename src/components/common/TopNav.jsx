@@ -39,7 +39,7 @@ export default function TopNav() {
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.path;
             const className = `flex h-16 cursor-pointer items-center border-b-2 px-3 text-sm leading-[21px] transition-colors duration-200 ${
-              active ? "border-primary font-bold text-primary" : "border-transparent text-ink-3 hover:text-ink-1"
+              active ? "border-accent font-bold text-accent" : "border-transparent text-ink-3 hover:text-ink-1"
             }`;
 
             return (

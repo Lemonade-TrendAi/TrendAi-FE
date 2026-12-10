@@ -169,7 +169,7 @@ function Dropdown({ value, options, onChange, triggerText, ariaLabel }) {
 
 export default function OrderSettingsCard({ settings, onChange, airBanned = false, airBannedMessage, className = "" }) {
   return (
-    <Card className={`flex flex-col justify-between gap-5 rounded-3xl! p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ${className}`}>
+    <Card className={`z-20 flex flex-col justify-between gap-5 rounded-3xl! p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ${className}`}>
       <div>
         <p className="text-xs font-bold tracking-[0.16em] text-ink-5">ORDER SETTINGS</p>
         <h2 className="mt-1 text-xl leading-7 font-bold text-ink-1">발주 조건</h2>

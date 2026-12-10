@@ -41,7 +41,7 @@ function SettingsForm({ onClose }) {
             <label
               key={option.type}
               className={`flex h-10 cursor-pointer items-center gap-3 rounded-lg border pr-3.5 pl-[13px] text-sm leading-[21px] ${
-                checked ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-ink-2"
+                checked ? "border-accent bg-accent-soft text-accent" : "border-border bg-surface text-ink-2"
               }`}
             >
               <input

@@ -153,7 +153,7 @@ export default function DetailPage() {
   return (
     <div className="-mt-2 flex flex-col gap-5" aria-busy={loading}>
       {asOf && (
-        <p className="inline-block self-start rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
+        <p className="inline-block self-start rounded-md bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
           재현 모드 · {asOf} 기준
         </p>
       )}

@@ -8,7 +8,7 @@ export default function Toggle({ checked, onChange, label }) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-[10px] transition-colors ${
-        checked ? "bg-primary" : "bg-ink-7"
+        checked ? "bg-accent" : "bg-ink-7"
       }`}
     >
       <span

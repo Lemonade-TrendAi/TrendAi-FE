@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import useReveal from "@/hooks/useReveal";
 
 // 애플식 스토리텔링 섹션: 헤드라인 + 보조설명 + 화면 미리보기 하나를 찍어내는 공통 섹션.
 // tone="soft"면 교차 배경(#f5f5f7에 해당하는 bg-bg)을, 기본은 흰 배경(bg-surface)을 쓴다.
@@ -13,8 +14,9 @@ const TONE = {
   dark: { section: "bg-black", title: "text-white", desc: "text-white/70", preview: "" },
 };
 
-export default function FeatureSection({ headline, description, image, visual, bare = false, tone = "white", to }) {
+export default function FeatureSection({ index, headline, description, image, visual, bare = false, tone = "white", to }) {
   const t = TONE[tone] ?? TONE.white;
+  const [ref, shown] = useReveal(0.12);
 
   const preview = (
     <div className={bare ? "mt-10" : `mt-10 overflow-hidden rounded-2xl ${t.preview}`}>
@@ -29,10 +31,11 @@ export default function FeatureSection({ headline, description, image, visual, b
   );
 
   return (
-    <section className={`-mx-8 overflow-x-clip px-8 py-20 ${t.section}`}>
-      <div className="mx-auto max-w-[960px] text-center">
-        <h2 className={`text-[32px] leading-[1.3] font-bold ${t.title}`}>{headline}</h2>
-        <p className={`mt-3 text-base leading-[1.5] ${t.desc}`}>{description}</p>
+    <section className={`-mx-8 overflow-x-clip px-8 py-24 ${t.section}`}>
+      <div ref={ref} className={`mx-auto max-w-[960px] text-center transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
+        {index != null && <p className="text-xs font-bold tracking-[0.2em] text-ink-5">FEATURE {String(index).padStart(2, "0")}</p>}
+        <h2 className={`mt-3 text-[36px] leading-[1.25] font-extrabold tracking-[-0.02em] md:text-[44px] ${t.title}`}>{headline}</h2>
+        <p className={`mt-4 text-lg leading-[1.6] ${t.desc}`}>{description}</p>
         {to ? (
           <Link to={to} className="group block cursor-pointer">
             {preview}

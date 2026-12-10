@@ -8,6 +8,9 @@
   /* 브랜드 */
   --color-primary: #111111;
   --color-primary-soft: #f2f2f2;
+  /* 포인트 색(인디고): 선택된 메뉴·탭·스위치·링크에만 쓴다. 판정(초록/노랑/빨강)·등락(빨강/파랑)과 안 겹치는 색 */
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef0ff;
 
   /* 등락 (상승=빨강, 하락=파랑) */
   --color-rise: #e5484d;
@@ -251,4 +254,13 @@
   to {
     width: 100%;
   }
+}
+
+/* 글자를 드래그해 고를 때와 체크박스·라디오 색도 포인트 색으로 맞춘다 */
+::selection {
+  background: rgba(79, 70, 229, 0.18);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent);
 }
