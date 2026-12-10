@@ -1,6 +1,6 @@
 // 후보 보드(결과 페이지)에서 쓰는 이름표와 색 (Figma 값, 색은 index.css의 bd- 토큰)
 
-// 판정 박스 색: 곡선 판정 5가지 (가능 / 위험 / 늦음 / 판정 불가 / 쓸 수 없음)
+// 판정 박스 색: 곡선 판정 5가지 (가능 / 위험 / 늦음 / 판정 불가 / 사용 불가)
 export const BOARD_VERDICT_STYLE = {
   AVAILABLE: "bg-bd-ok-bg text-bd-ok",
   RISKY: "bg-bd-watch-bg text-bd-watch",
@@ -17,7 +17,7 @@ export const STAGE_CHIP = {
   SATURATED: { label: "포화", className: "bg-bd-sat-bg text-bd-sat" },
 };
 
-// 판단 필터. "기타"는 판정 불가 + 쓸 수 없음
+// 판단 필터. "기타"는 판정 불가 + 사용 불가
 export const JUDGMENT_FILTERS = [
   { key: "ALL", label: "전체", activeClassName: "bg-ink-1 text-bg" },
   { key: "AVAILABLE", label: "가능만", activeClassName: "bg-bd-ok-bg text-bd-ok" },

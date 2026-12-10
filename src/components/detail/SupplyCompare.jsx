@@ -13,8 +13,20 @@ function addDays(dateStr, days) {
 
 // 판정 배지: 카드 오른쪽 빈 자리에 크게 놓는다. 위에 작은 "판정" 글자, 아래에 큰 결과.
 // "가능 — 늦어질 수 있음"처럼 " — "로 이어진 긴 문구는 앞 단어("가능")만 크게 쓰고, 뒤 설명은 작게 아래 줄에 붙여서 칸에 맞춘다.
-function VerdictBadge({ label, className }) {
+function VerdictBadge({ label, className, blocked }) {
   const [main, sub] = label.split(" — ");
+  if (blocked) {
+    // 사용 불가: 색 없이 회색, 금지(🚫) 모양 아이콘 + 점선 테두리로 "못 쓴다"는 느낌을 준다
+    return (
+      <div className="flex max-w-[46%] shrink-0 flex-col items-center justify-center gap-2 self-center rounded-2xl border-2 border-dashed border-ink-6 bg-ink-1/[0.04] px-6 py-4 text-center text-ink-4 break-keep">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M5.6 5.6 18.4 18.4" />
+        </svg>
+        <span className="text-[22px] leading-[1.15] font-extrabold tracking-[-0.02em]">{main}</span>
+      </div>
+    );
+  }
   return (
     <div className={`flex max-w-[46%] shrink-0 flex-col items-center justify-center self-center rounded-2xl px-6 py-4 text-center break-keep ring-1 ring-current/10 ${className}`}>
       <span className="text-[11px] leading-none font-semibold tracking-[0.12em] opacity-60">판정</span>
@@ -45,11 +57,14 @@ function SupplyIcon({ type, selected }) {
   );
 }
 
-function SupplyCard({ type, title, recommended, selected, arrival, windowText, demand, verdict, style, note }) {
+function SupplyCard({ type, title, recommended, selected, arrival, windowText, demand, verdict, style, note, blocked = false }) {
   return (
     <div
       aria-current={selected ? "true" : undefined}
-      className={`relative flex items-stretch justify-between gap-4 rounded-2xl bg-surface px-6 py-6 transition-all duration-300 ${
+      aria-disabled={blocked || undefined}
+      // 사용 불가 카드는 사선 줄무늬 바탕 + 흑백으로 눌러 둔다
+      style={blocked ? { backgroundImage: "repeating-linear-gradient(135deg, transparent 0 9px, rgba(0,0,0,0.035) 9px 10px)" } : undefined}
+      className={`relative flex items-stretch justify-between gap-4 rounded-2xl bg-surface px-6 py-6 transition-all duration-300 ${blocked ? "grayscale" : ""} ${
         selected
           ? "-translate-y-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.16)] ring-[3px] ring-ink-1"
           : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border hover:-translate-y-0.5 hover:opacity-100 hover:shadow-[0_8px_22px_rgba(0,0,0,0.1)]"
@@ -63,7 +78,7 @@ function SupplyCard({ type, title, recommended, selected, arrival, windowText, d
         </div>
 
         <p className="mt-4 text-[11px] leading-[1.4] font-medium tracking-[0.04em] text-ink-5">오늘 주문하면 도착</p>
-        <p className="mt-0.5 text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink-1 tabular-nums">{arrival ? formatMonthDay(arrival) : "-"}</p>
+        <p className={`mt-0.5 text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] tabular-nums ${blocked ? "text-ink-6 line-through decoration-2" : "text-ink-1"}`}>{arrival ? formatMonthDay(arrival) : "-"}</p>
 
         {(windowText || demand !== null) && (
           <dl className="mt-4 flex flex-col gap-1.5 border-t border-divider pt-3 text-[13px] leading-[1.4]">
@@ -97,7 +112,7 @@ function SupplyCard({ type, title, recommended, selected, arrival, windowText, d
           </svg>
         </span>
       )}
-      <VerdictBadge label={verdict.label} className={style.boxClassName} />
+      <VerdictBadge label={verdict.label} className={style.boxClassName} blocked={blocked} />
     </div>
   );
 }
@@ -158,6 +173,7 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
               verdict={verdict}
               style={VERDICT_STYLE[o.judgment] ?? VERDICT_STYLE.UNKNOWN}
               note={o.judgment === "NOT_ALLOWED" ? verdict.note : null}
+              blocked={o.judgment === "NOT_ALLOWED"}
             />
           );
         })}

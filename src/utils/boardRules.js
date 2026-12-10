@@ -1,5 +1,5 @@
 // 후보 보드·상세의 발주 판정 규칙 (V2: 판정은 서버가 수요 곡선으로 계산해서 내려준다. 프론트는 고르고 보여주기만 한다)
-//  - 판정 5가지: AVAILABLE(가능) / RISKY(위험) / LATE(늦음) / UNKNOWN(판정 불가) / NOT_ALLOWED(쓸 수 없음)
+//  - 판정 5가지: AVAILABLE(가능) / RISKY(위험) / LATE(늦음) / UNKNOWN(판정 불가) / NOT_ALLOWED(사용 불가)
 //  - 신뢰도(confidence): SURE / UNSURE. AVAILABLE·LATE에만 붙는다 (그 외에는 null)
 //  - 여유일(marginDays)은 항상 null이라 쓰지 않는다. 비율 숫자도 화면에 쓰지 않는다.
 
@@ -97,7 +97,7 @@ export function verdictOf({ judgment, confidence, unavailableReason, customUnsup
         ? { label: "늦음 — 아직 가능성 있음", note: "수요가 많이 빠졌을 가능성이 높지만, 아직 가능성은 남아 있어요" }
         : { label: confidence === "SURE" ? "늦음(확실)" : "늦음", note: "도착할 때 수요가 이미 빠졌을 가능성이 높아요" };
     case "NOT_ALLOWED":
-      return { label: "쓸 수 없음", note: NOT_ALLOWED_NOTE[unavailableReason] ?? "이 공급 방식은 쓸 수 없어요" };
+      return { label: "사용 불가", note: NOT_ALLOWED_NOTE[unavailableReason] ?? "이 공급 방식은 쓸 수 없어요" };
     default:
       return {
         label: "판정 불가",
@@ -108,11 +108,11 @@ export function verdictOf({ judgment, confidence, unavailableReason, customUnsup
   }
 }
 
-// 필터: "기타"는 판정 불가 + 쓸 수 없음
+// 필터: "기타"는 판정 불가 + 사용 불가
 export const matchesJudgmentFilter = (judgment, filter) =>
   filter === "ALL" || (filter === "OTHER" ? judgment === "UNKNOWN" || judgment === "NOT_ALLOWED" : judgment === filter);
 
-// 정렬: judgment(가능→위험→판정불가→늦음→쓸 수 없음) / peak(남은 일수 적은 순, 지났거나 null은 맨 뒤)
+// 정렬: judgment(가능→위험→판정불가→늦음→사용 불가) / peak(남은 일수 적은 순, 지났거나 null은 맨 뒤)
 export function sortRows(rows, sortKey) {
   const copy = [...rows];
   if (sortKey === "peak") {

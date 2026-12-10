@@ -3,7 +3,7 @@ import SectionTitle from "@/components/common/SectionTitle";
 import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import { verdictOf } from "@/utils/boardRules";
 
-// 발주 판정 5가지(가능/위험/늦음/판정 불가/쓸 수 없음). "가능"과 "늦음"은 신뢰도(확실/불확실)에 따라 문구가 둘로 나뉜다.
+// 발주 판정 5가지(가능/위험/늦음/판정 불가/사용 불가). "가능"과 "늦음"은 신뢰도(확실/불확실)에 따라 문구가 둘로 나뉜다.
 // 화면에 보이는 문구(label, note)는 boardRules의 verdictOf()를 그대로 쓰고, 여기에는 "언제 이렇게 나오는지"만 덧붙인다.
 const VERDICTS = [
   { judgment: "AVAILABLE", confidence: "SURE", when: "도착해서 팔기 시작할 때 수요가 충분하고, 예측도 안정적이에요." },
