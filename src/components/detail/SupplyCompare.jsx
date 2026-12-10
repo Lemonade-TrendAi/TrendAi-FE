@@ -11,6 +11,18 @@ function addDays(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
+// 판정 배지: 카드 오른쪽 빈 자리에 크게 놓는다.
+// "가능 — 늦어질 수 있음"처럼 " — "로 이어진 긴 문구는 앞 단어("가능")만 크게(26px) 쓰고, 뒤 설명은 작게(14px) 아래 줄에 붙여서 칸에 맞춘다.
+function VerdictBadge({ label, className }) {
+  const [main, sub] = label.split(" — ");
+  return (
+    <span className={`max-w-[48%] shrink-0 self-center rounded-xl px-5 py-3 text-center break-keep ${className}`}>
+      <span className="block text-[26px] leading-[1.25] font-bold">{main}</span>
+      {sub && <span className="mt-1 block text-sm leading-[1.4] font-bold opacity-80">{sub}</span>}
+    </span>
+  );
+}
+
 const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? type;
 
 // 판매 구간(windowStart~windowEnd) 동안의 예상 수요(q50) 평균 = "정점 대비 몇 %" 시기에 파는지.
@@ -61,15 +73,17 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
         return (
           <div
             key={o.supplyType}
-            className={`flex flex-col rounded-xl bg-surface px-[23px] py-5 ${isSelected ? "border-2 border-ink-1" : "border border-border"}`}
+            className={`relative flex items-stretch justify-between gap-3 rounded-xl bg-surface px-[23px] py-5 ${isSelected ? "border-2 border-ink-1" : "border border-border"}`}
           >
+            <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-center gap-2">
               <p className="text-base font-bold text-ink-1">{labelOf(o.supplyType)}</p>
               {o.supplyType === best && (
                 <span className="rounded-md bg-tag px-1.5 py-0.5 text-[11px] font-bold text-primary">추천</span>
               )}
-              {isSelected && <span className="ml-auto text-[11px] text-ink-5">내 설정</span>}
             </div>
+            {/* "내 설정"은 판정 배지 쪽, 카드 오른쪽 위 모서리에 둔다 */}
+            {isSelected && <span className="absolute top-5 right-[23px] text-[11px] text-ink-5">내 설정</span>}
             <p className="mt-3 text-xs text-ink-5">오늘 주문하면 도착</p>
             <p className="mt-0.5 text-2xl leading-[1.4] font-bold text-ink-1">{o.arrivalDate ? formatMonthDay(o.arrivalDate) : "-"}</p>
             {o.windowStart && o.windowEnd && (
@@ -84,23 +98,24 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
                 <span className="font-bold text-ink-1">정점 대비 {demand}%</span>
               </p>
             )}
-            <span className={`mt-3 inline-block w-fit rounded-md px-2.5 py-1 text-[13px] font-bold ${style.boxClassName}`}>{verdict.label}</span>
             {o.judgment === "NOT_ALLOWED" && <p className="mt-2 text-xs leading-[1.5] text-ink-5">{verdict.note}</p>}
+            </div>
+            <VerdictBadge label={verdict.label} className={style.boxClassName} />
           </div>
         );
       })}
       {customEv && (
-        <div className="flex flex-col rounded-xl border-2 border-ink-1 bg-surface px-[23px] py-5">
+        <div className="relative flex items-stretch justify-between gap-3 rounded-xl border-2 border-ink-1 bg-surface px-[23px] py-5">
+          <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-2">
             <p className="text-base font-bold text-ink-1">직접 입력 ({customEv.leadDays}일)</p>
-            <span className="ml-auto text-[11px] text-ink-5">내 설정</span>
           </div>
+          <span className="absolute top-5 right-[23px] text-[11px] text-ink-5">내 설정</span>
           <p className="mt-3 text-xs text-ink-5">오늘 주문하면 도착</p>
           <p className="mt-0.5 text-2xl leading-[1.4] font-bold text-ink-1">{customArrival ? formatMonthDay(customArrival) : "-"}</p>
-          <span className={`mt-3 inline-block w-fit rounded-md px-2.5 py-1 text-[13px] font-bold ${(VERDICT_STYLE[customEv.judgment] ?? VERDICT_STYLE.UNKNOWN).boxClassName}`}>
-            {verdictOf(customEv).label}
-          </span>
           <p className="mt-2 text-xs leading-[1.5] text-ink-5">{verdictOf(customEv).note}</p>
+          </div>
+          <VerdictBadge label={verdictOf(customEv).label} className={(VERDICT_STYLE[customEv.judgment] ?? VERDICT_STYLE.UNKNOWN).boxClassName} />
         </div>
       )}
     </div>

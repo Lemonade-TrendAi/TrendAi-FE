@@ -3,10 +3,9 @@ import Card from "@/components/common/Card";
 import LineChart from "@/components/common/LineChart";
 import SectionTitle from "@/components/common/SectionTitle";
 import { ChartSkeleton } from "@/components/common/Skeleton";
-import Toggle from "@/components/common/Toggle";
 import { formatMonthDay } from "@/utils/format";
 
-// 채널(유튜브/검색량/쇼핑 클릭)마다 캔들 차트를 따로 보여 준다. 기간 탭(1주/전체)은 세 차트가 같이 쓴다.
+// 채널(유튜브/검색량/쇼핑 클릭)마다 꺾은선 차트를 따로 보여 준다. 기간 탭(1주/전체)은 세 차트가 같이 쓴다.
 const RANGES = [
   { key: 7, label: "1주" },
   { key: 0, label: "전체" },
@@ -25,37 +24,6 @@ const CHANNELS = [
   { key: "search", label: "네이버 검색량", color: "var(--color-channel-search)" },
   { key: "shopping", label: "네이버 쇼핑 클릭", color: "var(--color-channel-shopping)" },
 ];
-// 주식 차트(캔들)처럼 그린다: 빨강 = 오른 봉, 파랑 = 내린 봉 (한국 시세 관례)
-//  - 하루 값 하나뿐이라, 며칠을 한 봉으로 묶는다: 시가 = 직전 봉의 종가, 종가 = 묶음의 마지막 값, 고가/저가 = 묶음 안 최고/최저
-//  - 봉이 TARGET_CANDLES개 안팎이 되도록 묶음 크기를 정한다 (28일이면 2일씩 14봉, 2주 이하는 하루씩)
-const TARGET_CANDLES = 20;
-const CANDLE_UP = "#e5322d";
-const CANDLE_DOWN = "#2563eb";
-
-function buildCandles(values, dates) {
-  const size = Math.max(1, Math.ceil(values.length / TARGET_CANDLES));
-  const slots = Math.ceil(values.length / size);
-  const candles = [];
-  let prevClose = null;
-  for (let slot = 0; slot < slots; slot++) {
-    const part = values.slice(slot * size, (slot + 1) * size).filter((v) => v != null);
-    if (!part.length) continue;
-    const open = prevClose ?? part[0];
-    const close = part[part.length - 1];
-    candles.push({
-      slot,
-      date: dates[slot * size],
-      endDate: dates[Math.min((slot + 1) * size, values.length) - 1],
-      open,
-      close,
-      high: Math.max(open, ...part),
-      low: Math.min(open, ...part),
-    });
-    prevClose = close;
-  }
-  return { candles, slots };
-}
-
 // 세로축을 값 범위에 맞춰 "딱 떨어지는" 눈금으로 잡는다
 function niceAxis(min, max) {
   const span = Math.max(max - min, 0.1);
@@ -69,131 +37,96 @@ function niceAxis(min, max) {
   return { yMin: ticks[0], yMax: ticks[ticks.length - 1], ticks };
 }
 
-// 채널 하나의 캔들 차트. 마우스를 봉에 올리면 그 봉의 값을 말풍선으로 보여 준다.
-function CandleChart({ values, dates }) {
-  const [hovered, setHovered] = useState(null); // 마우스를 올린 봉의 slot
-  const { candles, slots } = buildCandles(values, dates);
-  if (!candles.length) return <p className="mt-3 text-sm text-ink-5">아직 데이터가 없어요.</p>;
-  const axis = niceAxis(Math.min(...candles.map((c) => c.low)), Math.max(...candles.map((c) => c.high)));
-  const labelEvery = Math.max(1, Math.ceil(slots / 4));
+// 채널 하나의 꺾은선 차트. 하루마다 점 하나, 점끼리 직선으로 잇는다. 마우스를 올린 날은 점과 값을 보여 준다.
+function LineSignalChart({ values, dates, color }) {
+  const [hovered, setHovered] = useState(null); // 마우스를 올린 날의 index
+  const n = values.length;
+  const nums = values.filter((v) => v != null);
+  if (n < 2 || nums.length === 0) return <p className="mt-3 text-sm text-ink-5">아직 데이터가 없어요.</p>;
+  const axis = niceAxis(Math.min(...nums), Math.max(...nums));
+  const labelEvery = Math.max(1, Math.ceil(n / 4));
+  const lastIndex = values.reduce((acc, v, i) => (v != null ? i : acc), -1);
+  const lastValue = values[lastIndex];
   return (
-        <LineChart
-          className="mt-[8px] w-full"
-          width={CHART_W}
-          height={240}
-          plot={PLOT}
-          yMin={axis.yMin}
-          yMax={axis.yMax}
-          pointCount={slots + 2}
-          grid={axis.ticks.map((value) => ({
-            value,
-            label: value.toFixed(2).replace(/0$/, ""),
-            color: value === 1 ? "var(--color-grid-dash)" : "var(--color-border)",
-            dash: value === 1 ? "2 2" : undefined,
-            opacity: value === 1 ? 1 : 0.6,
-          }))}
-          yLabelSide="right"
-          xLabels={candles
-            .filter((c) => c.slot % labelEvery === 0)
-            .map((c) => ({ index: c.slot + 1, label: formatMonthDay(c.date) }))}
-          xLabelOffset={22}
-          series={[]}
-        >
-          {({ xOf, yOf }) => {
-            const step = (PLOT.right - PLOT.left) / (slots + 1);
-            const bodyW = Math.min(26, step * 0.62);
-            const last = candles[candles.length - 1];
-            const lastUp = last.close >= candles[0].open;
-            return (
-              <>
-                {/* 오른쪽 세로축 */}
-                <line x1={PLOT.right} x2={PLOT.right} y1={PLOT.top} y2={PLOT.bottom} style={{ stroke: "var(--color-border)" }} />
-                {candles.map((c) => {
-                  const up = c.close >= c.open;
-                  const color = up ? CANDLE_UP : CANDLE_DOWN;
-                  const x = xOf(c.slot + 1);
-                  const top = yOf(Math.max(c.open, c.close));
-                  const bottom = yOf(Math.min(c.open, c.close));
+    <LineChart
+      className="mt-[8px] w-full"
+      width={CHART_W}
+      height={240}
+      plot={PLOT}
+      yMin={axis.yMin}
+      yMax={axis.yMax}
+      pointCount={n}
+      grid={axis.ticks.map((value) => ({
+        value,
+        label: value.toFixed(2).replace(/0$/, ""),
+        color: value === 1 ? "var(--color-grid-dash)" : "var(--color-border)",
+        dash: value === 1 ? "2 2" : undefined,
+        opacity: value === 1 ? 1 : 0.6,
+      }))}
+      yLabelSide="right"
+      xLabels={dates.map((d, i) => ({ index: i, label: formatMonthDay(d) })).filter((l) => l.index % labelEvery === 0)}
+      xLabelOffset={22}
+      series={[{ data: values, color, strokeWidth: 2 }]}
+    >
+      {({ xOf, yOf }) => {
+        const step = (PLOT.right - PLOT.left) / (n - 1);
+        const hv = hovered != null ? values[hovered] : null;
+        return (
+          <>
+            {/* 오른쪽 세로축 */}
+            <line x1={PLOT.right} x2={PLOT.right} y1={PLOT.top} y2={PLOT.bottom} style={{ stroke: "var(--color-border)" }} />
+            {/* 마우스를 올릴 칸: 하루 폭만큼 세로로 투명하게 덮는다 */}
+            {values.map((v, i) =>
+              v == null ? null : (
+                <rect
+                  key={i}
+                  x={xOf(i) - step / 2}
+                  y={PLOT.top}
+                  width={step}
+                  height={PLOT.bottom - PLOT.top}
+                  fill="transparent"
+                  onMouseEnter={() => setHovered(i)}
+                  onMouseLeave={() => setHovered(null)}
+                />
+              ),
+            )}
+            {hv != null && (
+              <g pointerEvents="none">
+                <line x1={xOf(hovered)} x2={xOf(hovered)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="2 3" style={{ stroke: "var(--color-border)" }} />
+                <circle cx={xOf(hovered)} cy={yOf(hv)} r="4.5" strokeWidth="2" style={{ fill: "#fff", stroke: color }} />
+                {(() => {
+                  const W = 96;
+                  const H = 40;
+                  const tx = Math.min(Math.max(xOf(hovered) - W / 2, PLOT.left), PLOT.right - W);
+                  const above = yOf(hv) - H - 10;
+                  const ty = above >= 0 ? above : yOf(hv) + 10;
                   return (
-                    <g key={c.slot}>
-                      {hovered === c.slot && (
-                        <rect x={x - step / 2} y={PLOT.top} width={step} height={PLOT.bottom - PLOT.top} style={{ fill: "var(--color-border)" }} opacity="0.35" />
-                      )}
-                      <line x1={x} x2={x} y1={yOf(c.high)} y2={yOf(c.low)} strokeWidth="1.4" style={{ stroke: color }} />
-                      <rect x={x - bodyW / 2} y={top} width={bodyW} height={Math.max(1.5, bottom - top)} style={{ fill: color }} />
+                    <g>
+                      <rect x={tx} y={ty} width={W} height={H} rx="6" fill="#111" opacity="0.92" />
+                      <text x={tx + W / 2} y={ty + 15} textAnchor="middle" fontSize="10.5" fill="#bbb">
+                        {formatMonthDay(dates[hovered])}
+                      </text>
+                      <text x={tx + W / 2} y={ty + 31} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#fff">
+                        {hv.toFixed(2)}배
+                      </text>
                     </g>
                   );
-                })}
-                {/* 마우스를 올릴 칸: 봉 하나 폭만큼 투명하게 덮어서 가는 꼬리 위에서도 잘 잡힌다 */}
-                {candles.map((c) => (
-                  <rect
-                    key={`hit-${c.slot}`}
-                    x={xOf(c.slot + 1) - step / 2}
-                    y={PLOT.top}
-                    width={step}
-                    height={PLOT.bottom - PLOT.top}
-                    fill="transparent"
-                    onMouseEnter={() => setHovered(c.slot)}
-                    onMouseLeave={() => setHovered(null)}
-                  />
-                ))}
-                {hovered != null &&
-                  (() => {
-                    const c = candles.find((k) => k.slot === hovered);
-                    if (!c) return null;
-                    const W = 132;
-                    const H = 84;
-                    const tx = Math.min(Math.max(xOf(c.slot + 1) - W / 2, PLOT.left), PLOT.right - W);
-                    const above = yOf(c.high) - H - 8;
-                    const ty = above >= 0 ? above : Math.min(yOf(c.low) + 8, 240 - H);
-                    const up = c.close >= c.open;
-                    const rows = [
-                      ["시작", c.open],
-                      ["최고", c.high],
-                      ["최저", c.low],
-                      ["끝", c.close],
-                    ];
-                    return (
-                      <g pointerEvents="none">
-                        <rect x={tx} y={ty} width={W} height={H} rx="6" fill="#111" opacity="0.92" />
-                        <text x={tx + 10} y={ty + 15} fontSize="10.5" fontWeight="700" fill="#fff">
-                          {c.date === c.endDate ? formatMonthDay(c.date) : `${formatMonthDay(c.date)} ~ ${formatMonthDay(c.endDate)}`}
-                        </text>
-                        {rows.map(([name, v], i) => (
-                          <g key={name}>
-                            <text x={tx + 10} y={ty + 32 + i * 13} fontSize="10.5" fill="#bbb">
-                              {name}
-                            </text>
-                            <text
-                              x={tx + W - 10}
-                              y={ty + 32 + i * 13}
-                              textAnchor="end"
-                              fontSize="10.5"
-                              fontWeight="700"
-                              fill={name === "끝" ? (up ? "#ff6b66" : "#6ea0ff") : "#fff"}
-                            >
-                              {v.toFixed(2)}배
-                            </text>
-                          </g>
-                        ))}
-                      </g>
-                    );
-                  })()}
-                {/* 가장 최근 값 표시 (주식 앱의 현재가 꼬리표) */}
-                <g>
-                  <rect x={PLOT.right + 2} y={yOf(last.close) - 9} width="54" height="18" rx="3" style={{ fill: lastUp ? CANDLE_UP : CANDLE_DOWN }} />
-                  <text x={PLOT.right + 29} y={yOf(last.close)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
-                    {last.close.toFixed(2)}
-                  </text>
-                </g>
-              </>
-            );
-          }}
-        </LineChart>
+                })()}
+              </g>
+            )}
+            {/* 가장 최근 값 꼬리표 */}
+            <rect x={PLOT.right + 2} y={yOf(lastValue) - 9} width="54" height="18" rx="3" style={{ fill: color }} />
+            <text x={PLOT.right + 29} y={yOf(lastValue)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
+              {lastValue.toFixed(2)}
+            </text>
+          </>
+        );
+      }}
+    </LineChart>
   );
 }
 
-// 채널 하나의 칸: 이름 + 최근 값/변화 + 1주/전체 탭 + 캔들 차트. 기간 탭은 채널마다 따로 고른다.
+// 채널 하나의 칸: 이름 + 최근 값/변화 + 1주/전체 탭 + 꺾은선 차트. 기간 탭은 채널마다 따로 고른다.
 function ChannelPanel({ label, color, values, dates }) {
   const [range, setRange] = useState(0); // 0 = 전체
   const total = values.length;
@@ -235,19 +168,18 @@ function ChannelPanel({ label, color, values, dates }) {
               </button>
             ))}
           </div>
-          <CandleChart values={part} dates={partDates} />
+          <LineSignalChart values={part} dates={partDates} color={color} />
         </>
       )}
     </section>
   );
 }
 
-// 채널별 시차 신호 추이 (유튜브 → 검색량 → 쇼핑 클릭). 재현 모드를 켜면 "작년 정점일" 텍스트 배지가 나타난다.
+// 채널별 시차 신호 추이 (유튜브 → 검색량 → 쇼핑 클릭). "작년 정점일" 배지를 오른쪽 위에 항상 보여 준다 (켜고 끄는 버튼 없음).
 // 작년 쇼핑 클릭 곡선(replay.shopping)은 단위가 달라서(요청기간 최댓값=100 기준 상대값 vs 증가 비율 배수) 그래프에 겹쳐 그리지 않는다.
 // 축을 따로 둘지, 증가 비율로 변환할지 팀 결정 전까지 보류.
 // loading: 불러오는 중. 제목/설명/범례/안내 글자는 그대로 두고 그래프만 로딩 그림(Figma)으로 비운다. 재현 모드 토글은 숨긴다.
 export default function ChannelSignalChart({ signals, replay, loading = false }) {
-  const [showLastYear, setShowLastYear] = useState(false);
   const total = signals?.dates?.length ?? 0;
 
   if (loading) {
@@ -294,21 +226,15 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
           title="채널별 시차 신호 추이"
           description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
         />
-        <div className="mt-[3px] flex items-center gap-[78px]">
-          <span className="text-xs leading-[1.5] text-ink-note">재현 모드 (작년 기준)</span>
-          <Toggle checked={showLastYear} onChange={setShowLastYear} label="재현 모드 (작년 기준)" />
-        </div>
-      </div>
-
-      {showLastYear && (
+        {/* 켜고 끄는 버튼 없이 작년 정점일을 항상 보여 준다 */}
         <p
-          className={`mt-3 inline-block rounded-full px-3 py-1 text-xs leading-[1.5] font-bold ${
+          className={`mt-[3px] shrink-0 rounded-full px-3 py-1 text-xs leading-[1.5] font-bold ${
             replay?.peakDate ? "bg-warn-soft text-warn" : "bg-surface-soft text-ink-5"
           }`}
         >
           {replay?.peakDate ? `작년 정점일: ${replay.peakDate}` : "작년 정점일 정보가 아직 없어요"}
         </p>
-      )}
+      </div>
 
       {/* 채널마다 칸을 따로 둔다 (기간 탭도 채널별) */}
       <div className="mt-7 grid gap-x-8 gap-y-8 lg:grid-cols-3">
