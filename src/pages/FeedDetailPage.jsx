@@ -114,7 +114,6 @@ export default function FeedDetailPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-[28px] leading-[1.4] font-bold text-ink-1">{item.name}</h1>
                   {item.kind && <span className="rounded-md bg-tag px-2 py-0.5 text-xs text-ink-4">{item.kind}</span>}
-                  {item.textSource === "AI" && <span className="rounded-md bg-tag px-2 py-0.5 text-[11px] font-bold text-ink-4">AI 작성</span>}
                 </div>
               </div>
             </div>
@@ -156,14 +155,28 @@ export default function FeedDetailPage() {
           <SectionTitle title="관련 영상" />
           <div className="mt-[15px] grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
             {videos.map((v) => (
-              <a key={v.videoId} href={`https://www.youtube.com/watch?v=${v.videoId}`} target="_blank" rel="noopener noreferrer" className="block min-w-0">
-                <img
-                  src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-video w-full rounded-lg bg-track object-cover"
-                />
-                <span className="mt-1.5 block truncate text-[13px] text-ink-4">{v.title ?? "영상 보기"}</span>
+              <a
+                key={v.videoId}
+                href={`https://www.youtube.com/watch?v=${v.videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block min-w-0 transition-transform duration-200 hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden rounded-xl bg-track shadow-none transition-shadow duration-200 group-hover:shadow-lg">
+                  <img
+                    src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {/* 마우스를 올리면 어두워지면서 재생 아이콘이 나타남 */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover:bg-black/30">
+                    <span className="flex size-12 scale-75 items-center justify-center rounded-full bg-white/90 text-lg text-black opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
+                      ▶
+                    </span>
+                  </div>
+                </div>
+                <span className="mt-2 block truncate text-[13px] text-ink-4 transition-colors group-hover:text-ink-1">{v.title ?? "영상 보기"}</span>
               </a>
             ))}
           </div>
