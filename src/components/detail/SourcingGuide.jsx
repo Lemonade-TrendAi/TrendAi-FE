@@ -15,7 +15,7 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
   const own = useSourcing({ keywordId, productKey, enabled: !sourcing });
   const { data, state } = sourcing ?? own;
 
-  const title = <SectionTitle title="소싱 도우미" description="공급 방식 제약과 구매 전에 확인할 것을 알려드려요." />;
+  const title = <SectionTitle titleClassName="text-2xl leading-8" title="소싱 도우미" description="공급 방식 제약과 구매 전에 확인할 것을 알려드려요." />;
 
   if (state === "loading") {
     return (
@@ -44,23 +44,18 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
 
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
-      <div className="flex items-start justify-between gap-3">
-        {title}
-        {data.textSource === "AI" && (
-          <span className="shrink-0 rounded-md bg-tag px-2 py-0.5 text-[11px] font-bold text-ink-4">AI 작성</span>
-        )}
-      </div>
+      {title}
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="mt-5 flex flex-col gap-4">
         {/* 핵심 요약: 한 줄 이유 + 참고 사항 */}
         {(data.reason || notes.length > 0) && (
           <Block title="요약" tone="highlight">
-            {data.reason && <p className="text-sm leading-[1.6] font-bold text-ink-1">{data.reason}</p>}
+            {data.reason && <p className="text-base leading-[1.6] font-bold text-ink-1">{data.reason}</p>}
             {notes.length > 0 && (
-              <ul className={`flex flex-col gap-1 text-[13px] leading-[1.6] text-ink-3 ${data.reason ? "mt-2" : ""}`}>
+              <ul className={`flex flex-col gap-1 text-sm leading-[1.65] text-ink-3 ${data.reason ? "mt-2.5" : ""}`}>
                 {notes.map((n) => (
                   <li key={n} className="flex gap-2">
-                    <span className="mt-[9px] size-1 shrink-0 rounded-full bg-ink-5" />
+                    <span className="mt-[10px] size-1.5 shrink-0 rounded-full bg-ink-5" />
                     <span>{n}</span>
                   </li>
                 ))}
@@ -74,12 +69,12 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
           <Block title="쓸 수 있는 공급 방식">
             <div className="flex flex-wrap gap-1.5">
               {(data.allowedModes ?? []).map((m) => (
-                <span key={m} className="rounded-md bg-ink-1 px-2.5 py-1 text-[13px] font-bold text-white">
+                <span key={m} className="rounded-full bg-ink-1 px-3.5 py-1.5 text-sm font-bold text-white">
                   {labelOf(m)}
                 </span>
               ))}
             </div>
-            {data.delayCheck && <p className="mt-2 text-xs leading-[1.5] text-warn">판매 시작이 +α일 늦어질 수 있어요 · 확인 필요</p>}
+            {data.delayCheck && <p className="mt-2 text-[13px] leading-[1.5] text-warn">판매 시작이 +α일 늦어질 수 있어요 · 확인 필요</p>}
           </Block>
 
           <Block title="공급 제약">
@@ -88,8 +83,8 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
                 {constraints.map((c) => (
                   <span
                     key={c.code}
-                    className={`rounded-md px-2.5 py-1 text-[13px] font-bold ${
-                      c.confirmed ? "bg-tag text-ink-2" : "border border-warn bg-warn-soft text-warn"
+                    className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${
+                      c.confirmed ? "bg-surface text-ink-2 ring-1 ring-border" : "border border-warn bg-warn-soft text-warn"
                     }`}
                   >
                     {c.label}
@@ -98,7 +93,7 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
                 ))}
               </div>
             ) : (
-              <p className="text-[13px] text-ink-5">알려진 제약이 없어요.</p>
+              <p className="text-sm text-ink-5">알려진 제약이 없어요.</p>
             )}
           </Block>
         </div>
@@ -116,8 +111,8 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
           <Block title="공급처에 확인할 것">
             <ul className="flex flex-col gap-2">
               {checklist.map((c) => (
-                <li key={c} className="flex items-start gap-2.5 text-[13px] leading-[1.6] text-ink-2">
-                  <span className="mt-[3px] size-4 shrink-0 rounded border border-ink-6 bg-surface" aria-hidden="true" />
+                <li key={c} className="flex items-start gap-3 text-[15px] leading-[1.6] text-ink-2">
+                  <span className="mt-[3px] size-[18px] shrink-0 rounded-md border-2 border-ink-6 bg-surface" aria-hidden="true" />
                   <span>{c}</span>
                 </li>
               ))}
@@ -132,8 +127,8 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
 // 소싱 도우미 안의 한 칸: 작은 제목 + 내용. tone="highlight"면 조금 진한 회색 바탕으로 눈에 띄게 한다.
 function Block({ title, tone, children }) {
   return (
-    <section className={`rounded-xl px-4 py-3.5 ${tone === "highlight" ? "bg-tint" : "bg-surface-soft"}`}>
-      <h3 className="mb-2 text-xs font-bold text-ink-4">{title}</h3>
+    <section className={`rounded-2xl px-5 py-4 ${tone === "highlight" ? "bg-tint" : "bg-surface-soft ring-1 ring-border/60"}`}>
+      <h3 className="mb-3 text-sm font-bold text-ink-3">{title}</h3>
       {children}
     </section>
   );
@@ -148,7 +143,7 @@ const C1688_URL = (term) => `https://s.1688.com/selloffer/offer_search.htm?keywo
 function TermRow({ label, terms, urlOf, where }) {
   return (
     <div className="flex items-start gap-2.5">
-      <span className="mt-1 w-[44px] shrink-0 text-[11px] text-ink-5">{label}</span>
+      <span className="mt-1.5 w-[48px] shrink-0 text-xs font-semibold text-ink-5">{label}</span>
       <div className="flex flex-wrap gap-1.5">
         {terms.map((term) => (
           <a
@@ -157,7 +152,7 @@ function TermRow({ label, terms, urlOf, where }) {
             target="_blank"
             rel="noopener noreferrer"
             title={`${where}에서 "${term}" 검색 (새 탭)`}
-            className="rounded-md border border-border bg-surface px-2.5 py-1 text-[13px] text-ink-2 transition-colors hover:border-ink-3 hover:bg-surface-soft"
+            className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm text-ink-2 transition-colors hover:border-ink-3 hover:bg-surface-soft"
           >
             {term} <span aria-hidden className="text-ink-5">↗</span>
           </a>
