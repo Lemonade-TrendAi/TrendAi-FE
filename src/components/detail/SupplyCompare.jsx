@@ -11,15 +11,74 @@ function addDays(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
-// 판정 배지: 카드 오른쪽 빈 자리에 크게 놓는다.
-// "가능 — 늦어질 수 있음"처럼 " — "로 이어진 긴 문구는 앞 단어("가능")만 크게(26px) 쓰고, 뒤 설명은 작게(14px) 아래 줄에 붙여서 칸에 맞춘다.
+// 판정 배지: 카드 오른쪽 빈 자리에 크게 놓는다. 위에 작은 "판정" 글자, 아래에 큰 결과.
+// "가능 — 늦어질 수 있음"처럼 " — "로 이어진 긴 문구는 앞 단어("가능")만 크게 쓰고, 뒤 설명은 작게 아래 줄에 붙여서 칸에 맞춘다.
 function VerdictBadge({ label, className }) {
   const [main, sub] = label.split(" — ");
   return (
-    <span className={`max-w-[48%] shrink-0 self-center rounded-xl px-5 py-3 text-center break-keep ${className}`}>
-      <span className="block text-[26px] leading-[1.25] font-bold">{main}</span>
-      {sub && <span className="mt-1 block text-sm leading-[1.4] font-bold opacity-80">{sub}</span>}
-    </span>
+    <div className={`flex max-w-[46%] shrink-0 flex-col items-center justify-center self-center rounded-2xl px-6 py-4 text-center break-keep ring-1 ring-current/10 ${className}`}>
+      <span className="text-[11px] leading-none font-semibold tracking-[0.12em] opacity-60">판정</span>
+      <span className="mt-2 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em]">{main}</span>
+      {sub && <span className="mt-1.5 text-[13px] leading-[1.4] font-semibold opacity-80">{sub}</span>}
+    </div>
+  );
+}
+
+// 공급 방식 카드 한 장 (국내·항공·해운·직접 입력 공통)
+//  왼쪽: 이름(+추천) → 도착일(크게) → 판매 구간·예상 수요(수요는 막대로도 보여 준다)  /  오른쪽: 판정 배지  /  오른쪽 위: "내 설정"
+function SupplyCard({ title, recommended, selected, arrival, windowText, demand, verdict, style, note }) {
+  return (
+    <div
+      aria-current={selected ? "true" : undefined}
+      className={`relative flex items-stretch justify-between gap-4 rounded-2xl bg-surface px-6 py-6 transition-all duration-300 ${
+        selected
+          ? "-translate-y-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.16)] ring-[3px] ring-ink-1"
+          : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border hover:opacity-100"
+      }`}
+    >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-2">
+          <p className="text-[15px] leading-[1.4] font-bold text-ink-1">{title}</p>
+          {recommended && <span className="rounded-full bg-ink-1 px-2 py-0.5 text-[10px] leading-[1.4] font-bold text-white">추천</span>}
+        </div>
+
+        <p className="mt-4 text-[11px] leading-[1.4] font-medium tracking-[0.04em] text-ink-5">오늘 주문하면 도착</p>
+        <p className="mt-0.5 text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink-1 tabular-nums">{arrival ? formatMonthDay(arrival) : "-"}</p>
+
+        {(windowText || demand !== null) && (
+          <dl className="mt-4 flex flex-col gap-1.5 border-t border-divider pt-3 text-[13px] leading-[1.4]">
+            {windowText && (
+              <div className="flex items-baseline gap-3">
+                <dt className="w-[52px] shrink-0 text-ink-5">판매 구간</dt>
+                <dd className="font-medium text-ink-2 tabular-nums">{windowText}</dd>
+              </div>
+            )}
+            {demand !== null && (
+              <div className="flex items-center gap-3">
+                <dt className="w-[52px] shrink-0 text-ink-5">예상 수요</dt>
+                <dd className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className={`h-1.5 min-w-[40px] flex-1 overflow-hidden rounded-full bg-track ${style.noteClassName}`}>
+                    <span className="block h-full rounded-full bg-current" style={{ width: `${Math.min(100, Math.max(2, demand))}%` }} />
+                  </span>
+                  <span className="shrink-0 font-bold text-ink-1 tabular-nums">{demand}%</span>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {note && <p className="mt-3 text-xs leading-[1.5] text-ink-5">{note}</p>}
+      </div>
+
+      {selected && (
+        <span role="img" aria-label="선택됨" className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-ink-1 text-white">
+          <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 5.2 4.2 7.4 8 2.8" />
+          </svg>
+        </span>
+      )}
+      <VerdictBadge label={verdict.label} className={style.boxClassName} />
+    </div>
   );
 }
 
@@ -36,15 +95,14 @@ function windowDemand(curve, start, end) {
 }
 
 // 공급 방식 3종 비교: 국내·항공·해운을 나란히 놓고 도착일·판매 구간·그 시기 수요 수준·판정을 보여 준다.
-// 타임라인 응답의 options를 쓴다. 지금 내 설정인 방식은 테두리로, 서버 추천 방식은 "추천" 뱃지로 표시한다.
+// 타임라인 응답의 options를 쓴다. 지금 고른 방식은 위로 살짝 뜨고 진한 테두리·그림자·체크 아이콘으로(나머지는 살짝 흐리게), 서버 추천 방식은 "추천" 뱃지로 표시한다.
 // 응답이 없거나 실패하면 이 카드는 조용히 숨긴다 (상세 페이지를 막지 않는다).
 export default function SupplyCompare({ analysis, timeline, settings }) {
-
   if (timeline.state === "loading") {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3" aria-busy="true">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[130px] rounded-xl" />
+          <Skeleton key={i} className="h-[130px] rounded-2xl" />
         ))}
       </div>
     );
@@ -64,64 +122,39 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
 
   return (
     <div className="flex flex-col gap-3">
-    <div className={`grid grid-cols-1 gap-4 ${customEv ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
-      {options.map((o) => {
-        const verdict = verdictOf(o);
-        const style = VERDICT_STYLE[o.judgment] ?? VERDICT_STYLE.UNKNOWN;
-        const isSelected = o.supplyType === selected;
-        const demand = showDemand ? windowDemand(timeline.data.curve, o.windowStart, o.windowEnd) : null;
-        return (
-          <div
-            key={o.supplyType}
-            className={`relative flex items-stretch justify-between gap-3 rounded-xl bg-surface px-[23px] py-5 ${isSelected ? "border-2 border-ink-1" : "border border-border"}`}
-          >
-            <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center gap-2">
-              <p className="text-base font-bold text-ink-1">{labelOf(o.supplyType)}</p>
-              {o.supplyType === best && (
-                <span className="rounded-md bg-tag px-1.5 py-0.5 text-[11px] font-bold text-primary">추천</span>
-              )}
-            </div>
-            {/* "내 설정"은 판정 배지 쪽, 카드 오른쪽 위 모서리에 둔다 */}
-            {isSelected && <span className="absolute top-5 right-[23px] text-[11px] text-ink-5">내 설정</span>}
-            <p className="mt-3 text-xs text-ink-5">오늘 주문하면 도착</p>
-            <p className="mt-0.5 text-2xl leading-[1.4] font-bold text-ink-1">{o.arrivalDate ? formatMonthDay(o.arrivalDate) : "-"}</p>
-            {o.windowStart && o.windowEnd && (
-              <p className="mt-2 text-[13px] leading-[1.5] text-ink-3">
-                <span className="text-ink-5">판매 구간 </span>
-                {formatMonthDay(o.windowStart)} ~ {formatMonthDay(o.windowEnd)}
-              </p>
-            )}
-            {demand !== null && (
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-ink-3">
-                <span className="text-ink-5">그때 수요 </span>
-                <span className="font-bold text-ink-1">정점 대비 {demand}%</span>
-              </p>
-            )}
-            {o.judgment === "NOT_ALLOWED" && <p className="mt-2 text-xs leading-[1.5] text-ink-5">{verdict.note}</p>}
-            </div>
-            <VerdictBadge label={verdict.label} className={style.boxClassName} />
-          </div>
-        );
-      })}
-      {customEv && (
-        <div className="relative flex items-stretch justify-between gap-3 rounded-xl border-2 border-ink-1 bg-surface px-[23px] py-5">
-          <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2">
-            <p className="text-base font-bold text-ink-1">직접 입력 ({customEv.leadDays}일)</p>
-          </div>
-          <span className="absolute top-5 right-[23px] text-[11px] text-ink-5">내 설정</span>
-          <p className="mt-3 text-xs text-ink-5">오늘 주문하면 도착</p>
-          <p className="mt-0.5 text-2xl leading-[1.4] font-bold text-ink-1">{customArrival ? formatMonthDay(customArrival) : "-"}</p>
-          <p className="mt-2 text-xs leading-[1.5] text-ink-5">{verdictOf(customEv).note}</p>
-          </div>
-          <VerdictBadge label={verdictOf(customEv).label} className={(VERDICT_STYLE[customEv.judgment] ?? VERDICT_STYLE.UNKNOWN).boxClassName} />
-        </div>
-      )}
-    </div>
-    <p className="text-xs leading-[1.6] text-ink-5">
-      도착해서 팔기 시작할 때의 수요를 기준으로 판정해요. 수요는 오르내릴 수 있어서, 더 빨리 도착해도 수요가 낮은 시기에 걸리면 판정이 나쁠 수 있어요.
-    </p>
+      <div className={`grid grid-cols-1 gap-4 ${customEv ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+        {options.map((o) => {
+          const verdict = verdictOf(o);
+          return (
+            <SupplyCard
+              key={o.supplyType}
+              title={labelOf(o.supplyType)}
+              recommended={o.supplyType === best}
+              selected={o.supplyType === selected}
+              arrival={o.arrivalDate}
+              windowText={o.windowStart && o.windowEnd ? `${formatMonthDay(o.windowStart)} ~ ${formatMonthDay(o.windowEnd)}` : null}
+              demand={showDemand ? windowDemand(timeline.data.curve, o.windowStart, o.windowEnd) : null}
+              verdict={verdict}
+              style={VERDICT_STYLE[o.judgment] ?? VERDICT_STYLE.UNKNOWN}
+              note={o.judgment === "NOT_ALLOWED" ? verdict.note : null}
+            />
+          );
+        })}
+        {customEv && (
+          <SupplyCard
+            title={`직접 입력 (${customEv.leadDays}일)`}
+            selected
+            arrival={customArrival}
+            verdict={verdictOf(customEv)}
+            style={VERDICT_STYLE[customEv.judgment] ?? VERDICT_STYLE.UNKNOWN}
+            demand={null}
+            note={verdictOf(customEv).note}
+          />
+        )}
+      </div>
+      <p className="text-xs leading-[1.6] text-ink-5">
+        도착해서 팔기 시작할 때의 수요를 기준으로 판정해요. 수요는 오르내릴 수 있어서, 더 빨리 도착해도 수요가 낮은 시기에 걸리면 판정이 나쁠 수 있어요.
+      </p>
     </div>
   );
 }
