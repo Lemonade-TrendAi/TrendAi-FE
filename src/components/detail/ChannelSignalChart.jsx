@@ -12,6 +12,11 @@ const RANGES = [
 ];
 const UP = "text-danger"; // 오른 값은 빨강, 내린 값은 파랑 (한국 시세 표시 관례)
 const DOWN = "text-[#2563eb]";
+// 값 단위: "ratio"(평소 대비 배수, 1.0 = 평소) 또는 "count"(일별 업로드 수, 가중 합).
+//  유튜브 증가율(signals.youtube)은 수집이 35일 이상 쌓여야 나와서 한동안 비어 있다. 그때는 백엔드가 주는 일별 업로드 수(signals.youtubeCount)로 대신 그린다.
+const hasValues = (arr) => Array.isArray(arr) && arr.some((v) => v != null);
+const trim1 = (v) => String(Number(v.toFixed(1)));
+const fmt = (v, unit) => (unit === "count" ? `${trim1(v)}건` : `${v.toFixed(2)}배`);
 const lastValue = (arr) => [...arr].reverse().find((v) => v != null) ?? null;
 const firstValue = (arr) => arr.find((v) => v != null) ?? null;
 
@@ -38,12 +43,12 @@ function niceAxis(min, max) {
 }
 
 // 채널 하나의 꺾은선 차트. 하루마다 점 하나, 점끼리 직선으로 잇는다. 마우스를 올린 날은 점과 값을 보여 준다.
-function LineSignalChart({ values, dates, color }) {
+function LineSignalChart({ values, dates, color, unit = "ratio" }) {
   const [hovered, setHovered] = useState(null); // 마우스를 올린 날의 index
   const n = values.length;
   const nums = values.filter((v) => v != null);
   if (n < 2 || nums.length === 0) return <p className="mt-3 text-sm text-ink-5">아직 데이터가 없어요.</p>;
-  const axis = niceAxis(Math.min(...nums), Math.max(...nums));
+  const axis = unit === "count" ? niceAxis(0, Math.max(...nums, 1)) : niceAxis(Math.min(...nums), Math.max(...nums));
   const labelEvery = Math.max(1, Math.ceil(n / 4));
   const lastIndex = values.reduce((acc, v, i) => (v != null ? i : acc), -1);
   const lastValue = values[lastIndex];
@@ -58,10 +63,11 @@ function LineSignalChart({ values, dates, color }) {
       pointCount={n}
       grid={axis.ticks.map((value) => ({
         value,
-        label: value.toFixed(2).replace(/0$/, ""),
-        color: value === 1 ? "var(--color-grid-dash)" : "var(--color-border)",
-        dash: value === 1 ? "2 2" : undefined,
-        opacity: value === 1 ? 1 : 0.6,
+        label: unit === "count" ? trim1(value) : value.toFixed(2).replace(/0$/, ""),
+        // 증가율 그래프에서만 "평소(1.0)" 기준선을 점선으로 강조한다
+        color: unit === "ratio" && value === 1 ? "var(--color-grid-dash)" : "var(--color-border)",
+        dash: unit === "ratio" && value === 1 ? "2 2" : undefined,
+        opacity: unit === "ratio" && value === 1 ? 1 : 0.6,
       }))}
       yLabelSide="right"
       xLabels={dates.map((d, i) => ({ index: i, label: formatMonthDay(d) })).filter((l) => l.index % labelEvery === 0)}
@@ -107,7 +113,7 @@ function LineSignalChart({ values, dates, color }) {
                         {formatMonthDay(dates[hovered])}
                       </text>
                       <text x={tx + W / 2} y={ty + 31} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#fff">
-                        {hv.toFixed(2)}배
+                        {fmt(hv, unit)}
                       </text>
                     </g>
                   );
@@ -117,7 +123,7 @@ function LineSignalChart({ values, dates, color }) {
             {/* 가장 최근 값 꼬리표 */}
             <rect x={PLOT.right + 2} y={yOf(lastValue) - 9} width="54" height="18" rx="3" style={{ fill: color }} />
             <text x={PLOT.right + 29} y={yOf(lastValue)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
-              {lastValue.toFixed(2)}
+              {unit === "count" ? trim1(lastValue) : lastValue.toFixed(2)}
             </text>
           </>
         );
@@ -127,7 +133,7 @@ function LineSignalChart({ values, dates, color }) {
 }
 
 // 채널 하나의 칸: 이름 + 최근 값/변화 + 1주/전체 탭 + 꺾은선 차트. 기간 탭은 채널마다 따로 고른다.
-function ChannelPanel({ label, color, values, dates }) {
+function ChannelPanel({ label, color, values, dates, unit = "ratio" }) {
   const [range, setRange] = useState(0); // 0 = 전체
   const total = values.length;
   const count = range && range < total ? range : total; // 보여줄 최근 일수
@@ -135,7 +141,9 @@ function ChannelPanel({ label, color, values, dates }) {
   const partDates = dates.slice(total - count);
   const last = lastValue(part);
   const first = firstValue(part);
-  const change = last != null && first ? ((last - first) / first) * 100 : null;
+  const change = unit === "ratio" && last != null && first ? ((last - first) / first) * 100 : null;
+  // 업로드 수 그래프는 증가율 대신, 보이는 기간 동안 올라온 영상 수 합계를 보여 준다
+  const total_ = unit === "count" ? part.reduce((a, v) => a + (v ?? 0), 0) : null;
   return (
     <section className="min-w-0 rounded-2xl bg-surface-soft p-5 ring-1 ring-border/60">
       <div className="flex items-start justify-between gap-3">
@@ -145,8 +153,13 @@ function ChannelPanel({ label, color, values, dates }) {
             {label}
           </p>
           <p className="mt-1.5 text-[28px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1 tabular-nums">
-            {last != null ? `${last.toFixed(2)}배` : <span className="text-sm font-normal tracking-normal text-ink-5">데이터 없음</span>}
+            {last != null ? fmt(last, unit) : <span className="text-sm font-normal tracking-normal text-ink-5">데이터 없음</span>}
           </p>
+          {total_ != null && last != null && (
+            <span className="mt-1.5 inline-flex items-center rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-ink-3 ring-1 ring-border">
+              기간 합계 {trim1(total_)}건
+            </span>
+          )}
           {change != null && (
             <span className={`mt-1.5 inline-flex items-center rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold ring-1 ring-border ${change >= 0 ? UP : DOWN}`}>
               {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
@@ -174,7 +187,7 @@ function ChannelPanel({ label, color, values, dates }) {
       </div>
       {last != null && (
         <>
-          <LineSignalChart values={part} dates={partDates} color={color} />
+          <LineSignalChart values={part} dates={partDates} color={color} unit={unit} />
         </>
       )}
     </section>
@@ -226,7 +239,15 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
     );
   }
 
-  const shown = CHANNELS.filter(({ key }) => signals[key]?.length === total);
+  // 채널마다 보여 줄 값: 유튜브는 증가율이 비어 있고 일별 업로드 수가 있으면 업로드 수로 대신한다
+  const shown = CHANNELS.flatMap((ch) => {
+    const ratio = signals[ch.key];
+    if (ratio?.length === total && (ch.key !== "youtube" || hasValues(ratio))) return [{ ...ch, values: ratio, unit: "ratio" }];
+    const count = ch.key === "youtube" ? signals.youtubeCount : null;
+    if (count?.length === total && hasValues(count)) return [{ ...ch, values: count, unit: "count", label: "유튜브 리뷰 영상 · 일별 업로드 수" }];
+    return ratio?.length === total ? [{ ...ch, values: ratio, unit: "ratio" }] : [];
+  });
+  const usingCount = shown.some((c) => c.unit === "count");
   return (
     <Card className="px-[23px] pt-[23px] pb-6">
       <div className="flex items-start justify-between">
@@ -247,13 +268,14 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
 
       {/* 채널마다 칸을 따로 둔다 (기간 탭도 채널별) */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-      {shown.map(({ key, label, color }) => (
-        <ChannelPanel key={key} label={label} color={color} values={signals[key]} dates={signals.dates} />
+      {shown.map(({ key, label, color, values, unit }) => (
+        <ChannelPanel key={key} label={label} color={color} values={values} dates={signals.dates} unit={unit} />
       ))}
       </div>
 
       <p className="mt-4 text-[11px] leading-[1.5] text-ink-6">
         각 신호의 최근 7일 대비 직전 28일 증가 비율 기준 · 매일 19:00 KST 갱신
+        {usingCount && " · 유튜브는 증가 비율이 아직 쌓이는 중이라 일별 업로드 수(키워드 가중 합)로 보여 줘요"}
       </p>
     </Card>
   );

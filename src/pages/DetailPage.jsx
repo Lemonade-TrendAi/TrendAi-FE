@@ -115,6 +115,8 @@ export default function DetailPage() {
   const airBanned =
     data?.analysis?.isBattery === true ||
     (data?.analysis?.supplyOptions ?? []).some((o) => o.supplyType === "AIR" && String(o.unavailableReason ?? "").includes("AIR_BANNED"));
+  // 소싱 도우미에 배터리·위험물 안내 2줄을 더 보여 줄지: 항공 옵션이 AIR_BANNED(항공 불가)일 때만 (서버 응답에 있는 신호 하나만 쓴다)
+  const airBannedForSourcing = (data?.analysis?.supplyOptions ?? []).some((o) => o.supplyType === "AIR" && o.unavailableReason === "AIR_BANNED");
   const settings = airBanned && saved.supplyType === "AIR" ? { ...saved, supplyType: "SEA" } : saved;
   const timeline = useTimeline(supported ? productId : null, settings.prepDays, asOf);
 
@@ -162,7 +164,7 @@ export default function DetailPage() {
         <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
         {/* 판단 근거 요약(짧음)을 위에, 소싱 도우미(긴 카드)를 아래에 전체 폭으로 쌓는다. 나란히 두면 짧은 카드 아래가 비어 보인다 */}
         {showReasons && <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />}
-        <SourcingGuide keywordId={productId} />
+        <SourcingGuide keywordId={productId} airBanned={airBannedForSourcing} />
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
       </div>
       <ReviewVideos videos={data?.videos} loading={loading} />

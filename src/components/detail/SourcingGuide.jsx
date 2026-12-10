@@ -10,7 +10,15 @@ const labelOf = (type) => SUPPLY_OPTIONS.find((o) => o.type === type)?.label ?? 
 //  - constraints[].confirmed가 false면 공급 방식을 빼지 않고 "확인 필요"로만 보여 준다
 //  - 안내가 아직 없거나(503) 불러오지 못하면 상세 페이지 전체를 막지 않고 이 카드만 조용한 안내로 바꾼다
 // keywordId(시즌 상품) 또는 productKey(피드 상품) 중 하나를 넣는다.
-export default function SourcingGuide({ keywordId, productKey, sourcing }) {
+// airBanned: 항공이 AIR_BANNED(배터리 등 항공 불가)인 상품이면, 서버 체크리스트 끝에 통관 안내 2줄을 고정 문구로 더한다(서버 값이 아니라 "참고" 표시).
+// 아래 "수입 전 공통 확인사항"은 상품·서버 응답과 무관한 고정 안내라서 데이터가 준비됐을 때 항상 보여 준다. 상품 종류를 추측하는 로직은 넣지 않는다.
+const BATTERY_NOTES = ["UN38.3 시험성적서·MSDS 준비 여부", "해운도 위험물(IMDG) 신고 대상이에요"];
+const COMMON_NOTES = [
+  "판매용은 사업자 명의로 일반 수입신고가 필요해요 (개인 면세 통관 불가)",
+  "KC 인증번호는 제품안전정보센터에서 직접 조회해 보세요",
+  "캐릭터·브랜드 상품은 정품 유통 경로인지 확인하세요",
+];
+export default function SourcingGuide({ keywordId, productKey, sourcing, airBanned = false }) {
   // sourcing: 부모가 이미 불러온 결과 { data, state }. 없으면 여기서 직접 불러온다
   const own = useSourcing({ keywordId, productKey, enabled: !sourcing });
   const { data, state } = sourcing ?? own;
@@ -107,20 +115,53 @@ export default function SourcingGuide({ keywordId, productKey, sourcing }) {
           </Block>
         )}
 
-        {checklist.length > 0 && (
+        {(checklist.length > 0 || airBanned) && (
           <Block title="공급처에 확인할 것">
             <ul className="flex flex-col gap-2">
               {checklist.map((c) => (
-                <li key={c} className="flex items-start gap-3 text-[15px] leading-[1.6] text-ink-2">
-                  <span className="mt-[3px] size-[18px] shrink-0 rounded-md border-2 border-ink-6 bg-surface" aria-hidden="true" />
-                  <span>{c}</span>
-                </li>
+                <CheckItem key={c}>{c}</CheckItem>
               ))}
+              {/* 배터리 등 항공 불가 상품 전용 고정 안내: 서버 체크리스트와 구분되게 점선 테두리 + "참고" 라벨 */}
+              {airBanned &&
+                BATTERY_NOTES.map((c) => (
+                  <CheckItem key={c} note>
+                    {c}
+                  </CheckItem>
+                ))}
             </ul>
           </Block>
         )}
+
+        <Block
+          title={
+            <>
+              수입 전 공통 확인사항 <span className="ml-1.5 text-xs font-medium text-ink-5">일반 안내 · 상품마다 다를 수 있어요</span>
+            </>
+          }
+        >
+          <ul className="flex flex-col gap-2">
+            {COMMON_NOTES.map((c) => (
+              <CheckItem key={c}>{c}</CheckItem>
+            ))}
+          </ul>
+        </Block>
       </div>
     </Card>
+  );
+}
+
+// 체크리스트 한 줄. note면 고정 참고 안내라는 뜻으로 점선 테두리 박스 + 작은 "참고" 라벨을 붙여 서버가 준 줄과 구분한다
+function CheckItem({ note = false, children }) {
+  return (
+    <li
+      className={`flex items-start gap-3 text-[15px] leading-[1.6] text-ink-2 ${
+        note ? "-mx-2 rounded-lg border border-dashed border-warn/60 bg-warn-soft/40 px-2 py-1.5" : ""
+      }`}
+    >
+      <span className="mt-[3px] size-[18px] shrink-0 rounded-md border-2 border-ink-6 bg-surface" aria-hidden="true" />
+      <span className="min-w-0 flex-1">{children}</span>
+      {note && <span className="mt-[3px] shrink-0 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] leading-none font-bold text-warn">참고</span>}
+    </li>
   );
 }
 
