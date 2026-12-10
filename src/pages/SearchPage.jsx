@@ -82,7 +82,7 @@ export default function SearchPage() {
       }`}
     >
       <TypedTitle
-        text="어떤 상품이 궁금하신가요."
+        text="어떤 상품이 궁금하신가요?"
         className="text-[22px] leading-[1.2] font-bold tracking-[-0.02em] whitespace-nowrap text-ink-1 sm:text-[32px] md:text-[44px]"
       />
       <p className="mt-5 text-base leading-normal text-ink-5 md:text-lg">
