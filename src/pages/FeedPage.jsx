@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api";
-import SaveFeedback from "@/components/common/SaveFeedback";
 import Skeleton from "@/components/common/Skeleton";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import FeedCard from "@/components/feed/FeedCard";
-import useFeedSave from "@/hooks/useFeedSave";
 import feedMock from "@mock/feed.json";
 import { formatMonthDay } from "@/utils/format";
 
@@ -20,7 +18,6 @@ export default function FeedPage() {
   const [status, setStatus] = useState("loading"); // loading | done | empty | error
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const { isSaved, onToggle, feedbackProps } = useFeedSave();
   const [page, setPage] = useState(1); // 현재 페이지 (10개씩)
   const [batchAt, setBatchAt] = useState(null); // 마지막 배치 완료 시각 { date: "2026-12-06", time: "19:04" } (못 받으면 null)
 
@@ -118,7 +115,7 @@ export default function FeedPage() {
         {status === "loading" &&
           [0, 1, 2].map((i) => <Skeleton key={i} className="h-[200px] w-full rounded-2xl" />)}
 
-        {status === "empty" && SAMPLE_ITEMS.map((item) => <FeedCard key={item.productKey} item={item} saved={isSaved(item)} onToggleSave={onToggle} />)}
+        {status === "empty" && SAMPLE_ITEMS.map((item) => <FeedCard key={item.productKey} item={item} />)}
 
         {status === "done" && items.length === 0 && (
           <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-soft px-6 text-center ring-1 ring-border/60">
@@ -128,7 +125,7 @@ export default function FeedPage() {
           </div>
         )}
 
-        {status === "done" && pageItems.map((item) => <FeedCard key={item.productKey} item={item} saved={isSaved(item)} onToggleSave={onToggle} />)}
+        {status === "done" && pageItems.map((item) => <FeedCard key={item.productKey} item={item} />)}
       </div>
 
       {status === "done" && totalPages > 1 && (
@@ -164,7 +161,6 @@ export default function FeedPage() {
           </button>
         </nav>
       )}
-      <SaveFeedback {...feedbackProps} />
     </>
   );
 }

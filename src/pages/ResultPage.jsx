@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "@/api";
 import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
@@ -12,7 +12,6 @@ import { ALL_CATEGORY } from "@/constants/board";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
 import useCandidates from "@/hooks/useCandidates";
 import useProductSettings from "@/hooks/useProductSettings";
-import useSavedFeed from "@/hooks/useSavedFeed";
 import { AIR_BANNED_MESSAGE, MAX_CANDIDATES, evaluateItem, matchesJudgmentFilter, sortRows } from "@/utils/boardRules";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
@@ -32,7 +31,6 @@ export default function ResultPage() {
   const { getFor, update } = useProductSettings(); // 상품마다 따로 고른 공급 방식·판매 준비 기간
   const { ids, setAll, remove, isFull } = useCandidates();
   const { history } = useSearchHistory();
-  const savedFeed = useSavedFeed(); // 저장해 둔 오늘 뜨는 상품 (분석 번호 없는 피드 상품)
   const [searchParams] = useSearchParams();
   const asOf = searchParams.get("asOf");
 
@@ -284,34 +282,6 @@ export default function ResultPage() {
       </div>
 
       <div className="mt-6">{content}</div>
-
-      {savedFeed.list.length > 0 && (
-        <div className="mt-10">
-          <h2 className="text-xl leading-7 font-bold text-bd-title">저장한 오늘 뜨는 상품</h2>
-          <p className="mt-1 text-sm text-bd-faint">판정 분석 대상이 아닌 새 후보예요. 눌러서 상세를 볼 수 있어요.</p>
-          <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {savedFeed.list.map((x) => (
-              <li key={x.productKey} className="relative flex items-center gap-3 rounded-2xl border border-bd-line bg-surface px-5 py-4 shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(0,0,0,0.1)]">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg leading-7 font-bold text-bd-ink">{x.name}</p>
-                  {x.kind && <span className="mt-1 inline-block rounded-full bg-bd-tag px-2.5 py-0.5 text-xs text-bd-muted">{x.kind}</span>}
-                </div>
-                <Link to={`/feed/${encodeURIComponent(x.productKey)}`} className="absolute inset-0 rounded-2xl" aria-label={`${x.name} 상세 보기`} />
-                <button
-                  type="button"
-                  onClick={() => savedFeed.remove(x.productKey)}
-                  aria-label={`${x.name} 저장 해제`}
-                  className="relative z-10 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-1 transition hover:bg-surface-soft"
-                >
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M6 3h12v18l-6-4-6 4z" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <div className="mt-10">
         <h2 className="text-xl leading-7 font-bold text-bd-title">최근 검색 기록</h2>

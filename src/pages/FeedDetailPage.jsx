@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "@/api";
-import BookmarkButton from "@/components/common/BookmarkButton";
 import Card from "@/components/common/Card";
-import SaveFeedback from "@/components/common/SaveFeedback";
 import SectionTitle from "@/components/common/SectionTitle";
 import Skeleton from "@/components/common/Skeleton";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import SourcingGuide from "@/components/detail/SourcingGuide";
 import RiskSummary from "@/components/feed/RiskSummary";
-import useFeedSave from "@/hooks/useFeedSave";
 import useSourcing from "@/hooks/useSourcing";
 import { FLAG_LABEL, RELATION_LABEL, STATUS_LABEL, SignalChart } from "@/components/feed/FeedCard";
 import { formatMonthDay } from "@/utils/format";
@@ -20,7 +17,6 @@ import feedMock from "@mock/feed.json";
 // 피드 응답(왜 뜨는지, 확인할 점, 영상, 연관 상품)과 소싱 도우미(productKey로 조회)를 보여 준다.
 export default function FeedDetailPage() {
   const { productKey } = useParams();
-  const { isSaved, onToggle, feedbackProps } = useFeedSave();
   const sourcing = useSourcing({ productKey }); // 리스크 요약과 소싱 도우미가 같이 쓴다
   const [data, setData] = useState(null); // { dataAsOf, item }
   const [status, setStatus] = useState("loading"); // loading | done | notfound | error
@@ -105,7 +101,6 @@ export default function FeedDetailPage() {
         {back}
         {dataAsOf && <p className="text-sm text-ink-5">{formatMonthDay(dataAsOf)} 기준</p>}
       </div>
-      <SaveFeedback {...feedbackProps} />
 
       {/* 상품 소개: 왼쪽 설명, 오른쪽 최근 7일 반응 */}
       <Card className="p-[23px]">
@@ -121,7 +116,6 @@ export default function FeedDetailPage() {
                   {item.kind && <span className="rounded-md bg-tag px-2 py-0.5 text-xs text-ink-4">{item.kind}</span>}
                 </div>
               </div>
-              <BookmarkButton saved={isSaved(item)} name={item.name} onClick={() => onToggle(item)} className="shrink-0" />
             </div>
             {item.whyText && <p className="mt-4 text-[15px] leading-[1.7] text-ink-2">{item.whyText}</p>}
             {item.checkText && (

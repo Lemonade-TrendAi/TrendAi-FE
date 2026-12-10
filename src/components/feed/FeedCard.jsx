@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api";
 import useReveal from "@/hooks/useReveal";
-import BookmarkButton from "@/components/common/BookmarkButton";
 import Card from "@/components/common/Card";
 
 // 영상에서 뽑은 공급 제약 표시. 확정이 아니라 "확인 필요"로만 보여 준다.
@@ -205,7 +204,7 @@ function useRisingVideos(item) {
 }
 
 // 오늘 뜨는 상품 카드 한 장. 피드 상품은 keywordId가 없어서(V3 이후 추가 예정) 있을 때만 상세 분석 링크를 보여 준다.
-export default function FeedCard({ item, saved = false, onToggleSave }) {
+export default function FeedCard({ item }) {
   const videos = useRisingVideos(item);
   const related = item.related ?? [];
 
@@ -224,7 +223,6 @@ export default function FeedCard({ item, saved = false, onToggleSave }) {
             {item.kind && <span className="rounded-full bg-surface-soft px-3 py-1 text-xs font-medium text-ink-4 ring-1 ring-border">{item.kind}</span>}
           </div>
         </div>
-        {onToggleSave && <BookmarkButton saved={saved} name={item.name} onClick={() => onToggleSave(item)} className="shrink-0" />}
         {/* 시즌 상품(keywordId 있음)은 판정이 있는 상세로, 그 밖의 피드 상품은 피드 상품 상세로 */}
         {(item.keywordId != null || item.productKey) && (
           <Link
