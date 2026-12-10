@@ -26,19 +26,39 @@ function VerdictBadge({ label, className }) {
 
 // 공급 방식 카드 한 장 (국내·항공·해운·직접 입력 공통)
 //  왼쪽: 이름(+추천) → 도착일(크게) → 판매 구간·예상 수요(수요는 막대로도 보여 준다)  /  오른쪽: 판정 배지  /  오른쪽 위: "내 설정"
-function SupplyCard({ title, recommended, selected, arrival, windowText, demand, verdict, style, note }) {
+// 공급 방식 아이콘 (국내=트럭, 항공=비행기, 해운=배, 직접 입력=연필)
+const ICON_PATHS = {
+  DOMESTIC: ["M3 7h11v9H3z", "M14 10h4l3 3v3h-7z", "M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z", "M19 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"],
+  AIR: ["M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"],
+  SEA: ["M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1", "M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8", "M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6", "M12 10v4", "M12 2v3"],
+  CUSTOM: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
+};
+function SupplyIcon({ type, selected }) {
+  return (
+    <span className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${selected ? "bg-ink-1 text-white" : "bg-surface-soft text-ink-3"}`}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {(ICON_PATHS[type] ?? ICON_PATHS.CUSTOM).map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+function SupplyCard({ type, title, recommended, selected, arrival, windowText, demand, verdict, style, note }) {
   return (
     <div
       aria-current={selected ? "true" : undefined}
       className={`relative flex items-stretch justify-between gap-4 rounded-2xl bg-surface px-6 py-6 transition-all duration-300 ${
         selected
           ? "-translate-y-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.16)] ring-[3px] ring-ink-1"
-          : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border hover:opacity-100"
+          : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border hover:-translate-y-0.5 hover:opacity-100 hover:shadow-[0_8px_22px_rgba(0,0,0,0.1)]"
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2">
-          <p className="text-[15px] leading-[1.4] font-bold text-ink-1">{title}</p>
+        <div className="flex items-center gap-2.5">
+          <SupplyIcon type={type} selected={selected} />
+          <p className="text-base leading-[1.4] font-bold text-ink-1">{title}</p>
           {recommended && <span className="rounded-full bg-ink-1 px-2 py-0.5 text-[10px] leading-[1.4] font-bold text-white">추천</span>}
         </div>
 
@@ -57,7 +77,7 @@ function SupplyCard({ title, recommended, selected, arrival, windowText, demand,
               <div className="flex items-center gap-3">
                 <dt className="w-[52px] shrink-0 text-ink-5">예상 수요</dt>
                 <dd className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className={`h-1.5 min-w-[40px] flex-1 overflow-hidden rounded-full bg-track ${style.noteClassName}`}>
+                  <span className={`h-2 min-w-[40px] flex-1 overflow-hidden rounded-full bg-track ${style.noteClassName}`}>
                     <span className="block h-full rounded-full bg-current" style={{ width: `${Math.min(100, Math.max(2, demand))}%` }} />
                   </span>
                   <span className="shrink-0 font-bold text-ink-1 tabular-nums">{demand}%</span>
@@ -128,6 +148,7 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
           return (
             <SupplyCard
               key={o.supplyType}
+              type={o.supplyType}
               title={labelOf(o.supplyType)}
               recommended={o.supplyType === best}
               selected={o.supplyType === selected}
@@ -142,6 +163,7 @@ export default function SupplyCompare({ analysis, timeline, settings }) {
         })}
         {customEv && (
           <SupplyCard
+            type="CUSTOM"
             title={`직접 입력 (${customEv.leadDays}일)`}
             selected
             arrival={customArrival}
