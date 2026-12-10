@@ -5,6 +5,7 @@ import AddCandidateModal from "@/components/board/AddCandidateModal";
 import BoardFilters from "@/components/board/BoardFilters";
 import CandidateCard from "@/components/board/CandidateCard";
 import CandidateCardSkeleton from "@/components/board/CandidateCardSkeleton";
+import FlipGrid from "@/components/board/FlipGrid";
 import Button from "@/components/common/Button";
 import ErrorStateCard from "@/components/ErrorStateCard";
 import { ALL_CATEGORY } from "@/constants/board";
@@ -183,24 +184,27 @@ export default function ResultPage() {
     );
   } else {
     content = (
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {shown.map(({ item, ev }) => (
-          <CandidateCard
-            key={item.keywordId}
-            item={item}
-            ev={ev}
-            // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
-            // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
-            serverLineOk={
-              getFor(item.keywordId).prepDays === item._prepDays &&
-              (item.bestOption == null || getFor(item.keywordId).supplyType === item.bestOption)
-            }
-            settings={getFor(item.keywordId)}
-            onSettingsChange={(patch) => update(item.keywordId, patch)}
-            onRemove={remove}
-          />
-        ))}
-      </div>
+      <FlipGrid
+        className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+        items={shown.map(({ item, ev }) => ({
+          id: item.keywordId,
+          node: (
+            <CandidateCard
+              item={item}
+              ev={ev}
+              // 내 설정이 서버 계산 기준(준비 기간, 추천 공급 방식)과 같을 때만 서버 안내 문장을 쓴다.
+              // 추천 공급 방식이 없는 상품(선행/포화)의 문장은 단계 설명이라 공급 방식과 무관하다.
+              serverLineOk={
+                getFor(item.keywordId).prepDays === item._prepDays &&
+                (item.bestOption == null || getFor(item.keywordId).supplyType === item.bestOption)
+              }
+              settings={getFor(item.keywordId)}
+              onSettingsChange={(patch) => update(item.keywordId, patch)}
+              onRemove={remove}
+            />
+          ),
+        }))}
+      />
     );
   }
 

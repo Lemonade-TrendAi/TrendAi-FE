@@ -5,7 +5,7 @@ export default function CandidateCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="relative flex h-[274px] flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)]"
+      className="relative flex h-[324px] flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)]"
     >
       <div className="h-6">
         <Skeleton className="h-6 w-[68px] rounded-[5px]" />
@@ -19,9 +19,9 @@ export default function CandidateCardSkeleton() {
         <Skeleton className="h-3.5 w-full rounded" />
         <Skeleton className="h-3.5 w-[60%] rounded" />
       </div>
-      <div className="mt-auto flex gap-2 pt-3">
-        <Skeleton className="h-8 flex-1 rounded-md" />
-        <Skeleton className="h-8 w-[92px] rounded-md" />
+      <div className="mt-auto flex flex-col gap-2 pt-3">
+        <Skeleton className="h-9 w-full rounded-full" />
+        <Skeleton className="h-9 w-full rounded-full" />
       </div>
     </article>
   );
