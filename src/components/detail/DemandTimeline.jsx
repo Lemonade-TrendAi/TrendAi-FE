@@ -65,26 +65,44 @@ export default function DemandTimeline({ timeline }) {
   );
 }
 
-// "01.04까지 도착하면 팔 수 있어요" 한 줄 요약 + 위험 구간·보수 기준 보조 문장
+// "01.04까지 도착하면 팔 수 있어요" 요약 카드: 마감 날짜를 크게, 보조 정보(며칠 안·위험 감수·보수 기준)는 작은 알약으로
 function DeadlineSummary({ deadline }) {
   if (!deadline) return null;
   const { goDate, riskDate, goDays, goDaysSure } = deadline;
+  const chips = [
+    goDays != null && { label: "가능", text: `오늘부터 ${goDays}일 안`, color: COLOR.go },
+    riskDate && { label: "위험 감수", text: `${formatMonthDay(riskDate)}까지`, color: COLOR.risk },
+    goDaysSure != null && { label: "보수적으로", text: `${goDaysSure}일 안`, color: COLOR.demand },
+  ].filter(Boolean);
   return (
-    <div className="mt-4">
-      <p className="text-xl leading-[1.4] font-bold text-ink-1">
-        {goDate ? (
-          <>
-            {formatMonthDay(goDate)}까지 도착하면 <span className="text-primary">팔 수 있어요</span>
-          </>
-        ) : (
-          "오늘 바로 도착해도 판매 가능 구간이 아니에요"
-        )}
-      </p>
-      <p className="mt-1 text-[13px] leading-[1.6] text-ink-5">
-        {goDays != null && `오늘부터 ${goDays}일 안에 받으면 가능해요. `}
-        {riskDate && `위험을 감수하면 ${formatMonthDay(riskDate)}까지 도착해도 돼요. `}
-        {goDaysSure != null && `보수적으로 보면 ${goDaysSure}일 안에 받아야 해요.`}
-      </p>
+    <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-surface-soft px-5 py-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex items-center gap-4">
+        <span className="h-12 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: COLOR.deadline }} aria-hidden="true" />
+        <div>
+          <p className="text-xs leading-[1.4] font-semibold tracking-[0.04em] text-ink-5">도착 마감</p>
+          {goDate ? (
+            <p className="mt-0.5 text-[26px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1">
+              {formatMonthDay(goDate)}
+              <span className="ml-2 text-base font-bold tracking-normal text-ink-3">
+                까지 도착하면 <span className="text-primary">팔 수 있어요</span>
+              </span>
+            </p>
+          ) : (
+            <p className="mt-0.5 text-lg leading-[1.3] font-bold text-ink-1">오늘 바로 도착해도 판매 가능 구간이 아니에요</p>
+          )}
+        </div>
+      </div>
+      {chips.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {chips.map(({ label, text, color }) => (
+            <li key={label} className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs leading-[1.4] text-ink-3 ring-1 ring-border">
+              <span className="size-2 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+              <span className="font-semibold text-ink-2">{label}</span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -169,8 +187,10 @@ function CurveChart({ curve, axis, goDate, active }) {
         xLabelOffset={17}
         series={series}
       >
-        {({ xOf }) => (
+        {({ xOf, yOf }) => (
           <>
+            {/* 도착 마감 전까지는 "가능" 구간이라 옅은 초록 띠로 깔아 둔다 */}
+            {goIndex > 0 && <rect x={xOf(0)} y={PLOT.top} width={xOf(goIndex) - xOf(0)} height={PLOT.bottom - PLOT.top} rx="4" fill={COLOR.go} opacity={0.07 * dim("deadline")} />}
             {/* 하루마다 세로 점선 (날짜 글자는 7일마다만 적는다) */}
             {curve.dates.map((_, i) => (
               <line key={i} x1={xOf(i)} x2={xOf(i)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="1.5 3" strokeWidth="1" opacity="0.7" style={{ stroke: "var(--color-border)" }} />
@@ -178,6 +198,9 @@ function CurveChart({ curve, axis, goDate, active }) {
             {goIndex >= 0 && (
               <g opacity={dim("deadline")}>
                 <line x1={xOf(goIndex)} x2={xOf(goIndex)} y1={PLOT.top} y2={PLOT.bottom} strokeDasharray="3 3" strokeWidth={bold("deadline", 1.5)} style={{ stroke: COLOR.deadline }} />
+                {typeof curve.q50[goIndex] === "number" && (
+                  <circle cx={xOf(goIndex)} cy={yOf(curve.q50[goIndex])} r="5" strokeWidth="2.5" style={{ fill: "var(--color-surface)", stroke: COLOR.deadline }} />
+                )}
                 <text x={xOf(goIndex)} y={PLOT.top - 5} textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: COLOR.deadline }}>
                   도착 마감 {formatMonthDay(goDate)}
                 </text>
