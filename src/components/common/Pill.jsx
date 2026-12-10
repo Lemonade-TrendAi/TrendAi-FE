@@ -2,7 +2,7 @@
 //  - variant="chip": 추천 검색어 (#스탠리텀블러)
 //  - variant="tab" : 카테고리 필터 (active면 초록 테두리)
 const VARIANTS = {
-  chip: "h-9 border border-border bg-surface px-4 text-ink-3 transition-colors hover:bg-bg",
+  chip: "h-9 border border-border bg-surface px-4 text-ink-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-bg hover:text-ink-1 hover:shadow-sm",
   tab: "h-8 px-3.5 transition-colors",
 };
 

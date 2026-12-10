@@ -26,8 +26,8 @@ export default function Footer({ variant = "brand" }) {
   }
 
   return (
-    <footer className="mt-auto pt-4 text-right text-[11px] leading-[17px] text-ink-7">
-      TrendAI · AI-powered insights
+    <footer className="mt-auto pt-4 text-right text-[11px] leading-[17px] text-ink-6">
+      <span className="font-logo font-bold tracking-[-0.02em] text-ink-5">JETTAE</span> · TrendAI · AI-powered insights
     </footer>
   );
 }

@@ -11,11 +11,22 @@ import ChannelSignalChart from "@/components/detail/ChannelSignalChart";
 import JudgmentReasons from "@/components/detail/JudgmentReasons";
 import ReviewVideos from "@/components/detail/ReviewVideos";
 import { useSearchHistory } from "@/contexts/SearchHistoryContext";
+import useReveal from "@/hooks/useReveal";
 import useProductSettings from "@/hooks/useProductSettings";
 import useSupportedKeywords from "@/hooks/useSupportedKeywords";
 import useTimeline from "@/hooks/useTimeline";
 import { loadSupportedKeywords } from "@/utils/supportedProducts";
 import { AIR_BANNED_MESSAGE } from "@/utils/boardRules";
+
+// 섹션이 화면에 들어올 때 아래에서 부드럽게 떠오른다 (한 번만)
+function Reveal({ children }) {
+  const [ref, shown] = useReveal(0.06);
+  return (
+    <div ref={ref} className={`transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+      {children}
+    </div>
+  );
+}
 
 // 3. 상세 분석 페이지: 트렌드 지수, 채널별 신호, 타임라인, 판단 근거
 export default function DetailPage() {
@@ -140,7 +151,7 @@ export default function DetailPage() {
   const showReasons = loading || analysis.judgmentReasons?.length > 0;
 
   return (
-    <div className="-mt-2 flex flex-col gap-4" aria-busy={loading}>
+    <div className="-mt-2 flex flex-col gap-5" aria-busy={loading}>
       {asOf && (
         <p className="inline-block self-start rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
           재현 모드 · {asOf} 기준
@@ -159,15 +170,15 @@ export default function DetailPage() {
           <KeywordHeader analysis={analysis} loading={loading} name={knownName} keywordId={productId} timeline={timeline} settings={settings} />
           <OrderSettingsCard settings={settings} airBanned={airBanned} airBannedMessage={AIR_BANNED_MESSAGE} onChange={(patch) => update(productId, patch)} />
         </div>
-        <SupplyCompare analysis={analysis} timeline={timeline} settings={settings} />
-        <DemandTimeline timeline={timeline} />
-        <ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} />
+        <Reveal><SupplyCompare analysis={analysis} timeline={timeline} settings={settings} /></Reveal>
+        <Reveal><DemandTimeline timeline={timeline} /></Reveal>
+        <Reveal><ChannelSignalChart signals={analysis?.signals} replay={data?.replay} loading={loading} /></Reveal>
         {/* 판단 근거 요약(짧음)을 위에, 소싱 도우미(긴 카드)를 아래에 전체 폭으로 쌓는다. 나란히 두면 짧은 카드 아래가 비어 보인다 */}
-        {showReasons && <JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} />}
-        <SourcingGuide keywordId={productId} airBanned={airBannedForSourcing} />
+        {showReasons && <Reveal><JudgmentReasons reasons={analysis?.judgmentReasons} loading={loading} /></Reveal>}
+        <Reveal><SourcingGuide keywordId={productId} airBanned={airBannedForSourcing} /></Reveal>
         {/* AI 판매 전략은 항상 UNAVAILABLE(꺼진 기능)로 와서, 응답이 없거나 UNAVAILABLE이면 카드 자체를 숨긴다 */}
       </div>
-      <ReviewVideos videos={data?.videos} loading={loading} />
+      <Reveal><ReviewVideos videos={data?.videos} loading={loading} /></Reveal>
     </div>
   );
 }

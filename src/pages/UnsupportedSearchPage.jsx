@@ -48,13 +48,13 @@ export default function UnsupportedSearchPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center py-8">
-      <section className="w-[720px] max-w-full rounded-2xl border border-border bg-surface px-12 py-16">
+      <section className="w-[760px] max-w-full rounded-3xl bg-surface px-8 py-14 shadow-[0_10px_40px_rgba(0,0,0,0.07)] ring-1 ring-border md:px-14">
         <div className="flex flex-col items-center gap-6 text-center">
-          <div className="flex size-[72px] items-center justify-center rounded-full bg-tag">
+          <div className="flex size-[84px] items-center justify-center rounded-full bg-tag ring-8 ring-tag/50">
             <BadgeIcon name="search" />
           </div>
           <div className="flex w-full flex-col items-center gap-2">
-            <h1 className="w-full text-xl leading-[30px] font-bold break-all whitespace-pre-line text-ink-1">{title}</h1>
+            <h1 className="w-full text-[26px] leading-[1.4] font-extrabold tracking-[-0.01em] break-all whitespace-pre-line text-ink-1">{title}</h1>
             <p className="max-w-[460px] text-sm leading-[22.4px] text-ink-note">
               현재 수집·분석이 완료된 상품만 조회할 수 있어요.
               <br />
@@ -77,8 +77,8 @@ export default function UnsupportedSearchPage() {
 
         {products && (
           <div className="mt-10 border-t border-divider pt-6">
-            <h2 className="text-base leading-6 font-bold text-ink-1">현재 분석 가능한 상품 ({products.length}개)</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <h2 className="flex items-center gap-2 text-lg leading-7 font-bold text-ink-1">현재 분석 가능한 상품 <span className="rounded-full bg-ink-1 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">{products.length}</span></h2>
+            <div className="mt-4 flex flex-wrap gap-2.5">
               {products.map((p) => (
                 <Pill key={p.keywordId} onClick={() => navigate(`/detail/${p.keywordId}`)}>
                   {p.name}

@@ -169,10 +169,11 @@ function Dropdown({ value, options, onChange, triggerText, ariaLabel }) {
 
 export default function OrderSettingsCard({ settings, onChange, airBanned = false, airBannedMessage, className = "" }) {
   return (
-    <Card className={`flex flex-col justify-between gap-5 p-[23px] ${className}`}>
+    <Card className={`flex flex-col justify-between gap-5 rounded-3xl! p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ${className}`}>
       <div>
-        <p className="text-xs leading-[1.5] text-ink-5">발주 조건</p>
-        <div className="mt-4 flex flex-col gap-4">
+        <p className="text-xs font-bold tracking-[0.16em] text-ink-5">ORDER SETTINGS</p>
+        <h2 className="mt-1 text-xl leading-7 font-bold text-ink-1">발주 조건</h2>
+        <div className="mt-5 flex flex-col gap-5">
           <div className="flex items-start gap-3">
             <img src={packageIcon} alt="" className="mt-0.5 size-[18px] shrink-0" />
             <div className="min-w-0 flex-1">

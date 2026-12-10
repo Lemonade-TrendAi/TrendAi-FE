@@ -1,8 +1,8 @@
 import BookmarkButton from "@/components/common/BookmarkButton";
-import Card from "@/components/common/Card";
 import SaveFeedback from "@/components/common/SaveFeedback";
 import Skeleton from "@/components/common/Skeleton";
 import { PRODUCT_IMAGES } from "@/constants/productImages";
+import { DEFAULT_TINT, PRODUCT_TINTS } from "@/constants/productTints";
 import { PRODUCT_CATALOG } from "@/constants/products";
 import useCandidateSave from "@/hooks/useCandidateSave";
 
@@ -15,56 +15,60 @@ export default function KeywordHeader({ analysis, loading = false, name: knownNa
   // 오른쪽 위 저장 아이콘: 후보 보드(마이페이지)에 넣고 뺀다 (상품·피드 목록의 저장 아이콘과 같은 동작)
   const bookmark = (name) => (
     <>
-      <BookmarkButton saved={savedIds.includes(keywordId)} name={name} onClick={() => onToggle(keywordId)} className="absolute top-3 right-3 z-10" />
+      <BookmarkButton saved={savedIds.includes(keywordId)} name={name} onClick={() => onToggle(keywordId)} className="absolute top-4 right-4 z-10" />
       <SaveFeedback {...feedbackProps} />
     </>
   );
   const desc = PRODUCT_CATALOG.find((p) => p.keywordId === keywordId)?.desc;
-  const descBox = desc && (
-    <p className="min-w-0 shrink-0 self-center text-xl leading-[1.6] whitespace-pre-line text-ink-3 md:w-[420px]">{desc}</p>
+  const [top, bottom] = PRODUCT_TINTS[keywordId] ?? DEFAULT_TINT;
+
+  // 상품 대표 색으로 칠한 큰 머리 카드: 왼쪽에 분야·이름·설명, 오른쪽에 상품 사진
+  const shell = (children) => (
+    <section
+      className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl p-8 shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-black/5 md:flex-row md:items-center md:p-10"
+      style={{ background: `linear-gradient(135deg, ${top} 0%, ${bottom} 100%)` }}
+      aria-busy={loading || undefined}
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -bottom-24 size-[340px] rounded-full bg-white/40 blur-2xl" />
+      {children}
+    </section>
   );
+  const pic = image && (
+    <div className="relative flex shrink-0 items-center justify-center md:w-[300px]">
+      <div aria-hidden="true" className="absolute size-[220px] rounded-full bg-white/55" />
+      <img src={image} alt="" className="relative h-[220px] w-auto max-w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.16)]" />
+    </div>
+  );
+  const textBox = (category, title) => (
+    <div className="relative min-w-0 flex-1 pr-10">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-bold tracking-[0.16em] text-ink-4">PRODUCT</span>
+        {category && <span className="rounded-full bg-white/70 px-3 py-1 text-xs leading-[1.5] font-bold text-ink-2 ring-1 ring-black/5">{category}</span>}
+      </div>
+      <div className="mt-3">{title}</div>
+      {desc && <p className="mt-4 max-w-[520px] text-base leading-[1.75] whitespace-pre-line text-ink-3">{desc}</p>}
+    </div>
+  );
+
   if (loading) {
-    return (
-      <Card className="relative flex justify-between p-[23px] overflow-x-auto" aria-busy="true">
-        <div className="flex items-center gap-8">
-          <div className="shrink-0 pt-[11px]">
-            <Skeleton className="h-[26px] w-20 rounded-md" />
-            <div className="relative -top-[10px] mt-[15px] flex items-center">
-              {knownName ? (
-                <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{knownName}</h1>
-              ) : (
-                <Skeleton className="h-8 w-[120px] rounded-md" />
-              )}
-            </div>
-          </div>
-          {image && <img src={image} alt="" className="h-[240px] w-auto max-w-[540px] object-contain" />}
-        </div>
-        {descBox}
+    return shell(
+      <>
+        {textBox(
+          null,
+          knownName ? <h1 className="text-[36px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1 md:text-[44px]">{knownName}</h1> : <Skeleton className="h-11 w-[200px] rounded-md" />,
+        )}
+        {pic}
         {knownName && bookmark(knownName)}
-      </Card>
+      </>,
     );
   }
 
   const { name, category } = analysis;
-
-  return (
-    <Card className="relative flex justify-between p-[23px] overflow-x-auto">
-      <div className="flex items-center gap-8">
-        <div className="shrink-0 pt-[11px]">
-          {category && (
-            <span className="inline-block rounded-xl bg-tag px-3 py-1 text-xs leading-[1.5] font-bold text-primary">
-              {category}
-            </span>
-          )}
-          <div className="relative -top-[10px] mt-[15px] flex items-center">
-            <h1 className="text-[28px] leading-[1.5] font-bold text-ink-1">{name}</h1>
-          </div>
-        </div>
-        {image && <img src={image} alt="" className="h-[240px] w-auto max-w-[540px] object-contain" />}
-      </div>
-      {/* 오른쪽: 상품 설명 (판정 결론은 아래 공급 방식 비교 카드에서 본다) */}
-      {descBox}
+  return shell(
+    <>
+      {textBox(category, <h1 className="text-[36px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1 md:text-[44px]">{name}</h1>)}
+      {pic}
       {bookmark(name)}
-    </Card>
+    </>,
   );
 }
