@@ -183,7 +183,7 @@ export default function OrderSettingsCard({ settings, onChange, airBanned = fals
                 onChange={(type) => onChange({ supplyType: type })}
                 triggerText={
                   settings.supplyType === "CUSTOM"
-                    ? "직접 입력"
+                    ? `직접 입력${settings.customDays > 0 ? ` (${settings.customDays}일)` : ""}`
                     : (() => {
                         const o = SUPPLY_OPTIONS.find((x) => x.type === settings.supplyType);
                         return o ? `${o.label} (${o.days}일)` : "";
@@ -195,12 +195,13 @@ export default function OrderSettingsCard({ settings, onChange, airBanned = fals
                     const banned = airBanned && type === "AIR";
                     return { value: type, label: o.label, hint: `${o.days}일`, disabled: banned, note: banned ? "선택 불가" : undefined };
                   }),
-                  { value: "CUSTOM", label: "직접 입력" },
+                  { value: "CUSTOM", label: "직접 입력", hint: settings.customDays > 0 ? `${settings.customDays}일` : undefined },
                 ]}
               />
               {settings.supplyType === "CUSTOM" && (
                 <DaysInput value={settings.customDays} onCommit={(n) => onChange({ customDays: n })} ariaLabel="직접 입력 걸리는 일수" />
               )}
+              {settings.supplyType === "CUSTOM" && <span className="mt-1.5 block text-xs leading-[1.5] text-ink-5">이 상품의 배송 기간으로 자동 저장돼요</span>}
               {airBanned && <span className="mt-1.5 block text-xs leading-[1.5] text-danger">{airBannedMessage}</span>}
             </div>
           </div>
