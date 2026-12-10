@@ -6,6 +6,7 @@ import ErrorStateCard from "@/components/ErrorStateCard";
 import FeedCard from "@/components/feed/FeedCard";
 import feedMock from "@mock/feed.json";
 import { formatMonthDay } from "@/utils/format";
+import useReveal from "@/hooks/useReveal";
 
 // 오늘 뜨는 상품 피드 (/feed): 매일 유튜브 상품 영상에서 찾은 후보를 순위대로 보여 준다.
 // 피드가 아직 없으면(503 DATA_NOT_READY)는 오류가 아니라 "준비 중" 안내, 오늘 피드가 비면 "없어요" 안내를 보여 준다.
@@ -13,12 +14,37 @@ import { formatMonthDay } from "@/utils/format";
 const SAMPLE_ITEMS = feedMock.items;
 const PAGE_SIZE = 10;
 
+// 카드가 화면에 들어올 때 아래에서 부드럽게 떠오른다 (한 번만)
+function Reveal({ children }) {
+  const [ref, shown] = useReveal(0.08);
+  return (
+    <div ref={ref} className={`transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+      {children}
+    </div>
+  );
+}
+
+// 위쪽 요약 칸 한 개
+function Stat({ label, value, unit, hint }) {
+  return (
+    <li className="rounded-2xl bg-surface px-5 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border">
+      <p className="text-sm font-medium text-ink-4">{label}</p>
+      <p className="mt-1 flex items-baseline gap-1">
+        <span className="text-[32px] leading-none font-extrabold tracking-[-0.03em] text-ink-1 tabular-nums">{value}</span>
+        <span className="text-sm text-ink-4">{unit}</span>
+      </p>
+      {hint && <p className="mt-1.5 truncate text-xs text-ink-5">{hint}</p>}
+    </li>
+  );
+}
+
 export default function FeedPage() {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | done | empty | error
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [page, setPage] = useState(1); // 현재 페이지 (10개씩)
+  const [kind, setKind] = useState("ALL"); // 종류 필터
   const [batchAt, setBatchAt] = useState(null); // 마지막 배치 완료 시각 { date: "2026-12-06", time: "19:04" } (못 받으면 null)
 
   // 마지막 배치 완료 시각(/api/meta의 lastBatchAt)에서 날짜와 시각을 뽑는다.
@@ -71,7 +97,14 @@ export default function FeedPage() {
     );
   }
 
-  const items = data?.items ?? [];
+  const allItems = data?.items ?? [];
+  // 종류(kind)별 개수: 값이 있는 것만 알약으로 보여 준다
+  const kindCounts = allItems.reduce((m, i) => (i.kind ? m.set(i.kind, (m.get(i.kind) ?? 0) + 1) : m), new Map());
+  const activeKind = kindCounts.has(kind) ? kind : "ALL";
+  const items = activeKind === "ALL" ? allItems : allItems.filter((i) => i.kind === activeKind);
+  // 요약 칸: 후보 수 / 쇼핑 클릭이 가장 많이 오른 상품 / 급등 채널이 가장 많은 상품
+  const topRise = allItems.reduce((best, i) => (i.riseX != null && (best == null || i.riseX > best.riseX) ? i : best), null);
+  const topSurge = allItems.reduce((best, i) => ((i.surgeChannels7d ?? 0) > (best?.surgeChannels7d ?? 0) ? i : best), null);
   // 10개씩 끊어서 페이지로 나눈다
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -85,7 +118,8 @@ export default function FeedPage() {
     <>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘 뜨는 상품</h1>
+          <p className="text-xs font-bold tracking-[0.16em] text-ink-5">TODAY&apos;S RISING</p>
+          <h1 className="mt-2 text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-ink-1 md:text-[44px]">오늘 뜨는 상품</h1>
           <p className="mt-3 text-base leading-6 text-ink-4">유튜브 상품 영상에서 새로 반응이 오른 후보예요.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -111,11 +145,46 @@ export default function FeedPage() {
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col gap-5">
+      {status === "done" && allItems.length > 0 && (
+        <>
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Stat label="오늘의 후보" value={allItems.length} unit="개" hint={allItems[0] ? `1위 ${allItems[0].name}` : undefined} />
+            {topRise && <Stat label="쇼핑 클릭 최고 증가" value={topRise.riseX} unit="배" hint={topRise.name} />}
+            {topSurge && (topSurge.surgeChannels7d ?? 0) > 0 && <Stat label="급등 채널 최다" value={topSurge.surgeChannels7d} unit="개" hint={topSurge.name} />}
+          </ul>
+
+          {kindCounts.size > 1 && (
+            <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="종류별 보기">
+              {[["ALL", "전체", allItems.length], ...kindCounts].map(([k, label, count]) => {
+                const name = k === "ALL" ? label : k;
+                const n = k === "ALL" ? count : label;
+                const on = activeKind === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => {
+                      setKind(k);
+                      setPage(1);
+                    }}
+                    className={`cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition-all ${on ? "bg-ink-1 text-white shadow-md" : "bg-surface text-ink-3 ring-1 ring-border hover:-translate-y-0.5 hover:text-ink-1"}`}
+                  >
+                    {name} <span className={`ml-1 tabular-nums ${on ? "text-white/70" : "text-ink-5"}`}>{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="mt-6 flex flex-col gap-5">
         {status === "loading" &&
           [0, 1, 2].map((i) => <Skeleton key={i} className="h-[200px] w-full rounded-2xl" />)}
 
-        {status === "empty" && SAMPLE_ITEMS.map((item) => <FeedCard key={item.productKey} item={item} />)}
+        {status === "empty" && SAMPLE_ITEMS.map((item) => <Reveal key={item.productKey}><FeedCard item={item} /></Reveal>)}
 
         {status === "done" && items.length === 0 && (
           <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-soft px-6 text-center ring-1 ring-border/60">
@@ -125,7 +194,7 @@ export default function FeedPage() {
           </div>
         )}
 
-        {status === "done" && pageItems.map((item) => <FeedCard key={item.productKey} item={item} />)}
+        {status === "done" && pageItems.map((item) => <Reveal key={item.productKey}><FeedCard item={item} /></Reveal>)}
       </div>
 
       {status === "done" && totalPages > 1 && (
