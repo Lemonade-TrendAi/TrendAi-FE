@@ -16,16 +16,16 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
   const line = serverLine && serverLineOk && !ev.switchedToSea ? serverLine : verdict.note;
 
   return (
-    <article className="relative flex h-[274px] cursor-pointer flex-col rounded-xl border border-bd-line bg-surface px-[19px] pt-[19px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <article className="relative flex h-[274px] cursor-pointer flex-col rounded-2xl border border-bd-line bg-surface px-[22px] pt-[20px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_32px_rgba(0,0,0,0.12)]">
       <div className="relative h-6">
-        <span className="inline-block rounded-[5px] bg-bd-tag px-2.5 py-[3px] text-[11px] leading-[17px] font-medium text-bd-muted">
+        <span className="inline-block rounded-full bg-bd-tag px-3 py-1 text-xs leading-[17px] font-medium text-bd-muted">
           {item.category}
         </span>
         <button
           type="button"
           onClick={() => onRemove(item.keywordId)}
           aria-label={`${item.name} 후보에서 삭제`}
-          className="absolute -top-1 -right-1 z-10 flex size-8 cursor-pointer items-start justify-center text-[23px] leading-9 text-bd-icon"
+          className="absolute -top-1.5 -right-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full text-[22px] leading-none text-bd-icon transition-colors hover:bg-surface-soft hover:text-ink-1"
         >
           ×
         </button>
@@ -34,12 +34,12 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
       <h3 className="mt-[9px] truncate text-2xl leading-[37px] font-bold text-bd-ink">{item.name}</h3>
 
       <div
-        className={`mt-4 flex h-11 items-center justify-center rounded-[7px] text-[15px] leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
+        className={`mt-4 flex h-12 items-center justify-center rounded-xl text-base leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
       >
         {verdict.label}
       </div>
 
-      <p className="mt-[13px] text-[13px] leading-5 text-bd-muted">
+      <p className="mt-[13px] text-sm leading-5 text-bd-muted">
         {ev.switchedToSea && <span className="font-bold">해운 기준 · </span>}
         {line}
       </p>
@@ -50,7 +50,7 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
           value={settings.supplyType}
           onChange={(e) => onSettingsChange({ supplyType: e.target.value })}
           aria-label={`${item.name} 공급 방식`}
-          className="h-8 min-w-0 flex-1 cursor-pointer rounded-md border border-bd-line bg-surface px-2 text-xs text-bd-text"
+          className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-bd-line bg-surface-soft px-2 text-xs text-bd-text"
         >
           {SUPPLY_CHOICES.map((type) => {
             const o = SUPPLY_OPTIONS.find((x) => x.type === type);
@@ -66,7 +66,7 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
           value={settings.prepDays}
           onChange={(e) => onSettingsChange({ prepDays: Number(e.target.value) })}
           aria-label={`${item.name} 판매 준비 기간`}
-          className="h-8 w-[92px] shrink-0 cursor-pointer rounded-md border border-bd-line bg-surface px-2 text-xs text-bd-text"
+          className="h-8 w-[92px] shrink-0 cursor-pointer rounded-lg border border-bd-line bg-surface-soft px-2 text-xs text-bd-text"
         >
           {PREP_DAYS.map((d) => (
             <option key={d} value={d}>
@@ -78,7 +78,7 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
 
       <Link
         to={`/detail/${item.keywordId}`}
-        className="absolute inset-0 rounded-xl"
+        className="absolute inset-0 rounded-2xl"
         aria-label={`${item.name} 상세 분석 보기`}
       />
     </article>

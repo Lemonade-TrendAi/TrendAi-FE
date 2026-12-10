@@ -41,8 +41,8 @@ export default function BoardFilters({
                 type="button"
                 onClick={() => onJudgment(key)}
                 aria-pressed={active}
-                className={`flex h-10 w-auto shrink-0 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[13px] leading-5 whitespace-nowrap md:w-[120px] md:justify-start md:px-2.5 md:text-left ${
-                  active ? `font-bold ${activeClassName}` : "bg-surface font-medium text-bd-faint hover:bg-bd-field transition-colors"
+                className={`flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-center text-sm leading-5 whitespace-nowrap ${
+                  active ? `font-bold ${activeClassName}` : "bg-surface font-medium text-bd-faint ring-1 ring-bd-line transition-colors hover:bg-bd-field"
                 }`}
               >
                 {label}
@@ -57,7 +57,7 @@ export default function BoardFilters({
             onClick={() => setMenuOpen((v) => !v)}
             aria-haspopup="listbox"
             aria-expanded={menuOpen}
-            className="flex h-[47px] w-[270px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-bd-line bg-surface p-2.5 text-left whitespace-nowrap"
+            className="flex h-11 w-[270px] cursor-pointer items-center justify-between gap-4 rounded-full px-4 border border-bd-line bg-surface py-2.5 text-left whitespace-nowrap"
           >
             <span className="text-[13px] leading-5 font-medium text-bd-sub">{sortLabel}</span>
             <svg
@@ -74,7 +74,7 @@ export default function BoardFilters({
           {menuOpen && (
             <ul
               role="listbox"
-              className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-[10px] border border-bd-line bg-surface px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
+              className="absolute top-full right-0 z-20 mt-1.5 w-[300px] rounded-2xl border border-bd-line bg-surface px-[7px] py-[11px] shadow-[0px_5px_20px_rgba(13,26,51,0.12)]"
             >
               {SORT_OPTIONS.map(({ key, label }) => (
                 <li key={key} role="option" aria-selected={key === sortKey}>
@@ -107,8 +107,8 @@ export default function BoardFilters({
               type="button"
               onClick={() => onCategory(name)}
               aria-pressed={active}
-              className={`cursor-pointer rounded-md p-2 text-xs leading-[19px] whitespace-nowrap ${
-                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-surface text-bd-faint hover:bg-bd-field transition-colors"
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] leading-[19px] whitespace-nowrap ${
+                active ? "bg-bd-brand-soft font-bold text-bd-brand-ink" : "bg-surface text-bd-faint ring-1 ring-bd-line transition-colors hover:bg-bd-field"
               }`}
             >
               {name}

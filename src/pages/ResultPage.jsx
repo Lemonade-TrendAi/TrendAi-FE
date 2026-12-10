@@ -226,22 +226,27 @@ export default function ResultPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="min-w-[320px] max-w-[660px] flex-1">
-          <h1 className="text-[30px] leading-[47px] font-bold text-bd-title">관심상품</h1>
-          <p className="mt-2 text-sm leading-[22px] text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
+          <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-bd-title md:text-[44px]">관심상품</h1>
+          <p className="mt-3 text-base leading-6 text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
           {asOf && (
-            <p className="mt-2 inline-block rounded-md bg-tag px-2.5 py-1 text-xs font-bold text-primary">
+            <p className="mt-3 inline-block rounded-full bg-ink-1 px-3 py-1 text-xs font-bold text-white">
               재현 모드 · {asOf} 기준
             </p>
           )}
         </div>
         <div className="flex items-center gap-4 whitespace-nowrap">
-          <p className="text-[13px] leading-5 text-bd-faint">
-            {MAX_CANDIDATES}개 중 <span className="font-bold text-bd-brand">{ids.length}</span>개 선택됨
+          <p className="flex items-center gap-2.5 rounded-full bg-surface px-4 py-2 text-[13px] leading-5 text-bd-faint ring-1 ring-bd-line">
+            <span className="h-1.5 w-16 overflow-hidden rounded-full bg-track" aria-hidden="true">
+              <span className="block h-full rounded-full bg-ink-1 transition-all duration-300" style={{ width: `${Math.min(100, (ids.length / MAX_CANDIDATES) * 100)}%` }} />
+            </span>
+            <span>
+              {MAX_CANDIDATES}개 중 <span className="font-bold text-ink-1">{ids.length}</span>개 선택됨
+            </span>
           </p>
           <button
             type="button"
             onClick={openAdd}
-            className="flex w-32 cursor-pointer items-center justify-center gap-2 rounded-lg bg-bd-brand p-3 text-white"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink-1 px-5 text-white transition-transform hover:-translate-y-0.5"
           >
             <span className="text-xl leading-[31px] font-medium">+</span>
             <span className="text-sm leading-[22px] font-bold">상품 추가</span>
@@ -275,7 +280,7 @@ export default function ResultPage() {
       <div className="mt-6">{content}</div>
 
       <div className="mt-10">
-        <h2 className="text-base leading-6 font-bold text-bd-title">최근 검색 기록</h2>
+        <h2 className="text-xl leading-7 font-bold text-bd-title">최근 검색 기록</h2>
         {history.length === 0 ? (
           <p className="mt-2 text-sm text-bd-faint">아직 검색 기록이 없어요.</p>
         ) : (
@@ -285,7 +290,7 @@ export default function ResultPage() {
                 <button
                   type="button"
                   onClick={() => openHistory(query)}
-                  className="cursor-pointer rounded-md border border-bd-line bg-surface px-3 py-2 text-sm text-bd-text hover:bg-bd-field"
+                  className="cursor-pointer rounded-full border border-bd-line bg-surface px-4 py-2 text-sm text-bd-text transition-colors hover:border-ink-4 hover:bg-bd-field"
                 >
                   {query}
                 </button>
