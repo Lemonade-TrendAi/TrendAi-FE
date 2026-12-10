@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import { SUPPLY_OPTIONS } from "@/constants/orderSettings";
+import { PRODUCT_IMAGES } from "@/constants/productImages";
+import { DEFAULT_TINT, PRODUCT_TINTS } from "@/constants/productTints";
+import { CATEGORY_ICON, CATEGORY_ICON_FALLBACK } from "@/constants/ui";
 import { PREP_DAYS, SUPPLY_CHOICES } from "@/hooks/useProductSettings";
 import { verdictOf } from "@/utils/boardRules";
 
@@ -17,24 +20,37 @@ export default function CandidateCard({ item, ev, serverLineOk, settings, onSett
 
   return (
     <article className="relative flex h-[324px] cursor-pointer flex-col rounded-2xl border border-bd-line bg-surface px-[22px] pt-[20px] pb-[18px] shadow-[0px_3px_12px_rgba(16,32,51,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_32px_rgba(0,0,0,0.12)]">
-      <div className="relative h-6">
-        <span className="inline-block rounded-full bg-bd-tag px-3 py-1 text-xs leading-[17px] font-medium text-bd-muted">
-          {item.category}
-        </span>
+      {/* 맨 위: 상품 이미지 타일(상품 색 배경) + 분야 알약 + 이름. × 는 오른쪽 위 */}
+      <div className="relative flex items-center gap-3.5 pr-6">
+        {(() => {
+          const image = PRODUCT_IMAGES[item.keywordId];
+          const [top, bottom] = PRODUCT_TINTS[item.keywordId] ?? DEFAULT_TINT;
+          return (
+            <div style={{ background: `linear-gradient(to bottom, ${top}, ${bottom})` }} className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl">
+              {image ? (
+                <img src={image} alt="" loading="lazy" className="size-full object-contain p-1.5" />
+              ) : (
+                <img src={CATEGORY_ICON[item.category] ?? CATEGORY_ICON_FALLBACK} alt="" className="size-6 opacity-60" />
+              )}
+            </div>
+          );
+        })()}
+        <div className="min-w-0">
+          {item.category && <span className="inline-block rounded-full bg-bd-tag px-2.5 py-0.5 text-xs leading-[17px] font-medium text-bd-muted">{item.category}</span>}
+          <h3 className="mt-1 truncate text-[22px] leading-8 font-bold text-bd-ink">{item.name}</h3>
+        </div>
         <button
           type="button"
           onClick={() => onRemove(item.keywordId)}
           aria-label={`${item.name} 후보에서 삭제`}
-          className="absolute -top-1.5 -right-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full text-[22px] leading-none text-bd-icon transition-colors hover:bg-surface-soft hover:text-ink-1"
+          className="absolute -top-2 -right-2.5 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full text-[22px] leading-none text-bd-icon transition-colors hover:bg-surface-soft hover:text-ink-1"
         >
           ×
         </button>
       </div>
 
-      <h3 className="mt-[9px] truncate text-2xl leading-[37px] font-bold text-bd-ink">{item.name}</h3>
-
       <div
-        className={`mt-4 flex h-12 items-center justify-center rounded-xl text-base leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
+        className={`mt-5 flex h-12 items-center justify-center rounded-xl text-base leading-[23px] font-bold whitespace-pre ${BOARD_VERDICT_STYLE[ev.judgment] ?? BOARD_VERDICT_STYLE.UNKNOWN}`}
       >
         {verdict.label}
       </div>

@@ -17,11 +17,38 @@ import { loadSupportedKeywords } from "@/utils/supportedProducts";
 
 function EmptyState({ title, description, children }) {
   return (
-    <div className="flex min-h-[420px] flex-col items-center justify-center gap-4 rounded-xl bg-bd-field px-6 py-9 text-center">
-      <p className="text-[22px] font-bold text-bd-text">{title}</p>
-      <p className="text-sm text-bd-faint">{description}</p>
+    <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-soft px-6 py-9 text-center ring-1 ring-border/60">
+      <span className="flex size-16 items-center justify-center rounded-full bg-surface text-3xl shadow-sm ring-1 ring-border" aria-hidden="true">
+        ⭐
+      </span>
+      <p className="mt-2 text-2xl font-bold text-bd-text">{title}</p>
+      <p className="mb-2 text-base text-bd-faint">{description}</p>
       {children}
     </div>
+  );
+}
+
+// 판정별 요약 칸 (로빈후드·구글 파이낸스 관심 종목 위의 요약처럼): 누르면 그 판정만 걸러 본다. 같은 칸을 다시 누르면 전체로 돌아간다.
+const SUMMARY = [
+  { key: "AVAILABLE", label: "가능", dot: "bg-bd-ok", text: "text-bd-ok" },
+  { key: "RISKY", label: "위험", dot: "bg-bd-watch", text: "text-bd-watch" },
+  { key: "LATE", label: "늦음", dot: "bg-bd-late", text: "text-bd-late" },
+  { key: "OTHER", label: "기타", dot: "bg-bd-sat", text: "text-bd-sat" },
+];
+const summaryKeyOf = (judgment) => (judgment === "AVAILABLE" || judgment === "RISKY" || judgment === "LATE" ? judgment : "OTHER");
+
+// 카드 목록 맨 끝의 "상품 추가" 빈 카드 (트렐로·핀터레스트의 점선 카드)
+function AddCard({ left, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex h-[324px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-bd-line bg-transparent text-bd-faint transition-all duration-300 hover:-translate-y-1 hover:border-ink-4 hover:bg-surface hover:text-ink-1 hover:shadow-[0_14px_32px_rgba(0,0,0,0.08)]"
+    >
+      <span className="flex size-14 items-center justify-center rounded-full bg-surface text-3xl font-light shadow-sm ring-1 ring-bd-line transition-transform duration-300 group-hover:scale-110 group-hover:rotate-90">+</span>
+      <span className="text-base font-bold">상품 추가</span>
+      <span className="text-sm">{left}개 더 담을 수 있어요</span>
+    </button>
   );
 }
 
@@ -203,7 +230,7 @@ export default function ResultPage() {
               onRemove={remove}
             />
           ),
-        }))}
+        })).concat(isFull ? [] : [{ id: "__add", node: <AddCard left={MAX_CANDIDATES - ids.length} onClick={openAdd} /> }])}
       />
     );
   }
@@ -228,9 +255,11 @@ export default function ResultPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      {/* 머리글: 영문 라벨 + 큰 제목 + 설명, 오른쪽에 선택 개수와 상품 추가 */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-[320px] max-w-[660px] flex-1">
-          <h1 className="text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-bd-title md:text-[44px]">관심상품</h1>
+          <p className="text-xs font-bold tracking-[0.16em] text-ink-5">WATCHLIST</p>
+          <h1 className="mt-2 text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-bd-title md:text-[44px]">관심상품</h1>
           <p className="mt-3 text-base leading-6 text-bd-faint">관심 상품을 한눈에 비교하고, 발주 타이밍을 판단하세요.</p>
           {asOf && (
             <p className="mt-3 inline-block rounded-full bg-ink-1 px-3 py-1 text-xs font-bold text-white">
@@ -269,7 +298,38 @@ export default function ResultPage() {
         </p>
       )}
 
-      <div className="mt-6">
+      {/* 판정별 요약: 가능·위험·늦음·기타가 몇 개인지 한눈에. 누르면 그 판정만 보기 */}
+      {rows.length > 0 && (
+        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {SUMMARY.map(({ key, label, dot, text }) => {
+            const count = rows.filter((r) => summaryKeyOf(r.ev.judgment) === key).length;
+            const active = judgment === key;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setJudgment(active ? "ALL" : key)}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-2xl bg-surface px-5 py-4 text-left shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.1)] ${
+                    active ? "ring-2 ring-ink-1" : "ring-1 ring-bd-line"
+                  }`}
+                >
+                  <span>
+                    <span className="flex items-center gap-2 text-sm font-medium text-bd-faint">
+                      <span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />
+                      {label}
+                    </span>
+                    <span className={`mt-1 block text-[32px] leading-none font-extrabold tracking-[-0.03em] tabular-nums ${count > 0 ? text : "text-ink-7"}`}>{count}</span>
+                  </span>
+                  <span className="text-xs text-bd-faint">개</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="mt-5">
         <BoardFilters
           judgment={judgment}
           onJudgment={setJudgment}
@@ -283,18 +343,24 @@ export default function ResultPage() {
 
       <div className="mt-6">{content}</div>
 
-      <div className="mt-10">
-        <h2 className="text-xl leading-7 font-bold text-bd-title">최근 검색 기록</h2>
+      <div className="mt-14">
+        <h2 className="flex items-center gap-2 text-2xl leading-8 font-bold text-bd-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ink-5" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          최근 검색 기록
+        </h2>
         {history.length === 0 ? (
-          <p className="mt-2 text-sm text-bd-faint">아직 검색 기록이 없어요.</p>
+          <p className="mt-3 rounded-2xl bg-surface-soft px-5 py-4 text-sm text-bd-faint ring-1 ring-border/60">아직 검색 기록이 없어요.</p>
         ) : (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-2.5">
             {history.map((query) => (
               <li key={query}>
                 <button
                   type="button"
                   onClick={() => openHistory(query)}
-                  className="cursor-pointer rounded-full border border-bd-line bg-surface px-4 py-2 text-sm text-bd-text transition-colors hover:border-ink-4 hover:bg-bd-field"
+                  className="cursor-pointer rounded-full bg-surface px-5 py-2.5 text-[15px] text-bd-text shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-bd-line transition-all hover:-translate-y-0.5 hover:text-ink-1 hover:shadow-[0_6px_16px_rgba(0,0,0,0.1)]"
                 >
                   {query}
                 </button>
