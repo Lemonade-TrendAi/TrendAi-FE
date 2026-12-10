@@ -20,8 +20,8 @@ const FEATURES = [
     bare: true,
   },
   {
-    headline: "전략까지 한 번에",
-    description: "AI가 제안하는 판매 전략과 추천 공급 방식까지 함께 확인하세요.",
+    headline: "발주 판단을 한 번에",
+    description: "추천 공급 방식, 발주 판정, 오늘 뜨는 상품, 판단 근거까지 한곳에서 확인하세요.",
     visual: <StrategyCarousel />,
     bare: true,
   },
