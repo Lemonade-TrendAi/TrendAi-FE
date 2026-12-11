@@ -161,11 +161,20 @@ function ChannelPanel({ label, color, values, dates, unit = "ratio" }) {
             {label}
           </p>
           <p className="mt-1.5 text-[28px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink-1 tabular-nums">
-            {last != null ? fmt(last, unit) : <span className="text-sm font-normal tracking-normal text-ink-5">데이터 없음</span>}
+            {last == null ? (
+              <span className="text-sm font-normal tracking-normal text-ink-5">데이터 없음</span>
+            ) : total_ != null ? (
+              // 업로드 수 그래프: 큰 숫자는 보이는 기간(1주/전체)의 합계. 가장 최근 하루 값은 아래에 따로 작게 보여 준다
+              <>
+                {trim1(total_)}건<span className="ml-1.5 text-sm font-medium tracking-normal text-ink-5">{range && range < total ? "최근 1주 합계" : "기간 합계"}</span>
+              </>
+            ) : (
+              fmt(last, unit)
+            )}
           </p>
           {total_ != null && last != null && (
             <span className="mt-1.5 inline-flex items-center rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-ink-3 ring-1 ring-border">
-              기간 합계 {trim1(total_)}건
+              최근 하루 {trim1(last)}건
             </span>
           )}
           {change != null && (
@@ -262,7 +271,7 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
         <SectionTitle
           titleClassName="text-2xl leading-8"
           title="채널별 시차 신호 추이"
-          description="유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"
+          description={usingCount ? "유튜브 리뷰 영상(일별 업로드 수) → 네이버 검색량·쇼핑 클릭량(평소 대비 증가 비율) 비교" : "유튜브 리뷰 영상 → 네이버 검색량 → 네이버 쇼핑 클릭량 증가 비율 비교"}
         />
         {/* 켜고 끄는 버튼 없이 작년 정점일을 항상 보여 준다 */}
         <p

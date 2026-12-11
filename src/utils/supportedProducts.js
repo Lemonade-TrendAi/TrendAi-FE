@@ -4,12 +4,15 @@ import { api } from "@/api";
 // BACKTEST / NEXT_SEASON / CONTROL은 연구용·대조군이라 화면 어디에도 노출하지 않는다.
 export const VISIBLE_POOL_ROLES = ["MONITORING", "SHOWCASE"];
 
+// poolRole 필터를 안 거치고 시연용으로 예외 허용하는 상품 (판정이 정상인 것만, BE 버그 있는 #43/45/46/47/50은 넣지 않음)
+const DEMO_EXTRA_KEYWORD_IDS = [44, 48, 49];
+
 // 지원 상품의 이름/별칭 (검색 매칭, 상품 페이지, 후보 추가용). 키워드 목록을 한 번만 불러와 기억해 둔다.
 let keywordsCache = null;
 export function loadSupportedKeywords() {
   keywordsCache ??= api
     .getKeywords()
-    .then((data) => (data?.keywords ?? []).filter((k) => VISIBLE_POOL_ROLES.includes(k.poolRole)))
+    .then((data) => (data?.keywords ?? []).filter((k) => VISIBLE_POOL_ROLES.includes(k.poolRole) || DEMO_EXTRA_KEYWORD_IDS.includes(k.keywordId)))
     .catch((e) => {
       keywordsCache = null; // 실패하면 다음에 다시 시도
       throw e;
