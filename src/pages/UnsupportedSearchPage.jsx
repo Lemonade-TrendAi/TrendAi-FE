@@ -71,7 +71,7 @@ export default function UnsupportedSearchPage() {
             placeholder="다른 키워드로 검색해 보세요"
             className="w-full max-w-[560px]"
           />
-          {searching && <p className="text-sm text-ink-5">상품을 찾는 중이에요…</p>}
+          {searching && <p className="text-sm text-ink-5">상품을 찾는 중이에요… 문장을 해석하느라 몇 초 걸릴 수 있어요</p>}
           <SearchChoices choices={choices} onPick={pick} />
         </div>
 

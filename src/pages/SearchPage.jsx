@@ -123,7 +123,7 @@ export default function SearchPage() {
         <SideProduct side="left" {...SIDE_RIGHT} delay="-1.8s" />
       </div>
 
-      {searching && <p className="mt-6 text-sm text-ink-5">상품을 찾는 중이에요…</p>}
+      {searching && <p role="status" className="mt-6 text-sm text-ink-5">상품을 찾는 중이에요… 문장을 해석하느라 몇 초 걸릴 수 있어요</p>}
       <SearchChoices choices={choices} onPick={pick} className="mt-6" />
       {error && (
         <div className="mt-6">
