@@ -93,7 +93,8 @@ export default function LineChart({
       {xLabels.map(({ index, label }) => (
         <text
           key={index}
-          x={xOf(index)}
+          // 맨 왼쪽 눈금 글자가 그래프 칸 밖으로 잘리지 않게, 글자 폭(약 36px)의 절반만큼은 안쪽으로 붙인다
+          x={Math.max(xOf(index), 20)}
           y={bottom + xLabelOffset}
           textAnchor="middle"
           dominantBaseline="central"

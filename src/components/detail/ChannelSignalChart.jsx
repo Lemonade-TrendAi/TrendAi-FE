@@ -20,6 +20,14 @@ const fmt = (v, unit) => (unit === "count" ? `${trim1(v)}건` : `${v.toFixed(2)}
 const lastValue = (arr) => [...arr].reverse().find((v) => v != null) ?? null;
 const firstValue = (arr) => arr.find((v) => v != null) ?? null;
 
+// 값이 있는 첫날~마지막 날만 남긴다. 수집 시작 전(앞)과 기준일(맨 끝, 수집기가 전날까지만 넣어서 늘 null)의 빈 날을 그래프에서 뺀다.
+function trimEmpty(values, dates) {
+  const first = values.findIndex((v) => v != null);
+  if (first < 0) return { values, dates };
+  const last = values.reduce((acc, v, i) => (v != null ? i : acc), -1);
+  return { values: values.slice(first, last + 1), dates: dates.slice(first, last + 1) };
+}
+
 // Figma 카드 안쪽 좌표 기준 (SVG는 카드 y=120부터 시작)
 // 차트 세 개를 가로로 나란히 놓으니, 칸 하나 폭(약 400px)에 맞춘 좌표로 그린다
 const CHART_W = 400;
@@ -30,12 +38,12 @@ const CHANNELS = [
   { key: "shopping", label: "네이버 쇼핑 클릭", color: "var(--color-channel-shopping)" },
 ];
 // 세로축을 값 범위에 맞춰 "딱 떨어지는" 눈금으로 잡는다
-function niceAxis(min, max) {
+function niceAxis(min, max, floorZero = false) {
   const span = Math.max(max - min, 0.1);
   const rough = (span * 1.15) / 4;
   const pow = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((v) => v >= rough);
-  const lo = Math.floor((min - span * 0.05) / step) * step;
+  const lo = floorZero ? 0 : Math.floor((min - span * 0.05) / step) * step;
   const hi = Math.ceil((max + span * 0.05) / step) * step;
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Number(v.toFixed(4)));
@@ -48,7 +56,7 @@ function LineSignalChart({ values, dates, color, unit = "ratio" }) {
   const n = values.length;
   const nums = values.filter((v) => v != null);
   if (n < 2 || nums.length === 0) return <p className="mt-3 text-sm text-ink-5">아직 데이터가 없어요.</p>;
-  const axis = unit === "count" ? niceAxis(0, Math.max(...nums, 1)) : niceAxis(Math.min(...nums), Math.max(...nums));
+  const axis = unit === "count" ? niceAxis(0, Math.max(...nums, 1), true) : niceAxis(Math.min(...nums), Math.max(...nums));
   const labelEvery = Math.max(1, Math.ceil(n / 4));
   const lastIndex = values.reduce((acc, v, i) => (v != null ? i : acc), -1);
   const lastValue = values[lastIndex];
@@ -242,10 +250,10 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
   // 채널마다 보여 줄 값: 유튜브는 증가율이 비어 있고 일별 업로드 수가 있으면 업로드 수로 대신한다
   const shown = CHANNELS.flatMap((ch) => {
     const ratio = signals[ch.key];
-    if (ratio?.length === total && (ch.key !== "youtube" || hasValues(ratio))) return [{ ...ch, values: ratio, unit: "ratio" }];
+    if (ratio?.length === total && (ch.key !== "youtube" || hasValues(ratio))) return [{ ...ch, ...trimEmpty(ratio, signals.dates), unit: "ratio" }];
     const count = ch.key === "youtube" ? signals.youtubeCount : null;
-    if (count?.length === total && hasValues(count)) return [{ ...ch, values: count, unit: "count", label: "유튜브 리뷰 영상 · 일별 업로드 수" }];
-    return ratio?.length === total ? [{ ...ch, values: ratio, unit: "ratio" }] : [];
+    if (count?.length === total && hasValues(count)) return [{ ...ch, ...trimEmpty(count, signals.dates), unit: "count", label: "유튜브 리뷰 영상 · 일별 업로드 수" }];
+    return ratio?.length === total ? [{ ...ch, ...trimEmpty(ratio, signals.dates), unit: "ratio" }] : [];
   });
   const usingCount = shown.some((c) => c.unit === "count");
   return (
@@ -268,14 +276,14 @@ export default function ChannelSignalChart({ signals, replay, loading = false })
 
       {/* 채널마다 칸을 따로 둔다 (기간 탭도 채널별) */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-      {shown.map(({ key, label, color, values, unit }) => (
-        <ChannelPanel key={key} label={label} color={color} values={values} dates={signals.dates} unit={unit} />
+      {shown.map(({ key, label, color, values, dates, unit }) => (
+        <ChannelPanel key={key} label={label} color={color} values={values} dates={dates} unit={unit} />
       ))}
       </div>
 
       <p className="mt-4 text-[11px] leading-[1.5] text-ink-6">
         각 신호의 최근 7일 대비 직전 28일 증가 비율 기준 · 매일 19:00 KST 갱신
-        {usingCount && " · 유튜브는 증가 비율이 아직 쌓이는 중이라 일별 업로드 수(키워드 가중 합)로 보여 줘요"}
+        {usingCount && " · 유튜브는 증가 비율이 아직 쌓이는 중이라 일별 업로드 수(키워드 가중 합)로 보여 줘요. 맨 끝 기준일은 수집 전이라 뺐어요"}
       </p>
     </Card>
   );

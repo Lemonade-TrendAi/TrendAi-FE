@@ -82,6 +82,9 @@
   --color-bd-ok: #347352;
   --color-bd-watch-bg: #fff6de;
   --color-bd-watch: #956414;
+  /* 시즌 전(EARLY): 아직 이른 상품. 판정 색(초록/노랑/빨강)·판정 불가(회색)와 구분되는 차분한 파랑 */
+  --color-bd-early-bg: #e8f0fe;
+  --color-bd-early: #2f5fb3;
   --color-bd-late-bg: #fdeded;
   --color-bd-late: #b74646;
   /* 수요 단계 칩 */

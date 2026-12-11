@@ -3,11 +3,12 @@ import { BOARD_VERDICT_STYLE } from "@/constants/board";
 import useReveal from "@/hooks/useReveal";
 import { verdictOf } from "@/utils/boardRules";
 
-// 발주 판정 5가지(가능/위험/늦음/판정 불가/사용 불가). "가능"과 "늦음"은 신뢰도(확실/불확실)에 따라 문구가 둘로 나뉜다.
+// 발주 판정 6가지(가능/시즌 전/위험/늦음/판정 불가/사용 불가). "가능"과 "늦음"은 신뢰도(확실/불확실)에 따라 문구가 둘로 나뉜다.
 // 화면에 보이는 문구(label, note)는 boardRules의 verdictOf()를 그대로 쓰고, 여기에는 "언제 이렇게 나오는지"만 덧붙인다.
 const VERDICTS = [
   { judgment: "AVAILABLE", confidence: "SURE", when: "도착해서 팔기 시작할 때 수요가 충분하고, 예측도 안정적이에요." },
   { judgment: "AVAILABLE", confidence: "UNSURE", when: "수요는 충분하지만 예측이 덜 확실해서, 상황에 따라 늦어질 수 있어요." },
+  { judgment: "EARLY", confidence: null, when: "바람막이처럼 시즌이 아직 안 온 상품이에요. \"늦었다\"가 아니라 \"아직 이르니 나중에 다시 확인\"이라는 뜻이에요." },
   { judgment: "RISKY", confidence: null, when: "수요가 줄어드는 구간이라 팔 수는 있어도 조심해야 해요." },
   { judgment: "LATE", confidence: "SURE", when: "도착할 때 수요가 이미 크게 빠져 있을 가능성이 높아요." },
   { judgment: "LATE", confidence: "UNSURE", when: "수요가 많이 빠졌을 것으로 보이지만, 예측이 덜 확실해서 아직 가능성은 남아 있어요." },
@@ -56,7 +57,7 @@ const accentOf = (judgment) => BOARD_VERDICT_STYLE[judgment]?.split(" ").find((c
 // 위쪽 빠른 이동 알약 (id는 아래 각 섹션과 맞춘다)
 const SECTIONS = [
   { id: "steps", no: "01", title: "이렇게 사용해요" },
-  { id: "verdicts", no: "02", title: "발주 판정 5가지" },
+  { id: "verdicts", no: "02", title: "발주 판정 6가지" },
   { id: "supply", no: "03", title: "공급 방식 3가지" },
   { id: "detail", no: "04", title: "상세 분석 읽는 법" },
   { id: "tips", no: "05", title: "알아두면 좋아요" },
@@ -132,7 +133,7 @@ export default function GuidePage() {
       <Section
         id="verdicts"
         no="02"
-        title="발주 판정 5가지"
+        title="발주 판정 6가지"
         desc="공급 방식(국내·항공·해운)과 판매 준비 기간에 따라, 상품이 도착해 팔기 시작할 때쯤 수요가 충분한지 판정해요. 가능과 늦음은 예측이 얼마나 확실한지에 따라 문구가 둘로 나뉘어요."
       >
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">

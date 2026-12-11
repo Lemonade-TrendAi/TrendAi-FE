@@ -42,6 +42,7 @@ export const VERDICT_STYLE = {
   AVAILABLE: OK,
   RISKY: { boxClassName: "bg-bd-watch-bg text-bd-watch", noteClassName: "text-bd-watch" },
   LATE: { boxClassName: "bg-bd-late-bg text-bd-late", noteClassName: "text-bd-late" },
+  EARLY: { boxClassName: "bg-bd-early-bg text-bd-early", noteClassName: "text-bd-early" },
   UNKNOWN: OTHER,
   NOT_ALLOWED: OTHER,
 };

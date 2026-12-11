@@ -5,6 +5,7 @@ export const BOARD_VERDICT_STYLE = {
   AVAILABLE: "bg-bd-ok-bg text-bd-ok",
   RISKY: "bg-bd-watch-bg text-bd-watch",
   LATE: "bg-bd-late-bg text-bd-late",
+  EARLY: "bg-bd-early-bg text-bd-early",
   UNKNOWN: "bg-bd-sat-bg text-bd-sat",
   NOT_ALLOWED: "bg-bd-sat-bg text-bd-sat",
 };
