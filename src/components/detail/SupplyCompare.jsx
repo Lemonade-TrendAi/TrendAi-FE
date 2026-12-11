@@ -67,7 +67,7 @@ function SupplyCard({ type, title, recommended, selected, arrival, windowText, d
       className={`relative flex items-stretch justify-between gap-4 rounded-2xl bg-surface px-6 py-6 transition-all duration-300 ${blocked ? "grayscale" : ""} ${
         selected
           ? "-translate-y-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.16)] ring-[3px] ring-ink-1"
-          : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border hover:-translate-y-0.5 hover:opacity-100 hover:shadow-[0_8px_22px_rgba(0,0,0,0.1)]"
+          : "opacity-75 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-border"
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col">
