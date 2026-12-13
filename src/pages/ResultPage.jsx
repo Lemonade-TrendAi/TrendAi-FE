@@ -33,9 +33,10 @@ const SUMMARY = [
   { key: "AVAILABLE", label: "가능", dot: "bg-bd-ok", text: "text-bd-ok" },
   { key: "RISKY", label: "위험", dot: "bg-bd-watch", text: "text-bd-watch" },
   { key: "LATE", label: "늦음", dot: "bg-bd-late", text: "text-bd-late" },
+  { key: "EARLY", label: "시즌 전", dot: "bg-bd-early", text: "text-bd-early" },
   { key: "OTHER", label: "기타", dot: "bg-bd-sat", text: "text-bd-sat" },
 ];
-const summaryKeyOf = (judgment) => (judgment === "AVAILABLE" || judgment === "RISKY" || judgment === "LATE" ? judgment : "OTHER");
+const summaryKeyOf = (judgment) => (judgment === "AVAILABLE" || judgment === "EARLY" || judgment === "RISKY" || judgment === "LATE" ? judgment : "OTHER");
 
 // 카드 목록 맨 끝의 "상품 추가" 빈 카드 (트렐로·핀터레스트의 점선 카드)
 function AddCard({ left, onClick }) {
@@ -300,7 +301,7 @@ export default function ResultPage() {
 
       {/* 판정별 요약: 가능·위험·늦음·기타가 몇 개인지 한눈에. 누르면 그 판정만 보기 */}
       {rows.length > 0 && (
-        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-5">
           {SUMMARY.map(({ key, label, dot, text }) => {
             const count = rows.filter((r) => summaryKeyOf(r.ev.judgment) === key).length;
             const active = judgment === key;

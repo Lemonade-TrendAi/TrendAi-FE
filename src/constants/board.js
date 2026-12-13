@@ -18,12 +18,13 @@ export const STAGE_CHIP = {
   SATURATED: { label: "포화", className: "bg-bd-sat-bg text-bd-sat" },
 };
 
-// 판단 필터. "기타"는 판정 불가 + 사용 불가
+// 판단 필터. "기타"는 판정 불가 + 사용 불가 (시즌 전은 따로)
 export const JUDGMENT_FILTERS = [
   { key: "ALL", label: "전체", activeClassName: "bg-ink-1 text-bg" },
   { key: "AVAILABLE", label: "가능만", activeClassName: "bg-bd-ok-bg text-bd-ok" },
   { key: "RISKY", label: "위험만", activeClassName: "bg-bd-watch-bg text-bd-watch" },
   { key: "LATE", label: "늦음만", activeClassName: "bg-bd-late-bg text-bd-late" },
+  { key: "EARLY", label: "시즌 전만", activeClassName: "bg-bd-early-bg text-bd-early" },
   { key: "OTHER", label: "기타", activeClassName: "bg-bd-sat-bg text-bd-sat" },
 ];
 
